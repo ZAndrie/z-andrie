@@ -6,7 +6,7 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
   return (
     <section
       id="blog"
-      className="py-24 md:py-36 px-6 md:px-14 bg-[var(--bg)] text-[var(--fg)] relative z-10"
+      className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
         <div className="pb-4 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">

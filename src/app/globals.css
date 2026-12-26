@@ -5,18 +5,18 @@ html[data-theme="light"] {
   --bg: #f7f7f7;
   --bg-elevated: #efefef;
   --bg-subtle: #e5e5e5;
-  --fg: #212121;
-  --muted: #6e6e6e;
-  --subtle: #969696;
-  --border: rgba(33, 33, 33, 0.2);
-  --border-strong: rgba(33, 33, 33, 0.42);
-  --inverse-bg: #212121;
+  --fg: #161616;
+  --muted: #4b4b4b;
+  --subtle: #6e6e6e;
+  --border: rgba(22, 22, 22, 0.28);
+  --border-strong: rgba(22, 22, 22, 0.5);
+  --inverse-bg: #1a1a1a;
   --inverse-fg: #f7f7f7;
-  --footer-bg: #212121;
+  --footer-bg: #1c1c1c;
   --footer-fg: #f7f7f7;
-  --footer-muted: #a3a3a3;
-  --footer-border: rgba(247, 247, 247, 0.2);
-  --outline-stroke: rgba(33, 33, 33, 0.26);
+  --footer-muted: #b0b0b0;
+  --footer-border: rgba(247, 247, 247, 0.22);
+  --outline-stroke: rgba(22, 22, 22, 0.44);
 
   /* Legacy aliases for admin / subpage compatibility */
   --color-primary: var(--fg);
@@ -114,6 +114,37 @@ body {
   color: var(--inverse-fg);
 }
 
+/* Persistent Architectural Monochrome Backdrop */
+html[data-theme="light"] .site-backdrop-img,
+:root .site-backdrop-img {
+  opacity: 0.78;
+  filter: contrast(1.03) brightness(1.03);
+}
+
+html[data-theme="light"] .site-backdrop-veil,
+:root .site-backdrop-veil {
+  background: radial-gradient(
+    ellipse 72% 68% at 50% 50%,
+    rgba(247, 247, 247, 0.44) 0%,
+    rgba(247, 247, 247, 0.16) 68%,
+    rgba(247, 247, 247, 0.24) 100%
+  );
+}
+
+html[data-theme="dark"] .site-backdrop-img {
+  opacity: 0.85;
+  filter: invert(1) brightness(0.46) contrast(1.16);
+}
+
+html[data-theme="dark"] .site-backdrop-veil {
+  background: radial-gradient(
+    ellipse 74% 68% at 50% 50%,
+    rgba(16, 16, 16, 0.34) 0%,
+    rgba(16, 16, 16, 0.14) 70%,
+    rgba(16, 16, 16, 0.3) 100%
+  );
+}
+
 /* Signature Pill Button (Patrick Tischendorf gallery rhythm) */
 .pill-cta {
   display: inline-flex;
@@ -165,7 +196,7 @@ body {
 
 /* Work List Dimming Siblings on Hover */
 .work-list:has(.work-row:hover) .work-row:not(:hover) {
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 /* Horizontal Expanding Services Accordion Grid */

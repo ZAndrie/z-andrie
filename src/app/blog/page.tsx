@@ -7,7 +7,7 @@ export default async function BlogPage() {
   const posts = await fetchGitHubBlogPosts();
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pt-28 pb-24 px-6 md:px-12">
+    <div className="min-h-screen bg-transparent text-[var(--fg)] pt-28 pb-24 px-6 md:px-12">
       <div className="max-w-[1440px] mx-auto">
         <div className="flex items-center justify-between pb-5 mb-12 border-b border-[var(--border)] font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">
           <span>Devlogs &amp; Writing</span>

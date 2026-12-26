@@ -107,7 +107,7 @@ export default function Navbar() {
       {/* Signature Top-Right Floating Morphing Pill -> Rounded Navigation Card */}
       <div className="fixed top-5 right-5 md:top-7 md:right-10 z-[1050] select-none">
         <div
-          className={`bg-[var(--inverse-bg)] text-[var(--inverse-fg)] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.18)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
               ? "w-[300px] sm:w-[340px] h-[440px] rounded-[28px]"
               : "w-[112px] h-[46px] rounded-[999px]"

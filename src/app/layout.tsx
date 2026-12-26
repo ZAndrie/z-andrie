@@ -8,6 +8,7 @@ import {
   SmoothScroll,
   ScrollProgress,
   BackToTop,
+  SiteBackdrop,
 } from "@/components";
 import { preloaderInitScript } from "@/lib/preloader";
 import { themeInitScript } from "@/lib/theme";
@@ -134,6 +135,7 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: preloaderInitScript }} />
       </head>
       <body className="bg-[var(--bg)] text-[var(--fg)] font-sans antialiased flex flex-col min-h-[100dvh] overflow-x-clip relative">
+        <SiteBackdrop />
         <SmoothScroll />
         <CustomCursor />
         <ScrollProgress />

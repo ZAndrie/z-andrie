@@ -32,7 +32,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative z-10 bg-[var(--footer-bg)] text-[var(--footer-fg)] px-6 md:px-14 pb-12">
+    <footer className="relative z-10 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] px-6 md:px-14 pb-12">
       <div className="max-w-[1160px] mx-auto">
         {/* Top Hairline Divider */}
         <div className="border-t border-[var(--footer-border)] pt-14 pb-16">

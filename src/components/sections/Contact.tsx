@@ -78,7 +78,7 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="pt-28 md:pt-36 pb-20 px-6 md:px-14 bg-[var(--footer-bg)] text-[var(--footer-fg)] relative z-10"
+      className="pt-28 md:pt-36 pb-20 px-6 md:px-14 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">

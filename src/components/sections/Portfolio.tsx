@@ -117,22 +117,21 @@ export default function Portfolio({
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
-  // Scroll entrance for rows
+  // Subtle scroll entrance for rows (always settles cleanly to full contrast)
   useGSAP(
     () => {
       gsap.fromTo(
         ".gsap-work-row",
-        { opacity: 0, y: 24 },
+        { y: 18 },
         {
-          opacity: 1,
           y: 0,
-          duration: 0.75,
-          stagger: 0.08,
+          duration: 0.65,
+          stagger: 0.06,
           ease: "power3.out",
-          clearProps: "transform,opacity",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 82%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -149,7 +148,7 @@ export default function Portfolio({
     <section
       ref={sectionRef}
       id="works"
-      className="py-24 md:py-36 px-6 md:px-14 bg-[var(--bg)] text-[var(--fg)] relative z-10"
+      className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       {/* Floating Cursor-Following Project Preview Card (Desktop Hover Only) */}
       <div

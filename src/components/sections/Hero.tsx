@@ -107,7 +107,7 @@ export default function Hero() {
     <section
       ref={containerRef}
       id="home"
-      className="relative w-full min-h-[100svh] flex flex-col justify-between bg-[var(--bg)] text-[var(--fg)] px-6 md:px-14 pt-24 pb-10 md:pb-12 select-none"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between bg-transparent text-[var(--fg)] px-6 md:px-14 pt-24 pb-10 md:pb-12 select-none"
     >
       {/* Top spacer matching minimal wordmark height */}
       <div className="h-4" aria-hidden="true" />

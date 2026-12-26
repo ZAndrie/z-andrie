@@ -18,7 +18,7 @@ export default async function BlogPostPage({
   }
 
   return (
-    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pt-28 pb-28 px-6 md:px-12 relative">
+    <div className="min-h-screen bg-transparent text-[var(--fg)] pt-28 pb-28 px-6 md:px-12 relative">
       <div className="max-w-[900px] mx-auto mb-10 pb-4 border-b border-[var(--border)] flex items-center justify-between font-mono text-[11px] tracking-[0.16em] uppercase">
         <Link
           href="/blog"
