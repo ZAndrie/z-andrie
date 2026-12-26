@@ -114,34 +114,34 @@ body {
   color: var(--inverse-fg);
 }
 
-/* Persistent Architectural Monochrome Backdrop */
+/* Persistent Monochrome Nature Backdrop (Misty Mountain Ridge) */
 html[data-theme="light"] .site-backdrop-img,
 :root .site-backdrop-img {
-  opacity: 0.78;
-  filter: contrast(1.03) brightness(1.03);
+  opacity: 0.44;
+  filter: grayscale(1) contrast(0.92) brightness(1.12);
 }
 
 html[data-theme="light"] .site-backdrop-veil,
 :root .site-backdrop-veil {
-  background: radial-gradient(
-    ellipse 72% 68% at 50% 50%,
-    rgba(247, 247, 247, 0.44) 0%,
-    rgba(247, 247, 247, 0.16) 68%,
-    rgba(247, 247, 247, 0.24) 100%
+  background: linear-gradient(
+    180deg,
+    rgba(247, 247, 247, 0.22) 0%,
+    rgba(247, 247, 247, 0.34) 55%,
+    rgba(247, 247, 247, 0.56) 100%
   );
 }
 
 html[data-theme="dark"] .site-backdrop-img {
-  opacity: 0.85;
-  filter: invert(1) brightness(0.46) contrast(1.16);
+  opacity: 0.55;
+  filter: grayscale(1) brightness(0.42) contrast(1.12);
 }
 
 html[data-theme="dark"] .site-backdrop-veil {
-  background: radial-gradient(
-    ellipse 74% 68% at 50% 50%,
-    rgba(16, 16, 16, 0.34) 0%,
-    rgba(16, 16, 16, 0.14) 70%,
-    rgba(16, 16, 16, 0.3) 100%
+  background: linear-gradient(
+    180deg,
+    rgba(16, 16, 16, 0.52) 0%,
+    rgba(16, 16, 16, 0.36) 55%,
+    rgba(16, 16, 16, 0.48) 100%
   );
 }
 

@@ -5,10 +5,9 @@ import Image from "next/image";
 import { usePathname } from "next/navigation";
 
 /**
- * Persistent full-system architectural monochrome backdrop.
+ * Persistent full-system monochrome nature backdrop (misty mountain ridge & forest).
  * Subtle GPU-composited scroll parallax across the whole portfolio,
- * automatically adapting between sunlit gallery plaster (Light mode)
- * and nocturnal architectural concrete (Dark mode).
+ * adapting between airy morning mist (Light mode) and nocturnal moonlit mountains (Dark mode).
  */
 export default function SiteBackdrop() {
   const pathname = usePathname();
@@ -62,7 +61,7 @@ export default function SiteBackdrop() {
         style={{ transform: "translate3d(0, 16px, 0) scale(1.08)" }}
       >
         <Image
-          src="/bg-architecture.jpg"
+          src="/bg-nature.jpg"
           alt=""
           fill
           priority
