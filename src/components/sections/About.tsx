@@ -40,12 +40,12 @@ export default function About() {
     <section
       ref={containerRef}
       id="about"
-      className="py-24 md:py-40 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 md:pt-36 pb-12 md:pb-16 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
-      <div className="max-w-[1160px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-center">
+      <div className="max-w-[1160px] mx-auto border-b border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
         {/* Left: Calm Large-Scale Human Introduction */}
-        <div className="lg:col-span-6 space-y-7">
-          <h2 className="gsap-about-item font-display text-[36px] sm:text-[44px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)]">
+        <div className="lg:col-span-6 space-y-7 pb-4 lg:pb-16">
+          <h2 className="gsap-about-item font-display text-[36px] sm:text-[46px] leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
             Hi, I&apos;m Z Andrie.
           </h2>
 
@@ -61,38 +61,24 @@ export default function About() {
           </p>
         </div>
 
-        {/* Right: Fine-Art Monochrome Exhibition Portrait (4:5 darkroom crop) */}
-        <div className="gsap-about-item lg:col-span-6 flex lg:justify-end">
-          <figure className="w-full max-w-[420px]">
-            <div className="p-3 sm:p-4 bg-[var(--bg)]/85 backdrop-blur-[2px] border border-[var(--border)]">
-              <div className="relative w-full aspect-[4/5] overflow-hidden bg-[var(--bg-elevated)] group">
-                <Image
-                  src="/profile.png"
-                  alt="Z Andrie portrait"
-                  fill
-                  priority
-                  sizes="(max-width: 1024px) 100vw, 420px"
-                  className="object-cover object-[18%_50%] grayscale contrast-[1.12] brightness-[0.98] group-hover:scale-[1.02] group-hover:contrast-[1.16] transition-all duration-700 ease-out"
-                />
-                {/* Subtle darkroom edge falloff to keep focus on subject */}
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0"
-                  style={{
-                    background:
-                      "radial-gradient(ellipse 75% 75% at 48% 46%, transparent 52%, rgba(0, 0, 0, 0.24) 100%)",
-                  }}
-                />
-              </div>
-            </div>
-
-            <figcaption className="mt-3 flex items-center justify-between text-[12px] text-[var(--muted)]">
-              <span className="font-display italic text-[14px] text-[var(--fg)]/80">
-                Z Andrie
-              </span>
-              <span>Digos City, Philippines</span>
-            </figcaption>
-          </figure>
+        {/* Right: Seamless Borderless Monochrome Editorial Portrait Grounded on Hairline */}
+        <div className="gsap-about-item lg:col-span-6 flex justify-center lg:justify-end items-end">
+          <div className="relative w-full max-w-[430px] lg:max-w-[480px]">
+            {/* Restrained atmospheric depth wash for crisp silhouette separation in dark mode */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 top-[8%] about-portrait-aura"
+            />
+            <Image
+              src="/profile-editorial.png"
+              alt="Z Andrie"
+              width={840}
+              height={930}
+              priority
+              sizes="(max-width: 1024px) 92vw, 480px"
+              className="relative z-10 block w-full h-auto select-none pointer-events-none about-portrait-img"
+            />
+          </div>
         </div>
       </div>
     </section>

@@ -145,6 +145,30 @@ html[data-theme="dark"] .site-backdrop-veil {
   );
 }
 
+/* Seamless Monochrome Editorial Portrait Integration */
+html[data-theme="light"] .about-portrait-img,
+:root .about-portrait-img {
+  filter: contrast(1.03);
+}
+
+html[data-theme="light"] .about-portrait-aura,
+:root .about-portrait-aura {
+  background: transparent;
+}
+
+html[data-theme="dark"] .about-portrait-img {
+  filter: brightness(1.06) contrast(1.04);
+}
+
+html[data-theme="dark"] .about-portrait-aura {
+  background: radial-gradient(
+    ellipse 66% 60% at 55% 44%,
+    rgba(255, 255, 255, 0.09) 0%,
+    rgba(255, 255, 255, 0.025) 46%,
+    transparent 74%
+  );
+}
+
 /* Signature Pill Button (Patrick Tischendorf gallery rhythm) */
 .pill-cta {
   display: inline-flex;
