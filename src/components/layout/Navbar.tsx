@@ -11,119 +11,60 @@ import {
   type ThemeMode,
 } from "@/lib/theme";
 
-interface NavLink {
-  id: string;
-  name: string;
-  href: string;
-}
-
-const NAV_LINKS: NavLink[] = [
+const MENU_LINKS = [
+  { id: "home", name: "Home", href: "/#home" },
   { id: "about", name: "About", href: "/#about" },
   { id: "works", name: "Works", href: "/#works" },
   { id: "skills", name: "Skills", href: "/#skills" },
-  { id: "expertise", name: "Trajectory", href: "/#expertise" },
   { id: "certificates", name: "Credentials", href: "/#certificates" },
+  { id: "blog", name: "Devlogs", href: "/#blog" },
   { id: "contact", name: "Contact", href: "/#contact" },
 ];
 
 export default function Navbar() {
-  const [menuOpen, setMenuOpen] = useState(false);
-  const [activeSection, setActiveSection] = useState("home");
-  const [theme, setTheme] = useState<ThemeMode>("dark");
-  const [localTime, setLocalTime] = useState("");
+  const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<ThemeMode>("light");
   const pathname = usePathname();
 
-  // Sync theme state with DOM attribute set before paint
   useEffect(() => {
     setTheme(getStoredTheme());
-    const handleThemeEvent = (e: Event) => {
+    const onTheme = (e: Event) => {
       const next = (e as CustomEvent<ThemeMode>).detail;
-      if (next === "dark" || next === "light") setTheme(next);
+      if (next === "light" || next === "dark") setTheme(next);
     };
-    window.addEventListener(THEME_CHANGE_EVENT, handleThemeEvent);
-    return () => window.removeEventListener(THEME_CHANGE_EVENT, handleThemeEvent);
+    window.addEventListener(THEME_CHANGE_EVENT, onTheme);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, onTheme);
   }, []);
 
+  // Close drawer on Escape
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open]);
+
   const toggleTheme = useCallback(() => {
-    const next: ThemeMode = theme === "dark" ? "light" : "dark";
+    const next: ThemeMode = theme === "light" ? "dark" : "light";
     setTheme(next);
     applyTheme(next);
   }, [theme]);
 
-  // Philippine local time (GMT+8) for mobile drawer
-  useEffect(() => {
-    const updateTime = () => {
-      try {
-        const formatted = new Intl.DateTimeFormat("en-GB", {
-          timeZone: "Asia/Manila",
-          hour: "2-digit",
-          minute: "2-digit",
-          hour12: false,
-        }).format(new Date());
-        setLocalTime(`${formatted} GMT+8`);
-      } catch {
-        setLocalTime("GMT+8");
-      }
-    };
-    updateTime();
-    const interval = setInterval(updateTime, 20000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Section observer for understated active underline
-  useEffect(() => {
-    const sections = [
-      "home",
-      "about",
-      "works",
-      "skills",
-      "expertise",
-      "certificates",
-      "blog",
-      "contact",
-    ];
-    const handleIntersect: IntersectionObserverCallback = (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          setActiveSection(entry.target.id);
-        }
-      });
-    };
-
-    const observer = new IntersectionObserver(handleIntersect, {
-      rootMargin: "-25% 0px -65% 0px",
-    });
-
-    sections.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-
-    return () => observer.disconnect();
-  }, [pathname]);
-
-  // Lock background scroll while drawer is open
-  useEffect(() => {
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
   const handleNavClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, link: { id: string; href: string }) => {
       e.preventDefault();
-      setMenuOpen(false);
-      document.body.style.overflow = "";
+      setOpen(false);
 
       if (pathname === "/" || pathname === "") {
         if (link.id === "home") {
-          scrollToTarget(0, { duration: 0.7 });
+          scrollToTarget(0, { duration: 0.75 });
           history.pushState(null, "", "/");
         } else {
           const el = document.getElementById(link.id);
           if (el) {
-            scrollToTarget(el, { duration: 0.7 });
+            scrollToTarget(el, { duration: 0.75 });
             history.pushState(null, "", link.href);
           }
         }
@@ -140,161 +81,111 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="fixed top-0 left-0 right-0 z-[1000] h-16 bg-[var(--bg)]/90 backdrop-blur-md border-b border-[var(--border)] select-none transition-colors duration-300">
-        <div className="max-w-[1440px] h-full mx-auto px-6 md:px-12 flex items-center justify-between gap-6">
-          {/* Editorial Times New Roman Wordmark */}
+      {/* Top-Left Minimal Wordmark (scrolls naturally with page, zero heavy header chrome) */}
+      <div className="absolute top-0 left-0 right-0 z-[900] pointer-events-none select-none">
+        <div className="w-full px-6 md:px-14 pt-7 md:pt-9 flex items-center justify-between">
           <Link
             href="/#home"
             onClick={(e) => handleNavClick(e, { id: "home", href: "/#home" })}
-            className="group inline-flex items-baseline gap-0.5 text-[var(--fg)] cursor-pointer shrink-0"
-            title="Z Andrie — Home"
+            data-magnetic
+            className="pointer-events-auto font-display text-[20px] md:text-[22px] tracking-[-0.02em] text-[var(--fg)] hover:opacity-65 transition-opacity"
           >
-            <span className="font-display text-[22px] md:text-[24px] leading-none tracking-[-0.02em] group-hover:opacity-70 transition-opacity">
-              Z. Andrie
-            </span>
-            <span className="text-[11px] font-serif text-[var(--muted)] ml-0.5">©</span>
+            z. andrie.
           </Link>
-
-          {/* Desktop Unadorned Monospace Navigation */}
-          <nav
-            aria-label="Primary"
-            className="hidden lg:flex items-center gap-7 font-mono text-[11px] tracking-[0.14em] uppercase"
-          >
-            {NAV_LINKS.map((link) => {
-              const isActive = activeSection === link.id;
-              return (
-                <Link
-                  key={link.id}
-                  href={link.href}
-                  onClick={(e) => handleNavClick(e, link)}
-                  className={`relative py-1 transition-colors duration-200 ${
-                    isActive
-                      ? "text-[var(--fg)]"
-                      : "text-[var(--muted)] hover:text-[var(--fg)]"
-                  }`}
-                >
-                  <span>{link.name}</span>
-                  <span
-                    className={`absolute left-0 right-0 -bottom-[2px] h-[1px] bg-[var(--fg)] transition-transform duration-300 origin-left ${
-                      isActive ? "scale-x-100" : "scale-x-0"
-                    }`}
-                  />
-                </Link>
-              );
-            })}
-          </nav>
-
-          {/* Right Editorial Controls */}
-          <div className="flex items-center gap-2.5 font-mono text-[10px] tracking-[0.16em] uppercase">
-            <Link
-              href="/#blog"
-              onClick={(e) => handleNavClick(e, { id: "blog", href: "/#blog" })}
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full editorial-pill cursor-pointer"
-            >
-              <span>Devlogs</span>
-              <span aria-hidden="true">↗</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label={`Switch to ${theme === "dark" ? "light" : "dark"} mode`}
-              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full editorial-pill cursor-pointer"
-            >
-              {theme === "dark" ? (
-                <>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    className="w-3.5 h-3.5"
-                    aria-hidden="true"
-                  >
-                    <circle cx="12" cy="12" r="4" />
-                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41" />
-                  </svg>
-                  <span>Light</span>
-                </>
-              ) : (
-                <>
-                  <svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="1.6"
-                    className="w-3.5 h-3.5"
-                    aria-hidden="true"
-                  >
-                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-                  </svg>
-                  <span>Dark</span>
-                </>
-              )}
-            </button>
-
-            {/* Mobile Menu Trigger */}
-            <button
-              type="button"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              aria-label="Toggle navigation menu"
-              aria-expanded={menuOpen}
-              className="lg:hidden px-3.5 py-1.5 rounded-full editorial-pill cursor-pointer"
-            >
-              {menuOpen ? "Close" : "Menu"}
-            </button>
-          </div>
         </div>
-      </header>
+      </div>
 
-      {/* Mobile Editorial Navigation Drawer */}
+      {/* Dimmed Backdrop Overlay when Morphing Menu is Open */}
       <div
-        role="dialog"
-        aria-modal="true"
-        aria-label="Site Navigation"
-        className={`fixed inset-0 z-[9999] bg-[var(--bg)] text-[var(--fg)] transition-all duration-300 ease-out flex flex-col justify-between px-6 py-6 md:px-12 ${
-          menuOpen
-            ? "opacity-100 pointer-events-auto translate-y-0"
-            : "opacity-0 pointer-events-none -translate-y-3"
+        aria-hidden="true"
+        onClick={() => setOpen(false)}
+        className={`fixed inset-0 z-[1040] bg-black/55 transition-opacity duration-500 ${
+          open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
-      >
-        <div className="w-full max-w-[1440px] mx-auto flex justify-between items-center border-b border-[var(--border)] pb-4">
-          <span className="font-display text-2xl">Z. Andrie©</span>
+      />
+
+      {/* Signature Top-Right Floating Morphing Pill -> Rounded Navigation Card */}
+      <div className="fixed top-5 right-5 md:top-7 md:right-10 z-[1050] select-none">
+        <div
+          className={`bg-[var(--inverse-bg)] text-[var(--inverse-fg)] overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.18)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            open
+              ? "w-[300px] sm:w-[340px] h-[440px] rounded-[28px]"
+              : "w-[112px] h-[46px] rounded-[999px]"
+          }`}
+        >
+          {/* Toggle Bar inside the Morphing Surface */}
           <button
             type="button"
-            onClick={() => setMenuOpen(false)}
-            className="px-4 py-1.5 rounded-full editorial-pill font-mono text-[10px] tracking-[0.16em] uppercase cursor-pointer"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-expanded={open}
+            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+            className={`w-full flex items-center justify-between cursor-pointer text-[13px] tracking-[-0.01em] transition-all duration-300 ${
+              open ? "px-7 pt-6 pb-3" : "h-[46px] px-5"
+            }`}
           >
-            Close ✕
-          </button>
-        </div>
+            <span className="relative inline-block overflow-hidden h-[1.25em] leading-[1.25em]">
+              <span
+                className={`flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  open ? "-translate-y-1/2" : "translate-y-0"
+                }`}
+              >
+                <span>open</span>
+                <span>close</span>
+              </span>
+            </span>
 
-        <div className="w-full max-w-[1440px] mx-auto my-auto py-8 flex flex-col">
-          {[...NAV_LINKS, { id: "blog", name: "Devlogs", href: "/#blog" }].map((link, i) => (
-            <Link
-              key={link.id}
-              href={link.href}
-              onClick={(e) => handleNavClick(e, link)}
-              className="group flex items-baseline justify-between py-3.5 border-b border-[var(--border)] hover:border-[var(--fg)] transition-colors"
+            <span
+              aria-hidden="true"
+              className={`text-[18px] leading-none font-light inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                open ? "rotate-45" : "rotate-0"
+              }`}
             >
-              <span className="font-display text-[38px] sm:text-[48px] leading-none text-[var(--fg)] group-hover:text-[var(--accent)] group-hover:translate-x-2 transition-all">
-                {link.name}
-              </span>
-              <span className="font-mono text-[11px] text-[var(--muted)] tracking-[0.16em]">
-                {String(i + 1).padStart(2, "0")} ↗
-              </span>
-            </Link>
-          ))}
-        </div>
+              +
+            </span>
+          </button>
 
-        <div className="w-full max-w-[1440px] mx-auto border-t border-[var(--border)] pt-5 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 font-mono text-[11px] tracking-[0.12em] uppercase text-[var(--muted)]">
-          <span>Digos City, PH · {localTime || "GMT+8"}</span>
-          <a
-            href="mailto:zandriebarraba.1305@gmail.com"
-            className="text-[var(--fg)] hover:text-[var(--accent)] transition-colors lowercase tracking-normal"
+          {/* Expanded Navigation Links */}
+          <nav
+            aria-label="Primary Navigation"
+            className={`px-7 pt-2 pb-6 flex flex-col justify-between h-[calc(100%-60px)] transition-opacity duration-300 ${
+              open ? "opacity-100 delay-200 pointer-events-auto" : "opacity-0 pointer-events-none"
+            }`}
           >
-            zandriebarraba.1305@gmail.com
-          </a>
+            <ul className="flex flex-col gap-1">
+              {MENU_LINKS.map((link, idx) => (
+                <li
+                  key={link.id}
+                  style={{ transitionDelay: open ? `${140 + idx * 35}ms` : "0ms" }}
+                  className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+                  }`}
+                >
+                  <Link
+                    href={link.href}
+                    onClick={(e) => handleNavClick(e, link)}
+                    className="group flex items-baseline justify-between py-1 font-display text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-all"
+                  >
+                    <span>{link.name}</span>
+                    <span className="font-sans text-[11px] opacity-40 group-hover:opacity-90 transition-opacity">
+                      0{idx + 1}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+
+            {/* Quiet Theme Switch + Location inside Menu Footer */}
+            <div className="pt-4 mt-2 border-t border-current/15 flex items-center justify-between text-[11px]">
+              <span className="opacity-55">Digos City, PH</span>
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="opacity-80 hover:opacity-100 underline underline-offset-4 cursor-pointer transition-opacity"
+              >
+                {theme === "light" ? "Dark mode" : "Light mode"}
+              </button>
+            </div>
+          </nav>
         </div>
       </div>
     </>

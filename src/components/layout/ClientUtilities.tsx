@@ -50,7 +50,7 @@ export function ScrollProgress() {
   return (
     <div
       ref={barRef}
-      className="scroll-progress fixed top-0 left-0 w-full h-[2px] bg-[var(--fg)] z-[1100] will-change-transform origin-left pointer-events-none"
+      className="fixed top-0 left-0 w-full h-[2px] bg-[var(--fg)] z-[1100] will-change-transform origin-left pointer-events-none opacity-80"
       style={{ transform: "scaleX(0)" }}
     />
   );
@@ -63,13 +63,12 @@ export function BackToTop() {
 
   useEffect(() => {
     const handleScroll = () => {
-      const isPast = window.scrollY > 420;
+      const isPast = window.scrollY > 560;
       if (isPast !== showRef.current) {
         showRef.current = isPast;
         setShow(isPast);
       }
     };
-
     window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
@@ -78,21 +77,16 @@ export function BackToTop() {
     return null;
   }
 
-  const scrollToTop = () => {
-    scrollToTarget(0, { duration: 0.9 });
-  };
-
   return (
     <button
       type="button"
-      onClick={scrollToTop}
-      aria-label="Scroll to top"
-      className={`back-to-top fixed bottom-6 right-6 px-3.5 py-2 bg-[var(--bg)] text-[var(--fg)] border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] font-mono text-[10px] tracking-[0.18em] uppercase cursor-pointer flex items-center gap-1.5 transition-all duration-300 z-[990] ${
+      onClick={() => scrollToTarget(0, { duration: 0.9 })}
+      aria-label="Back to top"
+      className={`fixed bottom-6 right-6 w-11 h-11 rounded-full bg-[var(--bg)] text-[var(--fg)] border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] text-sm cursor-pointer flex items-center justify-center transition-all duration-300 z-[980] ${
         show ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-3"
       }`}
     >
-      <span>↑</span>
-      <span className="hidden sm:inline">Top</span>
+      ↑
     </button>
   );
 }

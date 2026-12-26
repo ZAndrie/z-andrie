@@ -27,24 +27,24 @@ const ibmPlexMono = IBM_Plex_Mono({
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#090909" },
-    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f7f7" },
+    { media: "(prefers-color-scheme: dark)", color: "#111111" },
   ],
-  colorScheme: "dark light",
+  colorScheme: "light dark",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://z-andrie.vercel.app"),
-  title: "Z Andrie — Software Engineer & Creative Developer",
+  title: "Z Andrie — Full-Stack & Creative Developer",
   description:
-    "Portfolio of Z Andrie, a developer and BSIT student from Digos City, Philippines building web applications, interactive interfaces, and modern software.",
+    "Portfolio of Z Andrie, a full-stack developer and BSIT student from Digos City, Philippines building fast, enduring web applications and calm digital interfaces.",
   keywords: [
     "Z Andrie",
-    "Software Engineer",
     "Full-Stack Developer",
     "Creative Developer",
+    "Web Designer",
     "React",
     "Next.js",
     "TypeScript",
@@ -55,19 +55,19 @@ export const metadata: Metadata = {
   authors: [{ name: "Z Andrie", url: "https://z-andrie.vercel.app" }],
   creator: "Z Andrie",
   openGraph: {
-    title: "Z Andrie — Software Engineer & Creative Developer",
+    title: "Z Andrie — Full-Stack & Creative Developer",
     description:
-      "Web applications, interface craft, and full-stack software by Z Andrie from Digos City, Philippines.",
+      "Fast, enduring web applications and calm digital interfaces by Z Andrie.",
     type: "website",
     url: "/",
-    siteName: "Z Andrie",
+    siteName: "z. andrie.",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z Andrie — Software Engineer & Creative Developer",
+    title: "Z Andrie — Full-Stack & Creative Developer",
     description:
-      "Web applications, interface craft, and full-stack software by Z Andrie.",
+      "Fast, enduring web applications and calm digital interfaces by Z Andrie.",
     creator: "@ZAndrie",
   },
   robots: {
@@ -90,7 +90,7 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Z Andrie",
-  jobTitle: "Software Engineer & Creative Developer",
+  jobTitle: "Full-Stack & Creative Developer",
   url: "https://z-andrie.vercel.app",
   address: {
     "@type": "PostalAddress",
@@ -121,7 +121,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="dark"
+      data-theme="light"
       suppressHydrationWarning
       className={`${inter.variable} ${ibmPlexMono.variable}`}
     >
@@ -134,18 +134,6 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: preloaderInitScript }} />
       </head>
       <body className="bg-[var(--bg)] text-[var(--fg)] font-sans antialiased flex flex-col min-h-[100dvh] overflow-x-clip relative">
-        {/* Quiet Monochrome Dot Canvas */}
-        <div
-          className="dot-matrix-canvas pointer-events-none fixed inset-0 z-0 opacity-60 select-none"
-          aria-hidden="true"
-        />
-
-        {/* Restrained Paper Grain */}
-        <div
-          className="grain-overlay pointer-events-none fixed inset-0 z-[998] opacity-50"
-          aria-hidden="true"
-        />
-
         <SmoothScroll />
         <CustomCursor />
         <ScrollProgress />

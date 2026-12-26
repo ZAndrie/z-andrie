@@ -1,50 +1,54 @@
 @import "tailwindcss";
 
 :root,
-html[data-theme="dark"] {
-  --bg: #090909;
-  --bg-elevated: #111111;
-  --bg-subtle: #181818;
-  --fg: #f5f5f5;
-  --muted: #9a9a9a;
-  --subtle: #666666;
-  --border: rgba(255, 255, 255, 0.12);
-  --border-strong: rgba(255, 255, 255, 0.28);
-  --accent: #ffffff;
-  --accent-soft: rgba(255, 255, 255, 0.08);
-  --dot: rgba(255, 255, 255, 0.09);
-  --inverse-bg: #ffffff;
-  --inverse-fg: #090909;
+html[data-theme="light"] {
+  --bg: #f7f7f7;
+  --bg-elevated: #efefef;
+  --bg-subtle: #e5e5e5;
+  --fg: #212121;
+  --muted: #6e6e6e;
+  --subtle: #969696;
+  --border: rgba(33, 33, 33, 0.2);
+  --border-strong: rgba(33, 33, 33, 0.42);
+  --inverse-bg: #212121;
+  --inverse-fg: #f7f7f7;
+  --footer-bg: #212121;
+  --footer-fg: #f7f7f7;
+  --footer-muted: #a3a3a3;
+  --footer-border: rgba(247, 247, 247, 0.2);
+  --outline-stroke: rgba(33, 33, 33, 0.26);
 
   /* Legacy aliases for admin / subpage compatibility */
   --color-primary: var(--fg);
   --color-secondary: var(--muted);
-  --color-dark-bg: var(--bg);
+  --color-dark-bg: var(--footer-bg);
   --color-light-bg: var(--bg);
   --color-text-dark: var(--fg);
   --color-text-light: var(--muted);
   --color-border: var(--border);
 }
 
-html[data-theme="light"] {
-  --bg: #fafafa;
-  --bg-elevated: #f2f2f2;
-  --bg-subtle: #e7e7e7;
-  --fg: #0a0a0a;
-  --muted: #595959;
-  --subtle: #8c8c8c;
-  --border: rgba(10, 10, 10, 0.12);
-  --border-strong: rgba(10, 10, 10, 0.28);
-  --accent: #0a0a0a;
-  --accent-soft: rgba(10, 10, 10, 0.06);
-  --dot: rgba(10, 10, 10, 0.1);
-  --inverse-bg: #0a0a0a;
-  --inverse-fg: #fafafa;
+html[data-theme="dark"] {
+  --bg: #111111;
+  --bg-elevated: #191919;
+  --bg-subtle: #242424;
+  --fg: #f3f3f3;
+  --muted: #9a9a9a;
+  --subtle: #666666;
+  --border: rgba(243, 243, 243, 0.18);
+  --border-strong: rgba(243, 243, 243, 0.38);
+  --inverse-bg: #f3f3f3;
+  --inverse-fg: #111111;
+  --footer-bg: #070707;
+  --footer-fg: #f3f3f3;
+  --footer-muted: #8a8a8a;
+  --footer-border: rgba(243, 243, 243, 0.14);
+  --outline-stroke: rgba(243, 243, 243, 0.26);
 
   /* Legacy aliases */
   --color-primary: var(--fg);
   --color-secondary: var(--muted);
-  --color-dark-bg: var(--bg);
+  --color-dark-bg: var(--footer-bg);
   --color-light-bg: var(--bg);
   --color-text-dark: var(--fg);
   --color-text-light: var(--muted);
@@ -54,7 +58,7 @@ html[data-theme="light"] {
 @theme {
   --color-primary: var(--fg);
   --color-secondary: var(--muted);
-  --color-dark-bg: var(--bg);
+  --color-dark-bg: var(--footer-bg);
   --color-light-bg: var(--bg);
   --color-text-dark: var(--fg);
   --color-text-light: var(--muted);
@@ -80,21 +84,20 @@ html[data-theme="light"] {
   letter-spacing: -0.025em;
 }
 
-.font-stencil {
+/* Sculptural hollow outlined Times New Roman numerals */
+.num-outline {
   font-family: "Times New Roman", Times, Georgia, serif;
   font-weight: 400;
-  letter-spacing: -0.03em;
-}
-
-.font-mono-tech {
-  font-family: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--outline-stroke);
 }
 
 html {
   overflow-x: clip;
   background-color: var(--bg);
   color: var(--fg);
-  transition: background-color 0.3s ease, color 0.3s ease;
+  text-rendering: optimizeLegibility;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 body {
@@ -103,7 +106,7 @@ body {
   font-family: var(--font-sans);
   line-height: 1.6;
   overflow-x: clip;
-  transition: background-color 0.3s ease, color 0.3s ease;
+  transition: background-color 0.35s ease, color 0.35s ease;
 }
 
 ::selection {
@@ -111,68 +114,66 @@ body {
   color: var(--inverse-fg);
 }
 
-/* Very quiet fine dot paper canvas */
-.dot-matrix-canvas {
-  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
-  background-size: 28px 28px;
-}
-
-/* Subtle archival print texture */
-.grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
-}
-
-/* Subtle interactive typography hover on Hero masthead */
-.hero-glyph {
-  display: inline-block;
-  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
-  transform-origin: center 75%;
-}
-
-.hero-glyph:hover {
-  transform: translateY(-7px) rotate(var(--glyph-tilt, -1.5deg));
-  opacity: 0.72;
-}
-
-/* Monochrome Hairline Controls */
-.editorial-pill {
-  border: 1px solid var(--border-strong);
-  background-color: transparent;
-  color: var(--fg);
-  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
-}
-
-.editorial-pill:hover {
+/* Signature Pill Button (Patrick Tischendorf gallery rhythm) */
+.pill-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.9rem 1.75rem;
   background-color: var(--inverse-bg);
   color: var(--inverse-fg);
-  border-color: var(--inverse-bg);
-}
-
-.editorial-btn-solid {
   border: 1px solid var(--inverse-bg);
-  background-color: var(--inverse-bg);
-  color: var(--inverse-fg);
-  transition: opacity 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease,
+    background-color 0.25s ease, color 0.25s ease;
 }
 
-.editorial-btn-solid:hover {
-  background-color: transparent;
-  color: var(--fg);
-  border-color: var(--fg);
+.pill-cta:hover {
+  opacity: 0.86;
 }
 
-@keyframes spin {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
+.pill-cta-inverted {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.9rem 1.75rem;
+  background-color: var(--footer-fg);
+  color: var(--footer-bg);
+  border: 1px solid var(--footer-fg);
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: -0.01em;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
 }
 
-.loader {
-  width: 44px;
-  height: 44px;
-  border: 2px solid var(--border);
-  border-top: 2px solid var(--fg);
-  border-radius: 50%;
-  animation: spin 0.9s linear infinite;
+.pill-cta-inverted:hover {
+  opacity: 0.86;
+}
+
+/* Magnetic Hero Split-Text Character Physics */
+.magnetic-char {
+  display: inline-block;
+  will-change: transform;
+  transition: transform 0.7s cubic-bezier(0.18, 1.55, 0.3, 1);
+}
+
+/* Work List Dimming Siblings on Hover */
+.work-list:has(.work-row:hover) .work-row:not(:hover) {
+  opacity: 0.35;
+}
+
+/* Horizontal Expanding Services Accordion Grid */
+@media (min-width: 768px) {
+  .services-accordion {
+    display: grid;
+    transition: grid-template-columns 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  }
 }
 
 /* Quill Editor overrides (Admin Panel) */
@@ -186,71 +187,6 @@ body {
 .quill-dark-text .ql-editor.ql-blank::before {
   color: #999999 !important;
   font-style: italic;
-}
-
-/* Micro-Interactions */
-.roll {
-  display: inline-block;
-  overflow: hidden;
-  vertical-align: middle;
-  height: 1.25em;
-  line-height: 1.25em;
-}
-
-.roll__inner {
-  display: flex;
-  flex-direction: column;
-  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.roll__ghost {
-  display: block;
-  user-select: none;
-}
-
-.roll:hover .roll__inner,
-a:hover .roll .roll__inner,
-button:hover .roll .roll__inner,
-.group:hover .roll .roll__inner {
-  transform: translateY(-50%);
-}
-
-.arrow-swap {
-  display: inline-flex;
-  position: relative;
-  overflow: hidden;
-  width: 1em;
-  height: 1em;
-  align-items: center;
-  justify-content: center;
-  vertical-align: middle;
-  flex-shrink: 0;
-}
-
-.arrow-swap svg:first-child {
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.arrow-swap svg:last-child {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  transform: translate(-100%, 100%);
-  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-a:hover .arrow-swap svg:first-child,
-button:hover .arrow-swap svg:first-child,
-.group:hover .arrow-swap svg:first-child {
-  transform: translate(100%, -100%);
-}
-
-a:hover .arrow-swap svg:last-child,
-button:hover .arrow-swap svg:last-child,
-.group:hover .arrow-swap svg:last-child {
-  transform: translate(0, 0);
 }
 
 /* Lenis smooth scroll base styles */
@@ -271,16 +207,10 @@ html.lenis body {
   pointer-events: none;
 }
 
-.sticky {
-  -webkit-backface-visibility: hidden;
-  backface-visibility: hidden;
-  transform: translateZ(0);
-}
-
-.scrollbar-none {
-  scrollbar-width: none;
-  -ms-overflow-style: none;
-}
-.scrollbar-none::-webkit-scrollbar {
-  display: none;
+@media (prefers-reduced-motion: reduce) {
+  .magnetic-char,
+  .services-accordion {
+    transition: none !important;
+    transform: none !important;
+  }
 }
