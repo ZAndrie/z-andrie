@@ -19,6 +19,7 @@ const SOCIAL_COL = [
 ];
 
 const ARCHIVE_COL = [
+  { name: "Resume / CV", href: "/resume" },
   { name: "Credentials Archive", href: "https://github.com/ZAndrie/portfolio-contents/tree/main/certificates" },
   { name: "Selected Works", href: "/works" },
   { name: "Trajectory", href: "/#expertise" },
@@ -32,7 +33,7 @@ export default function Footer() {
   }
 
   return (
-    <footer className="relative z-10 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] px-6 md:px-14 pb-12">
+    <footer className="print:hidden relative z-10 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] px-6 md:px-14 pb-12">
       <div className="max-w-[1160px] mx-auto">
         {/* Top Hairline Divider */}
         <div className="border-t border-[var(--footer-border)] pt-14 pb-16">

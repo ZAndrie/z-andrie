@@ -386,14 +386,14 @@ export default function CustomCursor() {
       <canvas
         ref={canvasRef}
         aria-hidden="true"
-        className="pointer-events-none fixed inset-0 z-[9997] hidden md:block mix-blend-difference"
+        className="print:hidden pointer-events-none fixed inset-0 z-[9997] hidden md:block mix-blend-difference"
       />
 
       {/* Lagged Fine Outer Halo Ring */}
       <div
         ref={haloRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[9998] rounded-full border border-white/80 mix-blend-difference opacity-0 will-change-transform hidden md:block"
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9998] rounded-full border border-white/80 mix-blend-difference opacity-0 will-change-transform hidden md:block"
         style={{ width: 38, height: 38 }}
       />
 
@@ -401,7 +401,7 @@ export default function CustomCursor() {
       <div
         ref={lensRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[9999] rounded-full bg-white mix-blend-difference opacity-0 will-change-transform hidden md:flex items-center justify-center"
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9999] rounded-full bg-white mix-blend-difference opacity-0 will-change-transform hidden md:flex items-center justify-center"
         style={{ width: 16, height: 16 }}
       >
         <span

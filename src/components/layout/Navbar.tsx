@@ -79,10 +79,12 @@ export default function Navbar() {
     return null;
   }
 
+  const isResumePage = pathname === "/resume";
+
   return (
     <>
       {/* Top-Left Minimal Wordmark (scrolls naturally with page, zero heavy header chrome) */}
-      <div className="absolute top-0 left-0 right-0 z-[900] pointer-events-none select-none">
+      <div className="print:hidden absolute top-0 left-0 right-0 z-[900] pointer-events-none select-none">
         <div className="w-full px-6 md:px-14 pt-7 md:pt-9 flex items-center justify-between">
           <Link
             href="/#home"
@@ -99,15 +101,35 @@ export default function Navbar() {
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`fixed inset-0 z-[1040] bg-black/55 transition-opacity duration-500 ${
+        className={`print:hidden fixed inset-0 z-[1040] bg-black/55 transition-opacity duration-500 ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
 
-      {/* Signature Top-Right Floating Morphing Pill -> Rounded Navigation Card */}
-      <div className="fixed top-5 right-5 md:top-7 md:right-10 z-[1050] select-none">
+      {/* Top-Right Floating Controls: Resume Pill + Signature Morphing Menu Pill */}
+      <div className="print:hidden fixed top-5 right-5 md:top-7 md:right-10 z-[1050] select-none">
+        {/* Outlined Monochrome Resume Pill alongside open + */}
+        <Link
+          href={isResumePage ? "/" : "/resume"}
+          data-magnetic
+          aria-label={isResumePage ? "Back to portfolio" : "View Resume"}
+          className={`absolute top-0 right-[122px] h-[46px] px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] tracking-[-0.01em] bg-[var(--bg)]/80 backdrop-blur-md text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-all duration-300 cursor-pointer ${
+            open
+              ? "opacity-0 translate-x-2 pointer-events-none"
+              : "opacity-100 translate-x-0 pointer-events-auto"
+          }`}
+        >
+          <span>{isResumePage ? "← Portfolio" : "Resume"}</span>
+          {!isResumePage && (
+            <span aria-hidden="true" className="text-[11px] leading-none opacity-70">
+              ↗
+            </span>
+          )}
+        </Link>
+
+        {/* Signature Morphing Pill -> Rounded Navigation Card */}
         <div
-          className={`bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
               ? "w-[300px] sm:w-[340px] h-[440px] rounded-[28px]"
               : "w-[112px] h-[46px] rounded-[999px]"

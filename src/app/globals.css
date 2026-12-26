@@ -269,3 +269,25 @@ html.lenis body {
     transform: none !important;
   }
 }
+
+/* Clean A4 Monochrome Print Output for /resume */
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm;
+  }
+
+  html,
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .site-backdrop,
+  canvas,
+  button[aria-label="Back to top"] {
+    display: none !important;
+  }
+}

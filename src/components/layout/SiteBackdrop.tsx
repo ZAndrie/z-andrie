@@ -53,7 +53,7 @@ export default function SiteBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="site-backdrop fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[var(--bg)]"
+      className="site-backdrop print:hidden fixed inset-0 z-0 pointer-events-none select-none overflow-hidden bg-[var(--bg)]"
     >
       <div
         ref={imgWrapRef}
