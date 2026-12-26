@@ -24,6 +24,7 @@ export default function About() {
           duration: 0.85,
           stagger: 0.12,
           ease: "power3.out",
+          clearProps: "transform,opacity",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top 80%",
@@ -60,18 +61,38 @@ export default function About() {
           </p>
         </div>
 
-        {/* Right: Clean Uncluttered Studio Portrait */}
+        {/* Right: Fine-Art Monochrome Exhibition Portrait (4:5 darkroom crop) */}
         <div className="gsap-about-item lg:col-span-6 flex lg:justify-end">
-          <div className="relative w-full max-w-[490px] aspect-square overflow-hidden bg-[var(--bg-elevated)]">
-            <Image
-              src="/profile.png"
-              alt="Z Andrie portrait"
-              fill
-              priority
-              sizes="(max-width: 1024px) 100vw, 490px"
-              className="object-cover object-center grayscale-[22%] contrast-[1.03] hover:grayscale-0 hover:scale-[1.025] transition-all duration-700 ease-out"
-            />
-          </div>
+          <figure className="w-full max-w-[420px]">
+            <div className="p-3 sm:p-4 bg-[var(--bg)]/85 backdrop-blur-[2px] border border-[var(--border)]">
+              <div className="relative w-full aspect-[4/5] overflow-hidden bg-[var(--bg-elevated)] group">
+                <Image
+                  src="/profile.png"
+                  alt="Z Andrie portrait"
+                  fill
+                  priority
+                  sizes="(max-width: 1024px) 100vw, 420px"
+                  className="object-cover object-[18%_50%] grayscale contrast-[1.12] brightness-[0.98] group-hover:scale-[1.02] group-hover:contrast-[1.16] transition-all duration-700 ease-out"
+                />
+                {/* Subtle darkroom edge falloff to keep focus on subject */}
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0"
+                  style={{
+                    background:
+                      "radial-gradient(ellipse 75% 75% at 48% 46%, transparent 52%, rgba(0, 0, 0, 0.24) 100%)",
+                  }}
+                />
+              </div>
+            </div>
+
+            <figcaption className="mt-3 flex items-center justify-between text-[12px] text-[var(--muted)]">
+              <span className="font-display italic text-[14px] text-[var(--fg)]/80">
+                Z Andrie
+              </span>
+              <span>Digos City, Philippines</span>
+            </figcaption>
+          </figure>
         </div>
       </div>
     </section>
