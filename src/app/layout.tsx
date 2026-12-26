@@ -1,47 +1,73 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Playfair_Display } from "next/font/google";
+import { Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import {
+  Navbar,
+  Footer,
+  CustomCursor,
+  SmoothScroll,
+  ScrollProgress,
+  BackToTop,
+} from "@/components";
+import { preloaderInitScript } from "@/lib/preloader";
+import { themeInitScript } from "@/lib/theme";
 
-const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
-const playfair = Playfair_Display({ subsets: ["latin"], variable: "--font-playfair" });
+const inter = Inter({
+  subsets: ["latin"],
+  variable: "--font-inter",
+  display: "swap",
+});
+
+const ibmPlexMono = IBM_Plex_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-ibm-mono",
+  display: "swap",
+});
 
 export const viewport: Viewport = {
-  themeColor: "#070707",
-  colorScheme: "dark",
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#090909" },
+    { media: "(prefers-color-scheme: light)", color: "#fafafa" },
+  ],
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
 
 export const metadata: Metadata = {
   metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || "https://z-andrie.vercel.app"),
-  title: "Z Andrie | Creative Developer & Full-Stack Technologist",
-  description: "Portfolio of Z Andrie, a creative developer from the Philippines building immersive WebGL experiences, 3D websites, and modern web applications.",
+  title: "Z Andrie — Software Engineer & Creative Developer",
+  description:
+    "Portfolio of Z Andrie, a developer and BSIT student from Digos City, Philippines building web applications, interactive interfaces, and modern software.",
   keywords: [
     "Z Andrie",
-    "Creative Developer",
+    "Software Engineer",
     "Full-Stack Developer",
-    "Three.js",
-    "WebGL",
-    "GSAP",
-    "React 19",
+    "Creative Developer",
+    "React",
     "Next.js",
+    "TypeScript",
+    "Digos City",
     "Philippines",
-    "Interactive Portfolio",
+    "Portfolio",
   ],
   authors: [{ name: "Z Andrie", url: "https://z-andrie.vercel.app" }],
   creator: "Z Andrie",
   openGraph: {
-    title: "Z Andrie | Creative Developer & Full-Stack Technologist",
-    description: "Immersive WebGL room with aiming spotlight physics, vertical scrub showcase, dynamic odometer rolls, and high-velocity systems.",
+    title: "Z Andrie — Software Engineer & Creative Developer",
+    description:
+      "Web applications, interface craft, and full-stack software by Z Andrie from Digos City, Philippines.",
     type: "website",
     url: "/",
-    siteName: "Z Andrie Portfolio",
+    siteName: "Z Andrie",
     locale: "en_US",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Z Andrie | Creative Developer & Full-Stack Technologist",
-    description: "Immersive WebGL room with aiming spotlight physics, vertical scrub showcase, dynamic odometer rolls, and high-velocity systems.",
+    title: "Z Andrie — Software Engineer & Creative Developer",
+    description:
+      "Web applications, interface craft, and full-stack software by Z Andrie.",
     creator: "@ZAndrie",
   },
   robots: {
@@ -64,38 +90,28 @@ const jsonLd = {
   "@context": "https://schema.org",
   "@type": "Person",
   name: "Z Andrie",
-  jobTitle: "Creative Developer & Full-Stack Technologist",
+  jobTitle: "Software Engineer & Creative Developer",
   url: "https://z-andrie.vercel.app",
   address: {
     "@type": "PostalAddress",
+    addressLocality: "Digos City",
     addressCountry: "Philippines",
   },
   sameAs: [
     "https://github.com/ZAndrie",
+    "https://www.linkedin.com/in/z-andrie-barraba-474428401/",
   ],
   knowsAbout: [
     "JavaScript",
     "TypeScript",
     "React",
     "Next.js",
-    "Three.js",
-    "WebGL",
     "GSAP",
     "Tailwind CSS",
     "PHP",
+    "Laravel",
   ],
 };
-
-import {
-  Navbar,
-  Footer,
-  CustomCursor,
-  SmoothScroll,
-  SitePreloader,
-  ScrollProgress,
-  BackToTop,
-} from "@/components";
-import { preloaderInitScript } from "@/lib/preloader";
 
 export default function RootLayout({
   children,
@@ -103,40 +119,33 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html
+      lang="en"
+      data-theme="dark"
+      suppressHydrationWarning
+      className={`${inter.variable} ${ibmPlexMono.variable}`}
+    >
       <head>
-        {/* JSON-LD Person Schema */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
-        {/* Decides before first paint whether the intro plays (once per session). */}
+        <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: preloaderInitScript }} />
-        <noscript>
-          <style>{`.site-preloader{display:none!important}html{overflow:auto!important}`}</style>
-        </noscript>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        {/* eslint-disable-next-line @next/next/no-page-custom-font */}
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil:opsz,wght@10..72,400..900&family=Space+Grotesk:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
-        <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css" />
       </head>
-      <body className={`${inter.variable} ${playfair.variable} bg-[var(--color-light-bg)] text-[var(--color-text-dark)] font-sans antialiased flex flex-col min-h-[100dvh] overflow-x-clip relative`}>
-        {/* Architectural Backdrop Grid (Driezie Blueprint) */}
-        <div className="grid-backdrop pointer-events-none fixed inset-0 z-0 select-none overflow-hidden" aria-hidden="true">
-          <div className="max-w-[1400px] h-full mx-auto px-[5%] md:px-[8%] relative">
-            <span className="absolute top-0 bottom-0 left-[5%] md:left-[8%] w-[1px] bg-[var(--color-border)]/60"></span>
-            <span className="absolute top-0 bottom-0 left-[33.333%] w-[1px] bg-[var(--color-border)]/40 hidden md:block"></span>
-            <span className="absolute top-0 bottom-0 left-[50%] w-[1px] bg-[var(--color-border)]/45"></span>
-            <span className="absolute top-0 bottom-0 left-[66.666%] w-[1px] bg-[var(--color-border)]/40 hidden md:block"></span>
-            <span className="absolute top-0 bottom-0 right-[5%] md:right-[8%] w-[1px] bg-[var(--color-border)]/60"></span>
-          </div>
-        </div>
+      <body className="bg-[var(--bg)] text-[var(--fg)] font-sans antialiased flex flex-col min-h-[100dvh] overflow-x-clip relative">
+        {/* Quiet Monochrome Dot Canvas */}
+        <div
+          className="dot-matrix-canvas pointer-events-none fixed inset-0 z-0 opacity-60 select-none"
+          aria-hidden="true"
+        />
 
-        {/* Subtle Paper Grain Texture */}
-        <div className="grain-overlay pointer-events-none fixed inset-0 z-[999] opacity-80" aria-hidden="true" />
+        {/* Restrained Paper Grain */}
+        <div
+          className="grain-overlay pointer-events-none fixed inset-0 z-[998] opacity-50"
+          aria-hidden="true"
+        />
 
-        <SitePreloader />
         <SmoothScroll />
         <CustomCursor />
         <ScrollProgress />

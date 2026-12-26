@@ -6,7 +6,6 @@ import {
   Certificates,
   BlogSection,
   Contact,
-  Global3DScene,
 } from "@/components";
 import {
   fetchGitHubProjects,
@@ -18,7 +17,6 @@ import {
 export const revalidate = 0;
 
 export default async function Home() {
-  // Fetch dynamic content from repositories with graceful fallbacks
   const [projects, expertise, certificates, posts] = await Promise.all([
     fetchGitHubProjects(),
     fetchGitHubExpertise(),
@@ -28,7 +26,6 @@ export default async function Home() {
 
   return (
     <>
-      <Global3DScene />
       <Hero />
       <About />
       <Portfolio projects={projects} />

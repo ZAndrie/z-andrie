@@ -1,5 +1,5 @@
-import { fetchGitHubBlogPosts } from "@/lib/github"
-import AnimatedBlogList from "./AnimatedBlogList"
+import { fetchGitHubBlogPosts } from "@/lib/github";
+import AnimatedBlogList from "./AnimatedBlogList";
 
 export const revalidate = 60;
 
@@ -7,28 +7,27 @@ export default async function BlogPage() {
   const posts = await fetchGitHubBlogPosts();
 
   return (
-    <div className="min-h-screen bg-[var(--color-light-bg)] pt-32 pb-20">
-      <div className="w-[90%] md:w-[85%] max-w-[1200px] mx-auto">
-        <header className="mb-16">
-          <p className="text-[12px] uppercase text-[var(--color-primary)] tracking-[2px] font-bold mb-4">
-            Blog & Updates
-          </p>
-          <h1 className="text-4xl md:text-5xl font-serif text-[var(--color-text-dark)] leading-tight">
-            Read My Latest <br />
-            Thoughts and Articles.
+    <div className="min-h-screen bg-[var(--bg)] text-[var(--fg)] pt-28 pb-24 px-6 md:px-12">
+      <div className="max-w-[1440px] mx-auto">
+        <div className="flex items-center justify-between pb-5 mb-12 border-b border-[var(--border)] font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">
+          <span>Devlogs &amp; Writing</span>
+          <span>{posts.length} Published</span>
+        </div>
+
+        <header className="mb-14 max-w-[720px]">
+          <h1 className="font-display text-[44px] sm:text-[60px] md:text-[72px] leading-[0.95] tracking-[-0.02em] text-[var(--fg)]">
+            Field notes, architecture &amp;{" "}
+            <span className="italic text-[var(--muted)]">build logs.</span>
           </h1>
         </header>
 
         {posts.length === 0 ? (
-          <div className="flex flex-col items-center justify-center text-center py-20 px-8 bg-white/60 backdrop-blur-sm border border-[var(--color-border)] rounded-2xl shadow-sm">
-            <div className="w-14 h-14 rounded-full bg-[var(--color-light-bg)] flex items-center justify-center text-[var(--color-primary)] text-xl mb-5 border border-[var(--color-border)]">
-              ✦
-            </div>
-            <h3 className="text-xl md:text-2xl font-serif text-[var(--color-text-dark)] mb-3">
-              Articles & Publications
-            </h3>
-            <p className="text-[14px] text-[var(--color-text-light)] max-w-lg font-light leading-relaxed mb-6">
-              New articles, technical case studies, and insights are currently being written and published. Check back soon for fresh updates.
+          <div className="py-20 px-8 border border-[var(--border)] bg-[var(--bg-elevated)] text-center">
+            <h2 className="font-display text-3xl text-[var(--fg)] mb-3">
+              No articles published yet
+            </h2>
+            <p className="text-[14px] text-[var(--muted)] max-w-md mx-auto leading-relaxed">
+              Technical case studies and build breakdowns are being drafted. Check back soon.
             </p>
           </div>
         ) : (
@@ -36,5 +35,5 @@ export default async function BlogPage() {
         )}
       </div>
     </div>
-  )
+  );
 }

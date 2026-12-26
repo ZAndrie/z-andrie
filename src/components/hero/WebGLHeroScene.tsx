@@ -1,24 +1,28 @@
 "use client";
 
-import React, { useRef, useMemo, useEffect } from "react";
+import React, { useRef, useMemo, useEffect, useState } from "react";
 import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import RoomScene3D from "./RoomScene3D";
 
 interface WebGLHeroSceneProps {
+  framed?: boolean;
   onTelemetryUpdate?: (data: { x: number; y: number; focus: number; target: string }) => void;
 }
 
 /**
- * Global 3D Theatrical Scene Canvas:
- * Fixed background across the entire portfolio, responding to mouse position
- * and scroll progress with camera tracking and volumetric spotlight physics.
+ * Interactive 3D Studio Room Canvas.
+ * Supports framed hero diorama mode (with automatic IntersectionObserver pause offscreen)
+ * and smooth pointer tracking across the Hero viewport.
  */
-export default function WebGLHeroScene({ onTelemetryUpdate }: WebGLHeroSceneProps) {
+export default function WebGLHeroScene({
+  framed = true,
+  onTelemetryUpdate,
+}: WebGLHeroSceneProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const pointerRef = useRef({ x: 0, y: 0, active: false });
+  const [inView, setInView] = useState(true);
 
-  // Safe DPR computation capped for low-end hardware efficiency
   const dpr = useMemo(() => {
     if (typeof window === "undefined") return 1;
     const urlParams = new URLSearchParams(window.location.search);
@@ -34,12 +38,40 @@ export default function WebGLHeroScene({ onTelemetryUpdate }: WebGLHeroSceneProp
     return !isNaN(dprParam) ? dprParam : isLowPower ? Math.min(baseDpr, 1.1) : baseDpr;
   }, []);
 
-  // Global pointer tracking across the entire window
+  // Pause rendering when scrolled away from the Hero
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el || typeof IntersectionObserver === "undefined") return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]) {
+          setInView(entries[0].isIntersecting);
+        }
+      },
+      { rootMargin: "150px 0px" }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  // Track pointer smoothly relative to viewport/frame so lamp reacts immediately
   useEffect(() => {
     const handlePointerMove = (e: PointerEvent) => {
-      const x = (e.clientX / window.innerWidth) * 2 - 1;
-      const y = -((e.clientY / window.innerHeight) * 2 - 1);
-      pointerRef.current = { x, y, active: true };
+      const el = containerRef.current;
+      if (framed && el) {
+        const rect = el.getBoundingClientRect();
+        // If pointer is inside or near the Hero, compute relative normalized coords
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+        const nx = Math.max(-1, Math.min(1, (e.clientX - cx) / Math.max(rect.width * 0.65, 220)));
+        const ny = Math.max(-1, Math.min(1, -((e.clientY - cy) / Math.max(rect.height * 0.65, 180))));
+        pointerRef.current = { x: nx, y: ny, active: true };
+      } else {
+        const x = (e.clientX / window.innerWidth) * 2 - 1;
+        const y = -((e.clientY / window.innerHeight) * 2 - 1);
+        pointerRef.current = { x, y, active: true };
+      }
     };
 
     const handlePointerLeave = () => {
@@ -53,17 +85,27 @@ export default function WebGLHeroScene({ onTelemetryUpdate }: WebGLHeroSceneProp
       window.removeEventListener("pointermove", handlePointerMove);
       document.removeEventListener("mouseleave", handlePointerLeave);
     };
-  }, []);
+  }, [framed]);
 
   return (
     <div
       ref={containerRef}
-      className="fixed inset-0 w-full h-full pointer-events-none z-0 select-none overflow-hidden"
+      className={
+        framed
+          ? "relative w-full h-full select-none overflow-hidden bg-[#0a0a09]"
+          : "fixed inset-0 w-full h-full pointer-events-none z-0 select-none overflow-hidden"
+      }
       aria-hidden="true"
     >
       <Canvas
+        frameloop={inView ? "always" : "never"}
         dpr={dpr}
-        camera={{ position: [0, 1.05, 5.8], fov: 38, near: 0.1, far: 30 }}
+        camera={{
+          position: framed ? [0, 0.72, 4.95] : [0, 1.05, 5.8],
+          fov: framed ? 34 : 38,
+          near: 0.1,
+          far: 30,
+        }}
         gl={{
           antialias: true,
           powerPreference: "high-performance",
@@ -72,11 +114,15 @@ export default function WebGLHeroScene({ onTelemetryUpdate }: WebGLHeroSceneProp
         }}
         onCreated={({ gl }) => {
           gl.toneMapping = THREE.ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.35;
+          gl.toneMappingExposure = 1.3;
           gl.domElement.addEventListener("webglcontextlost", (e) => e.preventDefault());
         }}
       >
-        <RoomScene3D pointerRef={pointerRef} onTelemetryUpdate={onTelemetryUpdate} />
+        <RoomScene3D
+          pointerRef={pointerRef}
+          heroOnly={framed}
+          onTelemetryUpdate={onTelemetryUpdate}
+        />
       </Canvas>
     </div>
   );

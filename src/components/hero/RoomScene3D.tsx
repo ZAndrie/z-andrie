@@ -8,6 +8,7 @@ import { getLenis } from "@/lib/smoothScroll";
 
 interface RoomSceneProps {
   pointerRef: React.MutableRefObject<{ x: number; y: number; active: boolean }>;
+  heroOnly?: boolean;
   onTelemetryUpdate?: (data: { x: number; y: number; focus: number; target: string }) => void;
 }
 
@@ -98,7 +99,11 @@ const CAMERA_WAYPOINTS: CameraWaypoint[] = [
  * Procedural Theatrical 3D Isometric Room with Interactive Volumetric Spotlight Beam
  * and Scroll-Driven Cinematic Camera Tracking.
  */
-export default function RoomScene3D({ pointerRef, onTelemetryUpdate }: RoomSceneProps) {
+export default function RoomScene3D({
+  pointerRef,
+  heroOnly = true,
+  onTelemetryUpdate,
+}: RoomSceneProps) {
   const { viewport } = useThree();
 
   // Primary animation and lighting refs
@@ -205,8 +210,8 @@ export default function RoomScene3D({ pointerRef, onTelemetryUpdate }: RoomScene
     });
   }, []);
 
-  // Dust particles distributed in the 3D volume
-  const dustCount = 850;
+  // Subtle atmospheric dust motes inside the lamp cone
+  const dustCount = 180;
   const [dustPositions, dustOffsets, dustSpeeds, dustColors] = useMemo(() => {
     const pos = new Float32Array(dustCount * 3);
     const offsets = new Float32Array(dustCount * 3);
@@ -482,50 +487,48 @@ export default function RoomScene3D({ pointerRef, onTelemetryUpdate }: RoomScene
     const time = state.clock.getElapsedTime();
     const pointer = pointerRef.current;
 
-    // ── 1. SCROLL-DRIVEN CINEMATIC CAMERA CHOREOGRAPHY ──
-    let scrollFrac = 0;
-    if (typeof window !== "undefined") {
-      const lenis = getLenis();
-      if (lenis && typeof lenis.progress === "number" && !isNaN(lenis.progress)) {
-        scrollFrac = lenis.progress;
-      } else {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-        scrollFrac = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-      }
-    }
-
-    // Find bounding camera waypoints
+    // ── 1. CAMERA CHOREOGRAPHY ──
     let p1 = CAMERA_WAYPOINTS[0];
-    let p2 = CAMERA_WAYPOINTS[CAMERA_WAYPOINTS.length - 1];
-
-    for (let i = 0; i < CAMERA_WAYPOINTS.length - 1; i++) {
-      if (scrollFrac >= CAMERA_WAYPOINTS[i].progress && scrollFrac <= CAMERA_WAYPOINTS[i + 1].progress) {
-        p1 = CAMERA_WAYPOINTS[i];
-        p2 = CAMERA_WAYPOINTS[i + 1];
-        break;
+    if (heroOnly) {
+      targetPosScratch.set(0 + pointer.x * 0.24, 0.72 + pointer.y * 0.14, 4.95);
+      targetLookScratch.set(pointer.x * 0.1, -0.04 + pointer.y * 0.06, -1.0);
+    } else {
+      let scrollFrac = 0;
+      if (typeof window !== "undefined") {
+        const lenis = getLenis();
+        if (lenis && typeof lenis.progress === "number" && !isNaN(lenis.progress)) {
+          scrollFrac = lenis.progress;
+        } else {
+          const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+          scrollFrac = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+        }
       }
+
+      let p2 = CAMERA_WAYPOINTS[CAMERA_WAYPOINTS.length - 1];
+      for (let i = 0; i < CAMERA_WAYPOINTS.length - 1; i++) {
+        if (scrollFrac >= CAMERA_WAYPOINTS[i].progress && scrollFrac <= CAMERA_WAYPOINTS[i + 1].progress) {
+          p1 = CAMERA_WAYPOINTS[i];
+          p2 = CAMERA_WAYPOINTS[i + 1];
+          break;
+        }
+      }
+
+      const segRange = Math.max(0.0001, p2.progress - p1.progress);
+      const segFrac = Math.max(0, Math.min(1, (scrollFrac - p1.progress) / segRange));
+      const ease = 0.5 - 0.5 * Math.cos(segFrac * Math.PI);
+
+      targetPosScratch.set(
+        THREE.MathUtils.lerp(p1.pos[0], p2.pos[0], ease) + pointer.x * 0.16,
+        THREE.MathUtils.lerp(p1.pos[1], p2.pos[1], ease) + pointer.y * 0.1,
+        THREE.MathUtils.lerp(p1.pos[2], p2.pos[2], ease)
+      );
+
+      targetLookScratch.set(
+        THREE.MathUtils.lerp(p1.look[0], p2.look[0], ease),
+        THREE.MathUtils.lerp(p1.look[1], p2.look[1], ease),
+        THREE.MathUtils.lerp(p1.look[2], p2.look[2], ease)
+      );
     }
-
-    const segRange = Math.max(0.0001, p2.progress - p1.progress);
-    const segFrac = Math.max(0, Math.min(1, (scrollFrac - p1.progress) / segRange));
-    // Smooth cosine easing for natural dolly movement
-    const ease = 0.5 - 0.5 * Math.cos(segFrac * Math.PI);
-
-    targetPosScratch.set(
-      THREE.MathUtils.lerp(p1.pos[0], p2.pos[0], ease),
-      THREE.MathUtils.lerp(p1.pos[1], p2.pos[1], ease),
-      THREE.MathUtils.lerp(p1.pos[2], p2.pos[2], ease)
-    );
-
-    targetLookScratch.set(
-      THREE.MathUtils.lerp(p1.look[0], p2.look[0], ease),
-      THREE.MathUtils.lerp(p1.look[1], p2.look[1], ease),
-      THREE.MathUtils.lerp(p1.look[2], p2.look[2], ease)
-    );
-
-    // Subtle interactive mouse parallax
-    targetPosScratch.x += pointer.x * 0.16;
-    targetPosScratch.y += pointer.y * 0.1;
 
     // Smooth cinematic lerp (damping)
     currentCamPosRef.current.lerp(targetPosScratch, 0.05);
@@ -728,8 +731,8 @@ export default function RoomScene3D({ pointerRef, onTelemetryUpdate }: RoomScene
         </group>
       )}
 
-      {/* Wall Stencil Word ("Z ANDRIE") */}
-      {wallWordTexture && (
+      {/* Wall Stencil Word (Hidden in heroOnly framed mode so HTML editorial display owns the typography) */}
+      {!heroOnly && wallWordTexture && (
         <mesh ref={wallWordRef} position={[0, 1.5, -2.38]}>
           <planeGeometry args={[4.2, 2.1]} />
           <meshBasicMaterial

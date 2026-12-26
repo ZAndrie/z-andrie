@@ -10,7 +10,6 @@ export default function CustomCursor() {
   const [cursorText, setCursorText] = useState("");
 
   useEffect(() => {
-    // Only activate on devices with a fine pointer (mouse / trackpad)
     if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       return;
     }
@@ -20,44 +19,41 @@ export default function CustomCursor() {
     const label = labelRef.current;
     if (!cursor || !dot) return;
 
-    // Smooth physics quickTo setters
-    const xToCursor = gsap.quickTo(cursor, "x", { duration: 0.18, ease: "power2.out" });
-    const yToCursor = gsap.quickTo(cursor, "y", { duration: 0.18, ease: "power2.out" });
-    const xToDot = gsap.quickTo(dot, "x", { duration: 0.04, ease: "power1.out" });
-    const yToDot = gsap.quickTo(dot, "y", { duration: 0.04, ease: "power1.out" });
+    const xToCursor = gsap.quickTo(cursor, "x", { duration: 0.2, ease: "power2.out" });
+    const yToCursor = gsap.quickTo(cursor, "y", { duration: 0.2, ease: "power2.out" });
+    const xToDot = gsap.quickTo(dot, "x", { duration: 0.05, ease: "power1.out" });
+    const yToDot = gsap.quickTo(dot, "y", { duration: 0.05, ease: "power1.out" });
 
-    let currentHoverType: "none" | "link" | "project" | "view" | "drag" = "none";
+    let currentHoverType: "none" | "link" | "view" = "none";
 
     const onMouseMove = (e: MouseEvent) => {
       xToCursor(e.clientX);
       yToCursor(e.clientY);
       xToDot(e.clientX);
       yToDot(e.clientY);
-
       gsap.to([cursor, dot], { opacity: 1, duration: 0.2, overwrite: "auto" });
     };
 
     const onMouseDown = () => {
       gsap.to(cursor, {
-        scale: currentHoverType === "none" ? 0.8 : 1.3,
-        duration: 0.15,
+        scale: currentHoverType === "none" ? 0.82 : 1.35,
+        duration: 0.14,
         ease: "power2.out",
       });
     };
 
     const onMouseUp = () => {
       gsap.to(cursor, {
-        scale: currentHoverType === "none" ? 1 : 1.8,
+        scale: currentHoverType === "none" ? 1 : currentHoverType === "view" ? 2.1 : 1.55,
         duration: 0.2,
         ease: "power2.out",
       });
     };
 
     const onMouseLeave = () => {
-      gsap.to([cursor, dot], { opacity: 0, duration: 0.3 });
+      gsap.to([cursor, dot], { opacity: 0, duration: 0.25 });
     };
 
-    // Attach hover listener for interactive elements
     const handleElementHover = (e: MouseEvent) => {
       const target = e.target as HTMLElement | null;
       if (!target) return;
@@ -68,52 +64,30 @@ export default function CustomCursor() {
 
       if (interactive) {
         const cursorData = interactive.getAttribute("data-cursor");
-
-        if (cursorData === "view" || interactive.closest("#works") || interactive.closest("[data-project]")) {
+        if (cursorData === "view") {
           if (currentHoverType !== "view") {
             currentHoverType = "view";
             setCursorText("VIEW");
-            gsap.to(cursor, {
-              scale: 2.2,
-              borderColor: "#f4ddb8",
-              backgroundColor: "rgba(244, 221, 184, 0.14)",
-              duration: 0.25,
-              ease: "power2.out",
-            });
-            gsap.to(dot, { opacity: 0, duration: 0.15 });
+            gsap.to(cursor, { scale: 2.1, duration: 0.22, ease: "power2.out" });
+            gsap.to(dot, { opacity: 0, duration: 0.14 });
             if (label) gsap.to(label, { opacity: 1, scale: 1, duration: 0.2 });
           }
-        } else {
-          if (currentHoverType !== "link") {
-            currentHoverType = "link";
-            setCursorText("");
-            gsap.to(cursor, {
-              scale: 1.7,
-              borderColor: "var(--color-primary)",
-              backgroundColor: "rgba(211, 107, 84, 0.15)",
-              duration: 0.25,
-              ease: "power2.out",
-            });
-            gsap.to(dot, { opacity: 0, duration: 0.15 });
-            if (label) gsap.to(label, { opacity: 0, scale: 0.8, duration: 0.15 });
-          }
+        } else if (currentHoverType !== "link") {
+          currentHoverType = "link";
+          setCursorText("");
+          gsap.to(cursor, { scale: 1.55, duration: 0.22, ease: "power2.out" });
+          gsap.to(dot, { opacity: 0, duration: 0.14 });
+          if (label) gsap.to(label, { opacity: 0, scale: 0.8, duration: 0.14 });
         }
       } else if (currentHoverType !== "none") {
         currentHoverType = "none";
         setCursorText("");
-        gsap.to(cursor, {
-          scale: 1,
-          borderColor: "rgba(244, 221, 184, 0.6)",
-          backgroundColor: "transparent",
-          duration: 0.25,
-          ease: "power2.out",
-        });
-        gsap.to(dot, { opacity: 1, duration: 0.2 });
-        if (label) gsap.to(label, { opacity: 0, scale: 0.8, duration: 0.15 });
+        gsap.to(cursor, { scale: 1, duration: 0.22, ease: "power2.out" });
+        gsap.to(dot, { opacity: 1, duration: 0.18 });
+        if (label) gsap.to(label, { opacity: 0, scale: 0.8, duration: 0.14 });
       }
     };
 
-    // Global Magnetic Hover Pull on [data-magnetic] and .magnetic-btn elements
     const handleMagneticMove = (e: MouseEvent) => {
       const target = (e.target as HTMLElement | null)?.closest<HTMLElement>(
         "[data-magnetic], .magnetic-btn"
@@ -125,8 +99,8 @@ export default function CustomCursor() {
       const relY = e.clientY - (rect.top + rect.height / 2);
 
       gsap.to(target, {
-        x: relX * 0.28,
-        y: relY * 0.28,
+        x: relX * 0.18,
+        y: relY * 0.18,
         duration: 0.35,
         ease: "power2.out",
         overwrite: "auto",
@@ -142,7 +116,7 @@ export default function CustomCursor() {
       gsap.to(target, {
         x: 0,
         y: 0,
-        duration: 0.45,
+        duration: 0.4,
         ease: "power2.out",
         overwrite: "auto",
       });
@@ -169,26 +143,24 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* Outer Reticle / Follower Ring with Label */}
       <div
         ref={cursorRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[99999] -translate-x-1/2 -translate-y-1/2 w-8 h-8 rounded-full border border-[#f4ddb8]/80 opacity-0 will-change-transform flex items-center justify-center hidden md:flex backdrop-blur-[0.5px] shadow-[0_0_12px_rgba(244,221,184,0.35)]"
+        className="pointer-events-none fixed top-0 left-0 z-[9999] -translate-x-1/2 -translate-y-1/2 w-7 h-7 rounded-full border border-[var(--fg)]/45 opacity-0 will-change-transform hidden md:flex items-center justify-center"
         style={{ transformOrigin: "center center" }}
       >
         <span
           ref={labelRef}
-          className="text-[8px] font-mono tracking-widest text-[#f4ddb8] font-bold opacity-0 scale-75 select-none pointer-events-none"
+          className="text-[7px] font-mono tracking-[0.2em] text-[var(--fg)] opacity-0 scale-75 select-none pointer-events-none"
         >
           {cursorText}
         </span>
       </div>
 
-      {/* Inner Incandescent Precision Dot */}
       <div
         ref={dotRef}
         aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[99999] -translate-x-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-[#f4ddb8] opacity-0 will-change-transform hidden md:block shadow-[0_0_8px_#f4ddb8,0_0_16px_rgba(244,221,184,0.6),0_0_24px_rgba(211,107,84,0.4)]"
+        className="pointer-events-none fixed top-0 left-0 z-[9999] -translate-x-1/2 -translate-y-1/2 w-1.5 h-1.5 rounded-full bg-[var(--fg)] opacity-0 will-change-transform hidden md:block"
         style={{ transformOrigin: "center center" }}
       />
     </>

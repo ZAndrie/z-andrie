@@ -11,90 +11,62 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const PRACTICE_ROWS = [
+  { label: "Frontend", items: "React, Next.js, TypeScript, Tailwind CSS" },
+  { label: "Backend", items: "Node.js, Express, PHP, Laravel, PostgreSQL, MySQL" },
+  { label: "Interface", items: "Typography, GSAP Motion, Design Systems, Figma" },
+  { label: "Quality", items: "Manual & Functional QA, Cross-Browser Testing, Git" },
+];
+
 export default function About() {
   const containerRef = useRef<HTMLElement>(null);
   const counter1Ref = useRef<HTMLParagraphElement>(null);
   const counter2Ref = useRef<HTMLParagraphElement>(null);
-  const counter3Ref = useRef<HTMLParagraphElement>(null);
 
   useGSAP(
     () => {
       const container = containerRef.current;
       if (!container) return;
 
-      // 1. Staggered Entrance Animation on Scroll
       gsap.fromTo(
-        ".gsap-about-header",
+        ".gsap-about-reveal",
         { opacity: 0, y: 20 },
         {
           opacity: 1,
           y: 0,
-          duration: 0.8,
+          duration: 0.75,
+          stagger: 0.09,
           ease: "power3.out",
           scrollTrigger: {
             trigger: container,
-            start: "top 85%",
+            start: "top 82%",
             once: true,
           },
         }
       );
 
-      gsap.fromTo(
-        ".gsap-about-bio",
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          delay: 0.1,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: container,
-            start: "top 80%",
-            once: true,
-          },
-        }
-      );
-
-      gsap.fromTo(
-        ".gsap-about-card",
-        { opacity: 0, y: 20 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.8,
-          delay: 0.2,
-          ease: "power3.out",
-          scrollTrigger: {
-            trigger: container,
-            start: "top 80%",
-            once: true,
-          },
-        }
-      );
-
-      // 2. Count-up tween for metrics
       const c1 = counter1Ref.current;
       const c2 = counter2Ref.current;
-      const c3 = counter3Ref.current;
 
-      if (c1 && c2 && c3) {
+      if (c1 && c2) {
         ScrollTrigger.create({
           trigger: c1,
           start: "top 90%",
           once: true,
           onEnter: () => {
-            const obj = { val1: 0, val2: 0, val3: 0 };
+            const obj = { years: 0, projects: 0 };
             gsap.to(obj, {
-              val1: 2,
-              val2: 15,
-              val3: 100,
-              duration: 1.6,
+              years: 2,
+              projects: 15,
+              duration: 1.1,
               ease: "power2.out",
               onUpdate: () => {
-                c1.innerText = `${Math.floor(obj.val1)}+`;
-                c2.innerText = `${Math.floor(obj.val2)}+`;
-                c3.innerText = `${Math.floor(obj.val3)}%`;
+                c1.innerText = `${Math.round(obj.years)}+`;
+                c2.innerText = `${Math.round(obj.projects)}+`;
+              },
+              onComplete: () => {
+                c1.innerText = "2+";
+                c2.innerText = "15+";
               },
             });
           },
@@ -108,191 +80,144 @@ export default function About() {
     <section
       ref={containerRef}
       id="about"
-      className="py-20 md:py-28 px-6 md:px-12 bg-[#070707]/45 text-[#e7e5df] border-t border-white/[0.08] relative overflow-hidden select-none z-10"
+      className="py-24 md:py-32 px-6 md:px-12 bg-[var(--bg)]/85 text-[var(--fg)] border-t border-[var(--border)] relative z-10"
     >
-      <div className="max-w-[1400px] mx-auto relative z-10">
-        
-        {/* ── SECTION HEADER ── */}
-        <div className="gsap-about-header flex flex-col md:flex-row md:items-end justify-between gap-4 mb-10 pb-6 border-b border-white/[0.08]">
-          <div>
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-[10px] font-mono tracking-[2px] uppercase text-[#a8a59d] mb-3">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#d36b54]" />
-              <span>01 / Profile &amp; Ethos</span>
-            </div>
-            <h2 className="text-[34px] sm:text-[44px] md:text-[52px] font-heading font-bold uppercase text-[#ffffff] leading-[0.98] tracking-tight">
-              About <span className="text-[#d36b54]">Z Andrie</span>
-            </h2>
-          </div>
-
-          <div className="font-mono text-[11px] text-[#9ca3af] hidden md:flex items-center gap-3">
-            <span>FULL-STACK TECHNOLOGIST</span>
-            <span>•</span>
-            <span className="text-emerald-400 flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              AVAILABLE FOR HIRE
-            </span>
-          </div>
+      <div className="max-w-[1440px] mx-auto">
+        {/* Section Index Rule */}
+        <div className="gsap-about-reveal flex items-center justify-between pb-5 mb-12 border-b border-[var(--border)] font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">
+          <span className="flex items-center gap-2.5">
+            <span className="text-[var(--accent)]">01</span>
+            <span>/</span>
+            <span className="text-[var(--fg)]">About</span>
+          </span>
+          <span className="hidden sm:inline">Profile &amp; Practice</span>
         </div>
 
-        {/* ── MODERN BENTO GRID ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
-          
-          {/* Left Column: Bio & Key Metrics */}
-          <div className="gsap-about-bio lg:col-span-7 flex flex-col justify-between gap-6 h-full">
-            <div className="flex flex-col gap-5">
-              <p className="text-[17px] sm:text-[19px] md:text-[20px] text-[#ffffff] leading-[1.65] font-sans font-light">
-                I am <span className="font-semibold text-[#d36b54]">Z Andrie</span>, a creative developer and software engineer based in the <strong className="font-semibold text-white">Philippines</strong>. I specialize in bridging the gap between imaginative design and robust engineering—building web experiences that are aesthetically striking, fast, and accessible.
-              </p>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16 items-start">
+          {/* Left Column: Editorial Narrative & Quiet Metrics */}
+          <div className="lg:col-span-7 flex flex-col gap-8">
+            <h2 className="gsap-about-reveal font-display text-[38px] sm:text-[50px] md:text-[60px] leading-[0.98] tracking-[-0.02em] text-[var(--fg)]">
+              Software built with structural clarity, restraint, and an eye for{" "}
+              <span className="italic text-[var(--muted)]">motion.</span>
+            </h2>
 
-              <p className="text-[14px] sm:text-[15px] text-[#9ca3af] leading-[1.75] font-sans">
-                My focus centers on <strong className="text-white font-medium">modern web architecture</strong>, <strong className="text-white font-medium">interactive 3D graphics</strong>, server-driven applications, and scalable design systems. Whether crafting spatial WebGL scenes or architecting full-stack web applications, I prioritize performance, maintainability, and exceptional user experience.
+            <div className="gsap-about-reveal space-y-5 max-w-[600px] text-[15px] sm:text-[16px] leading-[1.78] text-[var(--muted)]">
+              <p>
+                I&apos;m <strong className="font-medium text-[var(--fg)]">Z Andrie</strong>, a
+                developer and BSIT student based in{" "}
+                <strong className="font-medium text-[var(--fg)]">Digos City, Philippines</strong>.
+                I work at the overlap of full-stack engineering and visual design—building web
+                software that stays fast, legible, and calm without unnecessary noise.
+              </p>
+              <p>
+                My work spans university booking and inventory systems, healthcare tools, and
+                thoughtfully paced web interfaces. Whether designing database workflows or tuning
+                scroll interactions, I care about details that hold up in everyday use.
               </p>
             </div>
 
-            {/* Metrics Bento Deck */}
-            <div className="grid grid-cols-3 gap-4 pt-4 border-t border-white/[0.08]">
-              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex flex-col justify-between">
+            {/* Hairline Metrics Strip */}
+            <div className="gsap-about-reveal grid grid-cols-3 border-t border-b border-[var(--border)] divide-x divide-[var(--border)]">
+              <div className="py-5 pr-4">
                 <p
                   ref={counter1Ref}
-                  className="text-[28px] sm:text-[36px] font-heading font-bold text-[#d36b54] leading-none tabular-nums"
+                  className="font-display text-[38px] sm:text-[46px] leading-none text-[var(--fg)] tabular-nums"
                 >
                   2+
                 </p>
-                <p className="text-[11px] font-mono uppercase tracking-[1.5px] text-[#9ca3af] mt-2">
-                  Years Dev
+                <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--muted)] mt-2.5">
+                  Years Building
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex flex-col justify-between">
+              <div className="py-5 px-4 sm:px-6">
                 <p
                   ref={counter2Ref}
-                  className="text-[28px] sm:text-[36px] font-heading font-bold text-[#ffffff] leading-none tabular-nums"
+                  className="font-display text-[38px] sm:text-[46px] leading-none text-[var(--fg)] tabular-nums"
                 >
                   15+
                 </p>
-                <p className="text-[11px] font-mono uppercase tracking-[1.5px] text-[#9ca3af] mt-2">
+                <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--muted)] mt-2.5">
                   Shipped Projects
                 </p>
               </div>
 
-              <div className="p-4 rounded-xl bg-white/[0.02] border border-white/[0.06] flex flex-col justify-between">
-                <p
-                  ref={counter3Ref}
-                  className="text-[28px] sm:text-[36px] font-heading font-bold text-[#f4ddb8] leading-none tabular-nums"
-                >
-                  100%
+              <div className="py-5 pl-4 sm:pl-6">
+                <p className="font-display text-[38px] sm:text-[46px] leading-none text-[var(--accent)]">
+                  BSIT
                 </p>
-                <p className="text-[11px] font-mono uppercase tracking-[1.5px] text-[#9ca3af] mt-2">
-                  Code Dedication
+                <p className="font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--muted)] mt-2.5">
+                  Cor Jesu College
                 </p>
               </div>
             </div>
 
-            {/* Magnetic Action Buttons */}
-            <div className="pt-2 flex flex-wrap items-center gap-6">
+            {/* Direct Editorial Links */}
+            <div className="gsap-about-reveal flex flex-wrap items-center gap-6 pt-1">
               <Link
                 href="/#works"
                 data-magnetic
-                className="group px-6 py-3 rounded-full bg-white/[0.06] hover:bg-[#d36b54] border border-white/[0.12] hover:border-[#d36b54] text-white text-[12px] font-mono uppercase tracking-[2px] font-medium transition-all duration-300 inline-flex items-center gap-2 cursor-pointer shadow-md hover:shadow-[0_0_25px_rgba(211,107,84,0.4)]"
+                className="editorial-btn-solid px-6 py-3 font-mono text-[11px] tracking-[0.16em] uppercase inline-flex items-center gap-2 cursor-pointer"
               >
-                <span>Explore All Projects</span>
-                <span className="transform group-hover:translate-x-1 transition-transform">→</span>
+                <span>Explore Selected Works</span>
+                <span aria-hidden="true">↓</span>
               </Link>
-              
+
               <Link
                 href="/#contact"
-                data-magnetic
-                className="text-[12px] font-mono font-medium uppercase tracking-[2px] text-[#9ca3af] hover:text-white transition-colors inline-flex items-center gap-2"
+                className="font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)] hover:text-[var(--fg)] border-b border-[var(--border-strong)] hover:border-[var(--fg)] pb-0.5 transition-colors inline-flex items-center gap-1.5"
               >
-                <span>Get In Touch</span>
-                <span>↗</span>
+                <span>Start a Conversation</span>
+                <span aria-hidden="true">↗</span>
               </Link>
             </div>
           </div>
 
-          {/* Right Column: Sleek Bento Cards */}
-          <div className="gsap-about-card lg:col-span-5 flex flex-col gap-4 h-full">
-            
-            {/* Bento Card 1: Crisp Portrait Card */}
-            <div className="p-5 rounded-2xl bg-[#0c0c0f]/80 backdrop-blur-xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex flex-col gap-4">
-              <div className="relative w-full h-[220px] rounded-xl overflow-hidden bg-[#111] border border-white/[0.08]">
-                <Image
-                  src="/profile.png"
-                  alt="Z Andrie - Creative Developer"
-                  fill
-                  priority
-                  sizes="(max-width: 768px) 100vw, 480px"
-                  className="object-cover object-center filter contrast-[1.04] brightness-[0.98] hover:scale-105 transition-transform duration-700"
-                />
-                
-                {/* Modern subtle gradient vignette */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#0a0a0c]/85 via-transparent to-transparent pointer-events-none" />
-
-                {/* Bottom Card Identity */}
-                <div className="absolute bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none">
-                  <div>
-                    <span className="block font-heading text-[18px] font-bold uppercase text-white leading-tight">
-                      Z ANDRIE
-                    </span>
-                    <span className="text-[11px] font-mono tracking-wider text-[#d36b54] uppercase">
-                      Creative Developer &amp; Engineer
-                    </span>
-                  </div>
-
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-black/60 border border-white/10 text-white backdrop-blur-sm">
-                    PH • UTC+8
-                  </span>
+          {/* Right Column: Monograph Portrait Plate & Unboxed Technical Index */}
+          <div className="gsap-about-reveal lg:col-span-5 flex flex-col gap-8">
+            {/* Portrait Plate */}
+            <div>
+              <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-2.5">
+                <div className="relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-subtle)]">
+                  <Image
+                    src="/profile.png"
+                    alt="Z Andrie — Software Engineer"
+                    fill
+                    priority
+                    sizes="(max-width: 768px) 100vw, 480px"
+                    className="object-cover object-center grayscale contrast-[1.06] hover:grayscale-0 hover:scale-[1.02] transition-all duration-700"
+                  />
                 </div>
               </div>
-
-              {/* Status & Location Pill Deck */}
-              <div className="flex items-center justify-between text-[11px] font-mono text-[#9ca3af] pt-1">
-                <span className="flex items-center gap-2">
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span className="text-white">Active in Philippines</span>
-                </span>
-                <span className="text-[#a8a59d]">Specializing in Full-Stack</span>
+              <div className="flex items-center justify-between pt-2.5 font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--muted)]">
+                <span>Z. Andrie</span>
+                <span>Digos City, PH</span>
               </div>
             </div>
 
-            {/* Bento Card 2: Technical Arsenal Pills */}
-            <div className="p-5 rounded-2xl bg-[#0c0c0f]/80 backdrop-blur-xl border border-white/[0.08] shadow-[0_8px_32px_rgba(0,0,0,0.4)] flex-1 flex flex-col justify-between gap-3">
-              <span className="text-[10px] font-mono uppercase tracking-[2px] text-[#9ca3af] font-semibold">
-                CORE TECHNICAL ARSENAL
-              </span>
-
-              <div className="flex flex-wrap gap-2">
-                {[
-                  "React 19",
-                  "Next.js App Router",
-                  "TypeScript",
-                  "Three.js / WebGL",
-                  "Tailwind CSS",
-                  "GSAP Animations",
-                  "Node.js & Express",
-                  "PHP & Laravel",
-                  "PostgreSQL / MySQL",
-                  "REST & GraphQL",
-                ].map((tech) => (
-                  <span
-                    key={tech}
-                    className="px-3 py-1.5 rounded-full bg-white/[0.03] hover:bg-white/[0.08] border border-white/[0.08] hover:border-white/[0.2] text-[#e7e5df] text-[11px] font-mono transition-all duration-200"
+            {/* Clean Hairline Technical Specification Table */}
+            <div className="border-t border-[var(--border)]">
+              <div className="py-3 font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--subtle)] border-b border-[var(--border)]">
+                Core Stack
+              </div>
+              <dl className="divide-y divide-[var(--border)]">
+                {PRACTICE_ROWS.map((row) => (
+                  <div
+                    key={row.label}
+                    className="py-3.5 grid grid-cols-12 gap-3 items-baseline"
                   >
-                    {tech}
-                  </span>
+                    <dt className="col-span-4 font-mono text-[10px] tracking-[0.14em] uppercase text-[var(--muted)]">
+                      {row.label}
+                    </dt>
+                    <dd className="col-span-8 text-[13px] text-[var(--fg)] leading-relaxed">
+                      {row.items}
+                    </dd>
+                  </div>
                 ))}
-              </div>
-
-              <div className="pt-2 border-t border-white/[0.05] text-[11px] font-mono text-[#888] flex justify-between items-center">
-                <span>FOCUS: WEBGL &amp; HIGH-SCALE WEB</span>
-                <span className="text-[#d36b54]">2026 EDITION</span>
-              </div>
+              </dl>
             </div>
-
           </div>
-
         </div>
-
       </div>
     </section>
   );

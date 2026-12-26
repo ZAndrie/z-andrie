@@ -1,69 +1,72 @@
-"use client"
+"use client";
 
-import Image from "next/image"
-import Link from "next/link"
-import { motion } from "framer-motion"
+import Image from "next/image";
+import Link from "next/link";
+import { motion } from "framer-motion";
 
 export default function AnimatedBlogList({ posts }: { posts: any[] }) {
   if (posts.length === 0) {
     return (
-      <motion.div 
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        className="text-gray-500 py-10 border-t border-[var(--color-border)]"
-      >
-        No articles published yet. Check back soon!
-      </motion.div>
-    )
+      <div className="text-[var(--muted)] py-12 border-t border-[var(--border)] font-mono text-[12px] tracking-[0.12em] uppercase">
+        No articles published yet.
+      </div>
+    );
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[var(--border)]">
       {posts.map((post, index) => (
         <motion.div
           key={post.id}
-          initial={{ opacity: 0, y: 30 }}
+          initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, amount: 0.1 }}
-          transition={{ duration: 0.5, delay: index * 0.1 }}
-          className="h-full"
+          transition={{ duration: 0.45, delay: index * 0.08 }}
+          className="h-full border-r border-b border-[var(--border)]"
         >
-          <Link href={`/blog/${post.slug}`} className="group flex flex-col h-full border border-[var(--color-border)] bg-white shadow-sm hover:shadow-xl transition-all duration-300">
-            <div className="relative w-full h-56 overflow-hidden bg-gray-100">
+          <Link
+            href={`/blog/${post.slug}`}
+            className="group flex flex-col h-full bg-[var(--bg)]/60 hover:bg-[var(--bg-elevated)] transition-colors duration-300 p-5"
+          >
+            <div className="relative w-full aspect-[16/10] overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border)] mb-5">
               {post.coverImage ? (
                 <Image
                   src={post.coverImage}
                   alt={post.title}
                   fill
-                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  unoptimized={post.coverImage.startsWith("http")}
+                  className="object-cover contrast-[1.03] transition-transform duration-700 group-hover:scale-[1.03]"
                 />
               ) : (
-                <div className="absolute inset-0 flex items-center justify-center text-gray-300 font-serif text-3xl">
+                <div className="absolute inset-0 flex items-center justify-center text-[var(--subtle)] font-display text-4xl">
                   {post.title.charAt(0)}
                 </div>
               )}
-              <div className="absolute inset-0 bg-black/5 group-hover:bg-transparent transition-colors z-10" />
             </div>
-            
-            <div className="p-6 flex flex-col flex-1">
-              <div className="text-[10px] text-gray-400 uppercase tracking-widest font-bold mb-3">
-                {new Date(post.createdAt).toLocaleDateString("en-US", { year: 'numeric', month: 'long', day: 'numeric' })}
+
+            <div className="flex flex-col flex-1">
+              <div className="font-mono text-[10px] text-[var(--subtle)] uppercase tracking-[0.16em] mb-2.5">
+                {new Date(post.createdAt).toLocaleDateString("en-US", {
+                  year: "numeric",
+                  month: "short",
+                  day: "numeric",
+                })}
               </div>
-              <h2 className="text-xl font-serif text-[var(--color-text-dark)] leading-snug mb-3 group-hover:text-[var(--color-primary)] transition-colors">
+              <h3 className="font-display text-[26px] text-[var(--fg)] leading-[1.1] mb-3 group-hover:text-[var(--accent)] transition-colors">
                 {post.title}
-              </h2>
-              <p className="text-[14px] text-gray-600 leading-relaxed mb-6 flex-1 line-clamp-3">
+              </h3>
+              <p className="text-[13px] text-[var(--muted)] leading-[1.7] mb-6 flex-1 line-clamp-3">
                 {post.excerpt}
               </p>
-              
-              <div className="mt-auto flex items-center gap-2 text-[11px] font-bold uppercase tracking-[2px] text-[var(--color-text-dark)] group-hover:text-[var(--color-primary)] transition-colors">
-                Read More 
-                <span className="text-lg font-light leading-none transform group-hover:translate-x-1 transition-transform">→</span>
+
+              <div className="mt-auto pt-3 border-t border-[var(--border)] flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors">
+                <span>Read Article</span>
+                <span aria-hidden="true">↗</span>
               </div>
             </div>
           </Link>
         </motion.div>
       ))}
     </div>
-  )
+  );
 }

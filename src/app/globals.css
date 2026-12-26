@@ -1,45 +1,164 @@
 @import "tailwindcss";
 
-@theme {
-  --color-primary: #d36b54;
-  --color-secondary: #b5543f;
-  --color-dark-bg: #070707;
-  --color-light-bg: #070707;
-  --color-text-dark: #e7e5df;
-  --color-text-light: #a8a59d;
-  --color-border: #232220;
-  
-  --font-sans: var(--font-inter), sans-serif;
-  --font-serif: var(--font-playfair), serif;
-  --font-heading: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-  --font-stencil: 'Big Shoulders Stencil', 'Space Grotesk', sans-serif;
-  --font-mono: 'IBM Plex Mono', ui-monospace, monospace;
+:root,
+html[data-theme="dark"] {
+  --bg: #090909;
+  --bg-elevated: #111111;
+  --bg-subtle: #181818;
+  --fg: #f5f5f5;
+  --muted: #9a9a9a;
+  --subtle: #666666;
+  --border: rgba(255, 255, 255, 0.12);
+  --border-strong: rgba(255, 255, 255, 0.28);
+  --accent: #ffffff;
+  --accent-soft: rgba(255, 255, 255, 0.08);
+  --dot: rgba(255, 255, 255, 0.09);
+  --inverse-bg: #ffffff;
+  --inverse-fg: #090909;
+
+  /* Legacy aliases for admin / subpage compatibility */
+  --color-primary: var(--fg);
+  --color-secondary: var(--muted);
+  --color-dark-bg: var(--bg);
+  --color-light-bg: var(--bg);
+  --color-text-dark: var(--fg);
+  --color-text-light: var(--muted);
+  --color-border: var(--border);
 }
 
-.font-stencil {
-  font-family: 'Big Shoulders Stencil', 'Space Grotesk', sans-serif;
-  letter-spacing: -0.01em;
+html[data-theme="light"] {
+  --bg: #fafafa;
+  --bg-elevated: #f2f2f2;
+  --bg-subtle: #e7e7e7;
+  --fg: #0a0a0a;
+  --muted: #595959;
+  --subtle: #8c8c8c;
+  --border: rgba(10, 10, 10, 0.12);
+  --border-strong: rgba(10, 10, 10, 0.28);
+  --accent: #0a0a0a;
+  --accent-soft: rgba(10, 10, 10, 0.06);
+  --dot: rgba(10, 10, 10, 0.1);
+  --inverse-bg: #0a0a0a;
+  --inverse-fg: #fafafa;
+
+  /* Legacy aliases */
+  --color-primary: var(--fg);
+  --color-secondary: var(--muted);
+  --color-dark-bg: var(--bg);
+  --color-light-bg: var(--bg);
+  --color-text-dark: var(--fg);
+  --color-text-light: var(--muted);
+  --color-border: var(--border);
+}
+
+@theme {
+  --color-primary: var(--fg);
+  --color-secondary: var(--muted);
+  --color-dark-bg: var(--bg);
+  --color-light-bg: var(--bg);
+  --color-text-dark: var(--fg);
+  --color-text-light: var(--muted);
+  --color-border: var(--border);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-serif: "Times New Roman", Times, Georgia, serif;
+  --font-display: "Times New Roman", Times, Georgia, serif;
+  --font-heading: "Times New Roman", Times, Georgia, serif;
+  --font-stencil: "Times New Roman", Times, Georgia, serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.font-display,
+.font-serif-editorial {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: 400;
 }
 
 .font-heading {
-  font-family: 'Space Grotesk', 'Plus Jakarta Sans', sans-serif;
-  letter-spacing: -0.02em;
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.025em;
+}
+
+.font-stencil {
+  font-family: "Times New Roman", Times, Georgia, serif;
+  font-weight: 400;
+  letter-spacing: -0.03em;
 }
 
 .font-mono-tech {
-  font-family: 'IBM Plex Mono', ui-monospace, monospace;
+  font-family: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
 html {
-  /* scroll-behavior: smooth removed: it fights Lenis and causes stutter. */
   overflow-x: clip;
+  background-color: var(--bg);
+  color: var(--fg);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 body {
-  color: var(--color-text-dark);
+  background-color: var(--bg);
+  color: var(--fg);
   font-family: var(--font-sans);
   line-height: 1.6;
   overflow-x: clip;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+::selection {
+  background-color: var(--inverse-bg);
+  color: var(--inverse-fg);
+}
+
+/* Very quiet fine dot paper canvas */
+.dot-matrix-canvas {
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+}
+
+/* Subtle archival print texture */
+.grain-overlay {
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.028'/%3E%3C/svg%3E");
+}
+
+/* Subtle interactive typography hover on Hero masthead */
+.hero-glyph {
+  display: inline-block;
+  transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+  transform-origin: center 75%;
+}
+
+.hero-glyph:hover {
+  transform: translateY(-7px) rotate(var(--glyph-tilt, -1.5deg));
+  opacity: 0.72;
+}
+
+/* Monochrome Hairline Controls */
+.editorial-pill {
+  border: 1px solid var(--border-strong);
+  background-color: transparent;
+  color: var(--fg);
+  transition: background-color 0.22s ease, color 0.22s ease, border-color 0.22s ease;
+}
+
+.editorial-pill:hover {
+  background-color: var(--inverse-bg);
+  color: var(--inverse-fg);
+  border-color: var(--inverse-bg);
+}
+
+.editorial-btn-solid {
+  border: 1px solid var(--inverse-bg);
+  background-color: var(--inverse-bg);
+  color: var(--inverse-fg);
+  transition: opacity 0.22s ease, background-color 0.22s ease, color 0.22s ease;
+}
+
+.editorial-btn-solid:hover {
+  background-color: transparent;
+  color: var(--fg);
+  border-color: var(--fg);
 }
 
 @keyframes spin {
@@ -48,15 +167,15 @@ body {
 }
 
 .loader {
-  width: 50px;
-  height: 50px;
-  border: 5px solid #f3f3f3;
-  border-top: 5px solid var(--color-primary);
+  width: 44px;
+  height: 44px;
+  border: 2px solid var(--border);
+  border-top: 2px solid var(--fg);
   border-radius: 50%;
-  animation: spin 1s linear infinite;
+  animation: spin 0.9s linear infinite;
 }
 
-/* Quill Editor overrides */
+/* Quill Editor overrides (Admin Panel) */
 .quill-dark-text .ql-editor,
 .quill-dark-text .ql-editor * {
   color: #000000 !important;
@@ -69,7 +188,7 @@ body {
   font-style: italic;
 }
 
-/* Driezie Studio Micro-Interactions: Text Roll */
+/* Micro-Interactions */
 .roll {
   display: inline-block;
   overflow: hidden;
@@ -81,7 +200,7 @@ body {
 .roll__inner {
   display: flex;
   flex-direction: column;
-  transition: transform 0.38s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .roll__ghost {
@@ -89,7 +208,6 @@ body {
   user-select: none;
 }
 
-/* Trigger roll on link/button/group hover */
 .roll:hover .roll__inner,
 a:hover .roll .roll__inner,
 button:hover .roll .roll__inner,
@@ -97,7 +215,6 @@ button:hover .roll .roll__inner,
   transform: translateY(-50%);
 }
 
-/* Driezie Studio Micro-Interactions: Arrow Swap */
 .arrow-swap {
   display: inline-flex;
   position: relative;
@@ -136,114 +253,34 @@ button:hover .arrow-swap svg:last-child,
   transform: translate(0, 0);
 }
 
-/* Subtle Film Paper Grain Texture */
-.grain-overlay {
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)' opacity='0.04'/%3E%3C/svg%3E");
+/* Lenis smooth scroll base styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+.lenis.lenis-stopped {
+  overflow: clip;
+}
+.lenis.lenis-smooth iframe {
+  pointer-events: none;
 }
 
-/* Driezie Ticker Marquee */
-@keyframes marquee {
-  0% { transform: translateX(0%); }
-  100% { transform: translateX(-50%); }
-}
-
-.animate-marquee {
-  display: flex;
-  width: 200%;
-  animation: marquee 25s linear infinite;
-}
-.animate-marquee:hover {
-  animation-play-state: paused;
-}
-
-@keyframes floatSlow {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-6px); }
-}
-
-.animate-float-slow {
-  animation: floatSlow 4s ease-in-out infinite;
-}
-
-/* Lenis recommended base styles */
-html.lenis, html.lenis body { height: auto; }
-.lenis.lenis-smooth { scroll-behavior: auto !important; }
-.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
-.lenis.lenis-stopped { overflow: clip; }
-.lenis.lenis-smooth iframe { pointer-events: none; }
-
-/* Hardware accelerated compositor promotion for sticky showcase stages */
 .sticky {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transform: translateZ(0);
 }
 
-/* ---------- Modern Sleek Preloader ---------- */
-.site-preloader {
-  position: fixed;
-  inset: 0;
-  z-index: 100000;
-  background: radial-gradient(ellipse at 50% 45%, rgba(14, 12, 10, 0.4) 0%, rgba(7, 7, 7, 0.88) 100%);
-  color: #e7e5df;
-  overflow: hidden;
+.scrollbar-none {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
-/* Returning visitors: never render it (script in <head> sets data-preloader="skip"). */
-html[data-preloader="skip"] .site-preloader { display: none; }
-/* Scroll is strictly locked completely while the intro/preloader is active */
-html[data-preloader="loading"],
-html[data-preloader="loading"] body {
-  overflow: hidden !important;
-  height: 100vh !important;
-  max-height: 100vh !important;
-  touch-action: none !important;
-  overscroll-behavior: none !important;
-}
-
-/* Keep all content sections, navigation, and footer hidden during preloader so ONLY the 3D room is visible */
-html[data-preloader="loading"] section,
-html[data-preloader="loading"] nav,
-html[data-preloader="loading"] footer,
-html[data-preloader="loading"] .scroll-progress,
-html[data-preloader="loading"] .back-to-top {
-  opacity: 0 !important;
-  pointer-events: none !important;
-  visibility: hidden !important;
-}
-
-section,
-nav,
-footer {
-  transition: opacity 0.6s ease, visibility 0.6s ease;
-}
-
-/* If JS is disabled, preloader should not block content */
-@media (scripting: none) {
-  .site-preloader { display: none; }
-}
-
-/* Modern Sleek Glassmorphism & Micro-Interactions */
-.glass-panel {
-  background: rgba(12, 12, 15, 0.72);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.5);
-}
-
-.glass-pill {
-  background: rgba(255, 255, 255, 0.04);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
-  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
-}
-
-.glass-pill:hover {
-  background: rgba(255, 255, 255, 0.08);
-  border-color: rgba(255, 255, 255, 0.2);
-}
-
-.glow-accent {
-  box-shadow: 0 0 25px rgba(211, 107, 84, 0.25);
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }

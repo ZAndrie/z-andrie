@@ -12,21 +12,25 @@ if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-export default function Certificates({ certificates = [] }: { certificates?: Certificate[] }) {
-  const displayCertificates = certificates && certificates.length > 0 ? certificates : certificatesData;
-  const totalCards = displayCertificates.length + 2; // +1 lead card, +1 archive card
+export default function Certificates({
+  certificates = [],
+}: {
+  certificates?: Certificate[];
+}) {
+  const displayCertificates =
+    certificates && certificates.length > 0 ? certificates : certificatesData;
+  const totalCards = displayCertificates.length + 2; // lead plate + archive plate
   const [activeCardIndex, setActiveCardIndex] = useState(0);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [activeModalCert, setActiveModalCert] = useState<Certificate | null>(null);
 
   const containerRef = useRef<HTMLDivElement>(null);
-  const stageRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<ScrollTrigger | null>(null);
   const progressLineRef = useRef<HTMLDivElement>(null);
   const activeCardIndexRef = useRef(0);
 
-  const scrollDistance = Math.max(1, totalCards - 1) * 340;
+  const scrollDistance = Math.max(1, totalCards - 1) * 320;
 
   const handleImageError = (id: string) => {
     setImageErrors((prev) => ({ ...prev, [id]: true }));
@@ -73,7 +77,7 @@ export default function Certificates({ certificates = [] }: { certificates?: Cer
           onUpdate: (self) => {
             const p = self.progress;
             if (progressLineRef.current) {
-              progressLineRef.current.style.transform = `scaleX(${Math.max(0.04, p)})`;
+              progressLineRef.current.style.transform = `scaleX(${Math.max(0.03, p)})`;
             }
             const idx = Math.min(totalCards - 1, Math.floor(p * totalCards));
             if (idx !== activeCardIndexRef.current) {
@@ -99,8 +103,20 @@ export default function Certificates({ certificates = [] }: { certificates?: Cer
     activeCardIndexRef.current = activeCardIndex;
   }, [activeCardIndex]);
 
+  // Close modal on Escape
+  useEffect(() => {
+    if (!activeModalCert) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setActiveModalCert(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [activeModalCert]);
+
+  // Keyboard navigation while section is active
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (activeModalCert) return;
       const container = containerRef.current;
       if (!container) return;
       const rect = container.getBoundingClientRect();
@@ -124,7 +140,7 @@ export default function Certificates({ certificates = [] }: { certificates?: Cer
 
     window.addEventListener("keydown", handleKeyDown);
     return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [totalCards, goToCard]);
+  }, [totalCards, goToCard, activeModalCert]);
 
   const touchStartX = useRef(0);
   const handleTouchStart = (e: React.TouchEvent) => {
@@ -146,49 +162,39 @@ export default function Certificates({ certificates = [] }: { certificates?: Cer
       style={{
         height: `calc(100vh + ${scrollDistance}px)`,
       }}
-      className="relative w-full bg-transparent text-[#e7e5df] border-t border-white/[0.08] select-none"
+      className="relative w-full text-[var(--fg)] border-t border-[var(--border)] select-none"
     >
-      {/* ── STICKY SHOWCASE VIEWPORT ── */}
+      {/* Sticky Horizontal Conveyor Viewport */}
       <div
-        ref={stageRef}
         onTouchStart={handleTouchStart}
         onTouchEnd={handleTouchEnd}
-        className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-[85px] md:pt-[95px] pb-6 px-6 md:px-12 bg-[#070707]/35 z-20 will-change-transform"
+        className="sticky top-0 h-screen w-full overflow-hidden flex flex-col justify-between pt-[76px] md:pt-[86px] pb-6 px-6 md:px-12 bg-[var(--bg)]/92 z-20 will-change-transform"
       >
-        <div
-          className="absolute inset-0 pointer-events-none opacity-30"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 50% 30%, rgba(244, 221, 184, 0.08) 0%, rgba(7, 7, 7, 0.95) 75%)",
-          }}
-        />
-
-        {/* Top Header */}
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto">
-          <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-4 mb-3 pb-3 border-b border-white/[0.08]">
+        {/* Top Index Header */}
+        <div className="w-full max-w-[1440px] mx-auto">
+          <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 pb-4 border-b border-[var(--border)]">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/[0.03] border border-white/[0.08] text-[10px] font-mono tracking-[2px] uppercase text-[#a8a59d] mb-2">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#d36b54]" />
-                <span>05 / Credentials • {displayCertificates.length} Accreditations</span>
+              <div className="font-mono text-[10px] sm:text-[11px] tracking-[0.16em] uppercase text-[var(--muted)] flex items-center gap-2.5 mb-2">
+                <span className="text-[var(--accent)]">05</span>
+                <span>/</span>
+                <span className="text-[var(--fg)]">Credentials</span>
+                <span className="text-[var(--subtle)]">
+                  · {displayCertificates.length} Records
+                </span>
               </div>
-              <h2 className="text-[32px] sm:text-[42px] md:text-[48px] font-heading font-bold uppercase text-[#ffffff] leading-[0.98] tracking-tight">
-                Verified <span className="text-[#d36b54]">Certifications</span>
+              <h2 className="font-display text-[36px] sm:text-[46px] md:text-[52px] leading-[0.96] tracking-[-0.02em] text-[var(--fg)]">
+                Verified <span className="italic text-[var(--muted)]">certifications.</span>
               </h2>
             </div>
 
-            <div className="flex items-center gap-4">
-              <span className="text-[11px] font-mono text-[#9ca3af] uppercase tracking-wider hidden sm:inline-block">
-                Scroll to slide →
-              </span>
-
-              {/* Slider Controls */}
-              <div className="flex items-center gap-2">
+            <div className="flex items-center gap-3">
+              <div className="inline-flex items-center border border-[var(--border-strong)] divide-x divide-[var(--border-strong)]">
                 <button
                   type="button"
                   onClick={() => goToCard(activeCardIndex - 1)}
                   disabled={activeCardIndex === 0}
-                  aria-label="Scroll left"
-                  className="w-8 h-8 rounded-full border border-white/[0.1] bg-white/[0.03] hover:bg-[#d36b54] hover:border-[#d36b54] disabled:opacity-25 text-white transition-all flex items-center justify-center text-xs font-mono cursor-pointer"
+                  aria-label="Previous certificate"
+                  className="w-8 h-8 flex items-center justify-center font-mono text-xs text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   ←
                 </button>
@@ -196,221 +202,201 @@ export default function Certificates({ certificates = [] }: { certificates?: Cer
                   type="button"
                   onClick={() => goToCard(activeCardIndex + 1)}
                   disabled={activeCardIndex === totalCards - 1}
-                  aria-label="Scroll right"
-                  className="w-8 h-8 rounded-full border border-white/[0.1] bg-white/[0.03] hover:bg-[#d36b54] hover:border-[#d36b54] disabled:opacity-25 text-white transition-all flex items-center justify-center text-xs font-mono cursor-pointer"
+                  aria-label="Next certificate"
+                  className="w-8 h-8 flex items-center justify-center font-mono text-xs text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] disabled:opacity-25 disabled:pointer-events-none transition-colors cursor-pointer"
                 >
                   →
                 </button>
-                <a
-                  href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
-                  target="_blank"
-                  rel="noreferrer"
-                  className="ml-2 px-4 py-1.5 bg-white/[0.04] hover:bg-[#d36b54] text-white border border-white/[0.1] hover:border-[#d36b54] text-[10px] uppercase font-mono font-semibold tracking-wider transition-all rounded-full hidden md:inline-flex items-center gap-1.5"
-                >
-                  <span>Repository</span>
-                  <span>↗</span>
-                </a>
               </div>
+
+              <a
+                href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
+                target="_blank"
+                rel="noreferrer"
+                className="editorial-pill px-4 py-1.5 rounded-full font-mono text-[10px] tracking-[0.16em] uppercase hidden md:inline-flex items-center gap-1.5"
+              >
+                <span>Repository</span>
+                <span aria-hidden="true">↗</span>
+              </a>
             </div>
           </div>
         </div>
 
-        {/* ── SMOOTH HORIZONTAL CONVEYOR TRACK ── */}
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto flex-1 flex items-center min-h-0 overflow-hidden py-4">
-          <div
-            ref={trackRef}
-            className="flex items-center gap-6 will-change-transform"
-          >
-            {/* Intro Lead Card */}
+        {/* Horizontal Conveyor Track */}
+        <div className="w-full max-w-[1440px] mx-auto flex-1 flex items-center min-h-0 overflow-hidden py-4">
+          <div ref={trackRef} className="flex items-stretch gap-5 will-change-transform">
+            {/* Lead Overview Plate */}
             <div
               onClick={() => goToCard(0)}
-              className={`w-[290px] sm:w-[320px] md:w-[340px] shrink-0 h-[340px] sm:h-[360px] rounded-2xl bg-[#0c0c0f]/80 backdrop-blur-xl border flex flex-col justify-between p-6 transition-all duration-300 ${
+              className={`w-[280px] sm:w-[320px] shrink-0 h-[345px] sm:h-[365px] bg-[var(--bg-elevated)] border flex flex-col justify-between p-6 transition-colors duration-300 cursor-pointer ${
                 activeCardIndex === 0
-                  ? "border-[#d36b54] shadow-[0_0_30px_rgba(211,107,84,0.2)]"
-                  : "border-white/[0.08]"
+                  ? "border-[var(--accent)]"
+                  : "border-[var(--border)] hover:border-[var(--border-strong)]"
               }`}
             >
               <div>
-                <span className="text-[10px] font-mono text-[#d36b54] font-semibold uppercase tracking-widest">
-                  CREDENTIAL OVERVIEW
+                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--accent)]">
+                  Overview
                 </span>
-                <h3 className="text-[22px] sm:text-[24px] font-heading font-bold uppercase text-[#ffffff] leading-tight mt-3 mb-3">
-                  Verified <span className="text-[#f4ddb8]">Honors</span>
+                <h3 className="font-display text-[32px] leading-[1.04] text-[var(--fg)] mt-3 mb-3">
+                  Technical <span className="italic text-[var(--muted)]">honors</span>
                 </h3>
-                <p className="text-[13px] text-[#9ca3af] leading-relaxed font-sans font-light">
-                  Official technical certifications covering Cybersecurity, Full-Stack Architecture, Cisco Network Defense, and Quality Assurance.
+                <p className="text-[13px] text-[var(--muted)] leading-[1.7]">
+                  Accreditations across cybersecurity, Cisco network defense, full-stack
+                  development, and quality assurance.
                 </p>
               </div>
-              <div className="pt-4 border-t border-white/[0.06] flex items-center justify-between text-[11px] font-mono uppercase tracking-wider text-[#d36b54]">
-                <span>Scroll or swipe</span>
+              <div className="pt-4 border-t border-[var(--border)] flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--muted)]">
+                <span>Scroll to browse</span>
                 <span>→</span>
               </div>
             </div>
 
-            {/* Certificate Cards */}
+            {/* Certificate Exhibition Plates */}
             {displayCertificates.map((item, index) => {
               const cardIdx = index + 1;
               const isActive = activeCardIndex === cardIdx;
-              const imageSrc = imageErrors[item.id] ? "/download/Development.jpg" : item.imageUrl;
+              const imageSrc = imageErrors[item.id]
+                ? "/download/Development.jpg"
+                : item.imageUrl;
               const isExternal = imageSrc?.startsWith("http");
 
               return (
                 <div
                   key={item.id || index}
                   onClick={() => setActiveModalCert(item)}
-                  className={`w-[290px] sm:w-[320px] md:w-[340px] shrink-0 h-[340px] sm:h-[360px] rounded-2xl bg-[#0c0c0f]/80 backdrop-blur-xl border shadow-[0_8px_32px_rgba(0,0,0,0.5)] transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col justify-between p-4 group relative overflow-hidden ${
+                  data-cursor="view"
+                  className={`w-[290px] sm:w-[330px] shrink-0 h-[345px] sm:h-[365px] bg-[var(--bg-elevated)] border transition-colors duration-300 cursor-pointer flex flex-col justify-between p-4 group ${
                     isActive
-                      ? "border-[#d36b54] shadow-[0_0_25px_rgba(211,107,84,0.2)] -translate-y-1"
-                      : "border-white/[0.08] hover:border-white/[0.2]"
+                      ? "border-[var(--accent)]"
+                      : "border-[var(--border)] hover:border-[var(--border-strong)]"
                   }`}
                 >
                   <div>
-                    {/* Certificate Image Container */}
-                    <div className="relative w-full h-[160px] sm:h-[180px] rounded-xl overflow-hidden bg-black/60 mb-3 border border-white/[0.08]">
+                    <div className="flex items-center justify-between pb-2 mb-2.5 border-b border-[var(--border)] font-mono text-[9px] tracking-[0.16em] uppercase text-[var(--subtle)]">
+                      <span>#{String(index + 1).padStart(2, "0")}</span>
+                      <span>{item.date || "Verified"}</span>
+                    </div>
+
+                    <div className="relative w-full h-[158px] sm:h-[172px] overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border)] mb-3.5">
                       <Image
                         src={imageSrc}
                         alt={item.title}
                         fill
                         unoptimized={isExternal}
                         onError={() => handleImageError(item.id)}
-                        className="object-cover opacity-90 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500 filter contrast-[1.04]"
+                        className="object-cover contrast-[1.03] group-hover:scale-[1.03] transition-transform duration-500"
                       />
-                      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent pointer-events-none" />
-
-                      {/* Badges */}
-                      <span className="absolute top-2.5 left-2.5 text-[9px] font-mono font-semibold uppercase tracking-wider text-white bg-[#d36b54] px-2 py-0.5 rounded-full backdrop-blur-sm">
-                        Verified
-                      </span>
-
-                      <span className="absolute bottom-2.5 right-2.5 text-[9px] font-mono text-[#f4ddb8] bg-black/75 px-2 py-0.5 rounded-full backdrop-blur-sm">
-                        {item.date || "2026"}
-                      </span>
                     </div>
 
-                    {/* Details */}
-                    <h3 className="text-[13px] sm:text-[14px] font-heading font-semibold text-[#ffffff] uppercase group-hover:text-[#f4ddb8] transition-colors line-clamp-2 leading-snug mb-1">
+                    <h3 className="font-display text-[21px] leading-[1.12] text-[var(--fg)] group-hover:text-[var(--accent)] transition-colors line-clamp-2 mb-1">
                       {item.title}
                     </h3>
-                    <p className="text-[11px] font-mono uppercase tracking-wider text-[#d36b54] font-medium line-clamp-1 mb-1">
+                    <p className="font-mono text-[10px] tracking-[0.12em] uppercase text-[var(--muted)] line-clamp-1">
                       {item.issuer}
-                    </p>
-                    <p className="text-[10px] text-[#888] font-mono">
-                      Issued: {item.date}
                     </p>
                   </div>
 
-                  {/* Card Footer */}
-                  <div className="pt-2.5 border-t border-white/[0.06] flex items-center justify-between text-[10px] font-mono uppercase tracking-wider mt-2">
-                    <span className="text-[#a8a59d] group-hover:text-white inline-flex items-center gap-1 transition-colors">
-                      <span>Inspect Credential</span>
-                      <span>↗</span>
+                  <div className="pt-2.5 border-t border-[var(--border)] flex items-center justify-between font-mono text-[10px] tracking-[0.14em] uppercase">
+                    <span className="text-[var(--muted)] group-hover:text-[var(--fg)] transition-colors">
+                      Inspect ↗
                     </span>
-                    {item.repoUrl ? (
+                    {item.repoUrl && (
                       <a
                         href={item.repoUrl}
                         target="_blank"
                         rel="noreferrer"
                         onClick={(e) => e.stopPropagation()}
-                        className="text-[#d36b54] hover:underline"
-                        title="View file on GitHub"
+                        className="text-[var(--accent)] hover:underline"
                       >
-                        GitHub ↗
+                        File ↗
                       </a>
-                    ) : (
-                      <span className="text-[10px] font-mono text-[#666]">
-                        #{String(index + 1).padStart(2, "0")}
-                      </span>
                     )}
                   </div>
                 </div>
               );
             })}
 
-            {/* Outro Explorer Card */}
+            {/* Archive End Plate */}
             <div
               onClick={() => goToCard(totalCards - 1)}
-              className={`w-[290px] sm:w-[320px] md:w-[340px] shrink-0 h-[340px] sm:h-[360px] rounded-2xl bg-[#0c0c0f]/80 backdrop-blur-xl text-white p-6 flex flex-col justify-between border transition-all duration-300 ${
+              className={`w-[280px] sm:w-[320px] shrink-0 h-[345px] sm:h-[365px] bg-[var(--bg-elevated)] border p-6 flex flex-col justify-between transition-colors duration-300 cursor-pointer ${
                 activeCardIndex === totalCards - 1
-                  ? "border-[#d36b54] shadow-[0_0_30px_rgba(211,107,84,0.2)]"
-                  : "border-white/[0.08]"
+                  ? "border-[var(--accent)]"
+                  : "border-[var(--border)] hover:border-[var(--border-strong)]"
               }`}
             >
               <div>
-                <span className="text-[10px] font-mono text-[#d36b54] font-semibold uppercase tracking-widest">
-                  PORTFOLIO ARCHIVE
+                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--subtle)]">
+                  Full Archive
                 </span>
-                <h3 className="text-[22px] sm:text-[24px] font-heading font-bold uppercase text-[#ffffff] leading-tight mt-3 mb-2">
-                  View Full <span className="text-[#f4ddb8]">Records</span>
+                <h3 className="font-display text-[32px] leading-[1.04] text-[var(--fg)] mt-3 mb-3">
+                  Open source <span className="italic text-[var(--muted)]">records</span>
                 </h3>
-                <p className="text-[13px] text-[#9ca3af] leading-relaxed font-sans font-light">
-                  All certificates, source files, and verified image assets are hosted openly on GitHub.
+                <p className="text-[13px] text-[var(--muted)] leading-[1.7]">
+                  Every certificate scan and source file is stored publicly in my GitHub
+                  contents repository.
                 </p>
               </div>
 
-              <div className="pt-4 border-t border-white/[0.06]">
+              <div className="pt-4 border-t border-[var(--border)]">
                 <a
                   href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[11px] font-mono font-medium uppercase tracking-[2px] text-[#ffffff] hover:text-[#d36b54] transition-colors inline-flex items-center gap-2"
+                  onClick={(e) => e.stopPropagation()}
+                  className="font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--fg)] hover:text-[var(--accent)] transition-colors inline-flex items-center gap-2"
                 >
-                  <span>OPEN REPOSITORY</span>
-                  <span>↗</span>
+                  <span>Open Repository</span>
+                  <span aria-hidden="true">↗</span>
                 </a>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ── BOTTOM PROGRESS LINE ── */}
-        <div className="relative z-10 w-full max-w-[1400px] mx-auto pt-2">
-          <div className="w-full flex items-center justify-between text-[10px] font-mono text-[#888] uppercase tracking-[2px] mb-2">
-            <span className="flex items-center gap-2">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#d36b54]" />
-              Credentials Conveyor
-            </span>
-            <span className="hidden sm:inline-block">
-              Scroll or Swipe to View All
-            </span>
-            <span>
-              {Math.round(((activeCardIndex + 1) / totalCards) * 100)}% Verified
+        {/* Bottom Hairline Progress */}
+        <div className="w-full max-w-[1440px] mx-auto pt-2">
+          <div className="w-full flex items-center justify-between font-mono text-[10px] tracking-[0.16em] uppercase text-[var(--subtle)] mb-2">
+            <span>Scroll or swipe to browse</span>
+            <span className="tabular-nums text-[var(--muted)]">
+              {String(activeCardIndex + 1).padStart(2, "0")} /{" "}
+              {String(totalCards).padStart(2, "0")}
             </span>
           </div>
-
-          {/* GSAP Progress Line (GPU accelerated scaleX) */}
-          <div className="w-full h-[2px] bg-white/[0.08] relative overflow-hidden rounded-full">
+          <div className="w-full h-[1px] bg-[var(--border)] relative overflow-hidden">
             <div
               ref={progressLineRef}
-              className="h-full w-full bg-gradient-to-r from-[#d36b54] to-[#f4ddb8] will-change-transform origin-left rounded-full"
-              style={{
-                transform: "scaleX(0.04)",
-              }}
+              className="absolute inset-0 bg-[var(--accent)] will-change-transform origin-left"
+              style={{ transform: "scaleX(0.03)" }}
             />
           </div>
         </div>
       </div>
 
-      {/* ── LIGHTBOX INSPECTION MODAL ── */}
+      {/* Clean Archival Lightbox Modal */}
       {activeModalCert && (
         <div
-          className="fixed inset-0 z-[99999] bg-black/90 backdrop-blur-xl flex items-center justify-center p-4 sm:p-6"
+          role="dialog"
+          aria-modal="true"
+          aria-label={activeModalCert.title}
+          className="fixed inset-0 z-[9999] bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6"
           onClick={() => setActiveModalCert(null)}
         >
           <div
-            className="relative w-full max-w-[720px] rounded-2xl bg-[#0c0c0f] border border-white/[0.12] p-6 shadow-2xl flex flex-col gap-4 text-[#e7e5df]"
+            className="relative w-full max-w-[760px] bg-[var(--bg)] border border-[var(--border-strong)] p-5 sm:p-7 flex flex-col gap-5 text-[var(--fg)]"
             onClick={(e) => e.stopPropagation()}
           >
-            {/* Modal Header */}
-            <div className="flex justify-between items-start gap-4">
+            <div className="flex justify-between items-start gap-4 pb-4 border-b border-[var(--border)]">
               <div>
-                <span className="text-[10px] font-mono uppercase tracking-[2px] text-[#d36b54] font-semibold">
-                  OFFICIAL ACCREDITATION
+                <span className="font-mono text-[10px] tracking-[0.18em] uppercase text-[var(--accent)]">
+                  Accreditation
                 </span>
-                <h3 className="text-[18px] sm:text-[22px] font-heading font-bold uppercase text-[#ffffff] leading-tight mt-1">
+                <h3 className="font-display text-[26px] sm:text-[32px] leading-[1.06] text-[var(--fg)] mt-1">
                   {activeModalCert.title}
                 </h3>
-                <p className="text-[11px] font-mono text-[#9ca3af]">
-                  Issued by {activeModalCert.issuer} • {activeModalCert.date}
+                <p className="font-mono text-[11px] text-[var(--muted)] mt-1">
+                  {activeModalCert.issuer} · {activeModalCert.date}
                 </p>
               </div>
 
@@ -418,18 +404,22 @@ export default function Certificates({ certificates = [] }: { certificates?: Cer
                 type="button"
                 onClick={() => setActiveModalCert(null)}
                 aria-label="Close preview"
-                className="w-8 h-8 rounded-full border border-white/[0.15] hover:bg-white/[0.1] text-white transition-all flex items-center justify-center text-xs font-bold shrink-0 cursor-pointer"
+                className="editorial-pill px-3 py-1.5 font-mono text-[10px] tracking-[0.14em] uppercase shrink-0 cursor-pointer"
               >
-                ✕
+                Close ✕
               </button>
             </div>
 
-            {/* Modal Image */}
-            <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-black/60 border border-white/[0.08]">
+            <div className="relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border)]">
               <Image
-                src={imageErrors[activeModalCert.id] ? "/download/Development.jpg" : activeModalCert.imageUrl}
+                src={
+                  imageErrors[activeModalCert.id]
+                    ? "/download/Development.jpg"
+                    : activeModalCert.imageUrl
+                }
                 alt={activeModalCert.title}
                 fill
+                unoptimized={activeModalCert.imageUrl?.startsWith("http")}
                 className="object-contain"
               />
             </div>
