@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
+import { ALLOWED_CERTIFICATE_EXTS, validateUploadFile } from "@/lib/sanitize";
 
 interface UploadCertificateParams {
   title: string;
@@ -61,13 +62,22 @@ export async function uploadCertificateToGitHub(params: UploadCertificateParams)
   }
 
   try {
-    // 1. Sanitize file name
-    const ext = params.fileName.split(".").pop()?.toLowerCase() || "png";
+    // 1. Validate upload extension and byte size
+    const validated = validateUploadFile(
+      params.fileName,
+      params.fileBase64,
+      ALLOWED_CERTIFICATE_EXTS
+    );
+    if (!validated.ok) {
+      return { success: false, error: validated.error };
+    }
+
     const baseClean = params.title
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
-    const cleanFileName = `${baseClean || "certificate"}.${ext}`;
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+    const cleanFileName = `${baseClean || "certificate"}.${validated.ext}`;
     const filePath = `certificates/${cleanFileName}`;
 
     // 2. Check if image file already exists on GitHub to get its SHA (if overwriting)
@@ -96,7 +106,7 @@ export async function uploadCertificateToGitHub(params: UploadCertificateParams)
         },
         body: JSON.stringify({
           message: `Upload certificate: ${params.title}`,
-          content: params.fileBase64,
+          content: validated.cleanBase64,
           sha: existingFileSha,
           branch: "main",
         }),
@@ -233,14 +243,23 @@ export async function updateCertificateOnGitHub(params: UpdateCertificateParams)
 
     let imageUrl = list[certIndex].imageUrl;
 
-    // 3. If a new image file was provided, upload it
+    // 3. If a new image file was provided, validate and upload it
     if (params.fileBase64 && params.fileName) {
-      const ext = params.fileName.split(".").pop()?.toLowerCase() || "png";
+      const validated = validateUploadFile(
+        params.fileName,
+        params.fileBase64,
+        ALLOWED_CERTIFICATE_EXTS
+      );
+      if (!validated.ok) {
+        return { success: false, error: validated.error };
+      }
+
       const baseClean = params.title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      const cleanFileName = `${baseClean || "certificate"}.${ext}`;
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+      const cleanFileName = `${baseClean || "certificate"}.${validated.ext}`;
       const filePath = `certificates/${cleanFileName}`;
 
       let existingFileSha: string | undefined = undefined;
@@ -267,7 +286,7 @@ export async function updateCertificateOnGitHub(params: UpdateCertificateParams)
           },
           body: JSON.stringify({
             message: `Update certificate image: ${params.title}`,
-            content: params.fileBase64,
+            content: validated.cleanBase64,
             sha: existingFileSha,
             branch: "main",
           }),

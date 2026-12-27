@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { fetchGitHubBlogPosts, getContentRepoName } from "@/lib/github";
 import { getAdminSession } from "@/lib/adminAuth";
+import { sanitizeBlogHtml, sanitizeYamlString } from "@/lib/sanitize";
+import { toSafeExternalUrl } from "@/lib/urlSafety";
 
 export const dynamic = "force-dynamic";
 
@@ -13,7 +15,24 @@ export async function POST(req: Request) {
 
   try {
     const body = await req.json();
-    const { title, excerpt, content, coverImage } = body;
+    const rawTitle = typeof body?.title === "string" ? body.title.trim() : "";
+    const rawExcerpt = typeof body?.excerpt === "string" ? body.excerpt.trim() : "";
+    const rawContent = typeof body?.content === "string" ? body.content : "";
+    const rawCoverImage = typeof body?.coverImage === "string" ? body.coverImage.trim() : "";
+
+    if (!rawTitle || rawTitle.length > 200) {
+      return NextResponse.json(
+        { message: "Please provide a valid title (1–200 characters)." },
+        { status: 400 }
+      );
+    }
+
+    if (!rawContent || rawContent.length > 100_000) {
+      return NextResponse.json(
+        { message: "Article content is required and must be under 100 KB." },
+        { status: 400 }
+      );
+    }
 
     const username = process.env.GITHUB_USERNAME || "ZAndrie";
     const token = process.env.GITHUB_TOKEN;
@@ -24,20 +43,33 @@ export async function POST(req: Request) {
       return NextResponse.json({ message: "GITHUB_TOKEN is not configured" }, { status: 400 });
     }
 
-    const slug = title
+    const slug = rawTitle
       .toLowerCase()
       .replace(/[^a-z0-9]+/g, "-")
-      .replace(/^-+|-+$/g, "");
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 80);
+
+    if (!slug) {
+      return NextResponse.json(
+        { message: "Title must include at least one letter or number." },
+        { status: 400 }
+      );
+    }
+
+    const safeTitle = sanitizeYamlString(rawTitle, 200);
+    const safeExcerpt = sanitizeYamlString(rawExcerpt, 400);
+    const safeCover = rawCoverImage ? toSafeExternalUrl(rawCoverImage) || "" : "";
+    const safeContent = sanitizeBlogHtml(rawContent);
 
     const markdownContent = `---
-title: "${title.replace(/"/g, '\\"')}"
+title: "${safeTitle}"
 date: "${new Date().toISOString().split("T")[0]}"
 category: "Web Development"
-excerpt: "${(excerpt || "").replace(/"/g, '\\"')}"
-coverImage: "${coverImage || ""}"
+excerpt: "${safeExcerpt}"
+coverImage: "${sanitizeYamlString(safeCover, 500)}"
 ---
 
-${content}
+${safeContent}
 `;
 
     for (const repoName of repoCandidates) {
@@ -55,7 +87,7 @@ ${content}
               "Content-Type": "application/json",
             },
             body: JSON.stringify({
-              message: `Add post: ${title}`,
+              message: `Add post: ${safeTitle}`,
               content: Buffer.from(markdownContent).toString("base64"),
               branch: "main",
             }),
@@ -72,11 +104,13 @@ ${content}
       }
     }
 
-    revalidatePath("/admin/blog");
-    revalidatePath("/blog");
-    return NextResponse.json({ success: true, slug }, { status: 201 });
-  } catch (error: any) {
-    return NextResponse.json({ message: error.message || "Internal Server Error" }, { status: 500 });
+    return NextResponse.json(
+      { message: "Could not save article to the content repository." },
+      { status: 502 }
+    );
+  } catch (error: unknown) {
+    console.error("Error publishing blog post:", error);
+    return NextResponse.json({ message: "Internal Server Error" }, { status: 500 });
   }
 }
 

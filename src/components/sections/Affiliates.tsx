@@ -5,6 +5,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { GitHubAffiliateItem } from "@/lib/github";
+import { toSafeExternalUrl } from "@/lib/urlSafety";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -67,8 +68,7 @@ export default function Affiliates({
           {visibleItems.map((item, idx) => {
             const num = String(idx + 1).padStart(2, "0");
             const isEven = idx % 2 === 0;
-            const safeUrl =
-              item.url && /^https?:\/\//i.test(item.url.trim()) ? item.url.trim() : null;
+            const safeUrl = toSafeExternalUrl(item.url);
 
             const rowContent = (
               <div

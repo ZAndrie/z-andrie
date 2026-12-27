@@ -10,6 +10,7 @@ import {
   type GitHubCertificate,
 } from "@/lib/github";
 import ResumeActions from "./ResumeActions";
+import { toSafeExternalUrl } from "@/lib/urlSafety";
 
 export const revalidate = 0;
 
@@ -258,7 +259,7 @@ export default async function ResumePage() {
           </h2>
           <div className="md:col-span-9 space-y-5">
             {selectedProjects.map((project) => {
-              const link = project.projectUrl || project.githubUrl;
+              const link = toSafeExternalUrl(project.projectUrl) || toSafeExternalUrl(project.githubUrl);
               return (
                 <div key={project.id} className="break-inside-avoid">
                   <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">

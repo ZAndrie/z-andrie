@@ -3,6 +3,8 @@
 import { revalidatePath } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
+import { ALLOWED_IMAGE_EXTS, validateUploadFile } from "@/lib/sanitize";
+import { toSafeExternalUrl } from "@/lib/urlSafety";
 import fs from "fs";
 import path from "path";
 
@@ -106,12 +108,17 @@ export async function createProject(data: {
 
     // Upload image if file was provided
     if (data.fileBase64 && data.fileName) {
-      const ext = data.fileName.split(".").pop()?.toLowerCase() || "png";
+      const validated = validateUploadFile(data.fileName, data.fileBase64, ALLOWED_IMAGE_EXTS);
+      if (!validated.ok) {
+        return { success: false, error: validated.error };
+      }
+
       const baseClean = data.title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      const cleanFileName = `${baseClean || "project"}-${Date.now()}.${ext}`;
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+      const cleanFileName = `${baseClean || "project"}-${Date.now()}.${validated.ext}`;
       const filePath = `projects/${cleanFileName}`;
 
       const uploadRes = await fetch(
@@ -124,7 +131,7 @@ export async function createProject(data: {
           },
           body: JSON.stringify({
             message: `Upload project image: ${cleanFileName}`,
-            content: data.fileBase64,
+            content: validated.cleanBase64,
             branch: "main",
           }),
         }
@@ -166,8 +173,8 @@ export async function createProject(data: {
       category: data.category,
       subtitle: data.subtitle,
       imageUrl: finalImageUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200",
-      projectUrl: data.projectUrl || "",
-      githubUrl: data.githubUrl || "",
+      projectUrl: toSafeExternalUrl(data.projectUrl) || "",
+      githubUrl: toSafeExternalUrl(data.githubUrl) || "",
       order: data.order !== undefined ? data.order : list.length + 1,
       hidden: Boolean(data.hidden),
       createdAt: new Date().toISOString(),
@@ -253,12 +260,17 @@ export async function updateProject(
 
     // Upload new image if file was provided
     if (data.fileBase64 && data.fileName) {
-      const ext = data.fileName.split(".").pop()?.toLowerCase() || "png";
+      const validated = validateUploadFile(data.fileName, data.fileBase64, ALLOWED_IMAGE_EXTS);
+      if (!validated.ok) {
+        return { success: false, error: validated.error };
+      }
+
       const baseClean = data.title
         .toLowerCase()
         .replace(/[^a-z0-9]+/g, "-")
-        .replace(/^-+|-+$/g, "");
-      const cleanFileName = `${baseClean || "project"}-${Date.now()}.${ext}`;
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80);
+      const cleanFileName = `${baseClean || "project"}-${Date.now()}.${validated.ext}`;
       const filePath = `projects/${cleanFileName}`;
 
       const uploadRes = await fetch(
@@ -271,7 +283,7 @@ export async function updateProject(
           },
           body: JSON.stringify({
             message: `Update project image: ${data.title}`,
-            content: data.fileBase64,
+            content: validated.cleanBase64,
             branch: "main",
           }),
         }

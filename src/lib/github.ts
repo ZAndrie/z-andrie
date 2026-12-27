@@ -1,4 +1,5 @@
 import { certificatesData } from "@/data/certificates";
+import { sanitizeBlogHtml } from "@/lib/sanitize";
 import fs from "fs";
 import path from "path";
 
@@ -185,7 +186,7 @@ function simpleMarkdownToHtml(markdown: string): string {
     })
     .join("\n");
 
-  return html;
+  return sanitizeBlogHtml(html);
 }
 
 function getHeaders(): Record<string, string> {

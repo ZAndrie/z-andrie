@@ -5,6 +5,7 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import { toSafeExternalUrl } from "@/lib/urlSafety";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -197,14 +198,16 @@ export default function Portfolio({
           {visibleItems.map((item, idx) => {
             const num = String(idx + 1).padStart(2, "0");
             const isEven = idx % 2 === 0;
-            const href = item.projectUrl || item.githubUrl || "#works";
+            const safeExternal =
+              toSafeExternalUrl(item.projectUrl) || toSafeExternalUrl(item.githubUrl);
+            const href = safeExternal || "#works";
 
             return (
               <a
                 key={item.id}
                 href={href}
-                target={href.startsWith("http") ? "_blank" : undefined}
-                rel={href.startsWith("http") ? "noreferrer" : undefined}
+                target={safeExternal ? "_blank" : undefined}
+                rel={safeExternal ? "noopener noreferrer" : undefined}
                 onMouseEnter={() => setHoveredItem(item)}
                 onMouseLeave={() => setHoveredItem((curr) => (curr?.id === item.id ? null : curr))}
                 className="gsap-work-row work-row group block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"

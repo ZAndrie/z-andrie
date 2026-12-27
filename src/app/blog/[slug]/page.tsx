@@ -1,4 +1,6 @@
 import { fetchGitHubBlogPost } from "@/lib/github";
+import { sanitizeBlogHtml } from "@/lib/sanitize";
+import { toSafeImageUrl } from "@/lib/urlSafety";
 import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
@@ -16,6 +18,9 @@ export default async function BlogPostPage({
   if (!post || !post.published) {
     notFound();
   }
+
+  const safeCoverImage = toSafeImageUrl(post.coverImage);
+  const safeContentHtml = sanitizeBlogHtml(post.content);
 
   return (
     <div className="min-h-screen bg-transparent text-[var(--fg)] pt-24 sm:pt-28 pb-20 sm:pb-28 px-5 sm:px-6 md:px-12 relative">
@@ -46,13 +51,13 @@ export default async function BlogPostPage({
           </p>
         </header>
 
-        {post.coverImage && (
+        {safeCoverImage && (
           <div className="w-full relative aspect-[16/9] mb-14 border border-[var(--border)] bg-[var(--bg-elevated)] overflow-hidden">
             <Image
-              src={post.coverImage}
+              src={safeCoverImage}
               alt={post.title}
               fill
-              unoptimized={post.coverImage.startsWith("http")}
+              unoptimized={safeCoverImage.startsWith("http")}
               className="object-cover"
               priority
             />
@@ -62,7 +67,7 @@ export default async function BlogPostPage({
         <div className="max-w-[720px]">
           <div
             className="blog-content font-sans text-[var(--fg)] leading-[1.85] text-[16px] sm:text-[17px]"
-            dangerouslySetInnerHTML={{ __html: post.content }}
+            dangerouslySetInnerHTML={{ __html: safeContentHtml }}
           />
         </div>
       </article>

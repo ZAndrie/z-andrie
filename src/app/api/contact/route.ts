@@ -1,48 +1,159 @@
 import { NextResponse } from "next/server";
 import nodemailer from "nodemailer";
+import { escapeHtml } from "@/lib/urlSafety";
 
 export const dynamic = "force-dynamic";
 
+const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
+const MAX_NAME_LEN = 120;
+const MAX_EMAIL_LEN = 254;
+const MAX_MESSAGE_LEN = 4000;
+
+// In-memory sliding-window rate limiter per client IP (5 requests / 10 minutes)
+const RATE_WINDOW_MS = 10 * 60 * 1000;
+const RATE_MAX_REQUESTS = 5;
+const rateBuckets = new Map<string, number[]>();
+
+function getClientIp(req: Request): string {
+  const xff = req.headers.get("x-forwarded-for");
+  if (xff) {
+    const first = xff.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = req.headers.get("x-real-ip")?.trim();
+  return realIp || "unknown";
+}
+
+function checkRateLimit(ip: string): { allowed: boolean; retryAfterSec?: number } {
+  const now = Date.now();
+  const cutoff = now - RATE_WINDOW_MS;
+
+  // Prevent unbounded growth under synthetic traffic
+  if (rateBuckets.size > 500) {
+    for (const [key, stamps] of rateBuckets.entries()) {
+      const fresh = stamps.filter((t) => t > cutoff);
+      if (fresh.length === 0) rateBuckets.delete(key);
+      else rateBuckets.set(key, fresh);
+    }
+  }
+
+  const recent = (rateBuckets.get(ip) || []).filter((t) => t > cutoff);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    const oldest = recent[0];
+    const retryAfterSec = Math.max(1, Math.ceil((oldest + RATE_WINDOW_MS - now) / 1000));
+    rateBuckets.set(ip, recent);
+    return { allowed: false, retryAfterSec };
+  }
+
+  recent.push(now);
+  rateBuckets.set(ip, recent);
+  return { allowed: true };
+}
+
 export async function POST(req: Request) {
   try {
-    const body = await req.json();
-    const { name, email, message } = body;
+    const ip = getClientIp(req);
+    const rate = checkRateLimit(ip);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          success: false,
+          error: "Too many messages sent recently. Please try again in a few minutes.",
+        },
+        {
+          status: 429,
+          headers: rate.retryAfterSec
+            ? { "Retry-After": String(rate.retryAfterSec) }
+            : undefined,
+        }
+      );
+    }
 
-    if (!name || !email || !message) {
+    const body = await req.json();
+
+    // Silent anti-bot honeypot field
+    if (typeof body?.website === "string" && body.website.trim().length > 0) {
+      return NextResponse.json({
+        success: true,
+        message: "Message received.",
+      });
+    }
+
+    const rawName = typeof body?.name === "string" ? body.name.trim() : "";
+    const rawEmail = typeof body?.email === "string" ? body.email.trim() : "";
+    const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
+
+    if (!rawName || !rawEmail || !rawMessage) {
       return NextResponse.json(
         { success: false, error: "Please provide your name, email, and message." },
         { status: 400 }
       );
     }
 
-    const targetEmail = process.env.CONTACT_EMAIL || process.env.GMAIL_USER || "zandriebarraba.1305@gmail.com";
+    if (
+      rawName.length > MAX_NAME_LEN ||
+      rawEmail.length > MAX_EMAIL_LEN ||
+      rawMessage.length > MAX_MESSAGE_LEN
+    ) {
+      return NextResponse.json(
+        { success: false, error: "One or more fields exceed the allowed length." },
+        { status: 400 }
+      );
+    }
+
+    // Block CR/LF header injection in subject/reply-to fields
+    if (/[\r\n]/.test(rawName) || /[\r\n]/.test(rawEmail)) {
+      return NextResponse.json(
+        { success: false, error: "Invalid characters in name or email." },
+        { status: 400 }
+      );
+    }
+
+    if (!EMAIL_RE.test(rawEmail)) {
+      return NextResponse.json(
+        { success: false, error: "Please enter a valid email address." },
+        { status: 400 }
+      );
+    }
+
+    const name = rawName;
+    const email = rawEmail;
+    const message = rawMessage;
+    const safeNameHtml = escapeHtml(name);
+    const safeEmailHtml = escapeHtml(email);
+    const safeMessageHtml = escapeHtml(message);
+
+    const targetEmail =
+      process.env.CONTACT_EMAIL || process.env.GMAIL_USER || "zandriebarraba.1305@gmail.com";
     let delivered = false;
     let deliveryMethod = "";
 
-    // 1. Primary: Formspree (xqpkvwqz)
-    const formspreeEndpoint = process.env.FORMSPREE_ENDPOINT || "https://formspree.io/f/xqpkvwqz";
-    try {
-      const formspreeRes = await fetch(formspreeEndpoint, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Accept: "application/json",
-        },
-        body: JSON.stringify({
-          name,
-          email,
-          message,
-          _replyto: email,
-          _subject: `New Portfolio Message from ${name}`,
-        }),
-      });
+    // 1. Primary: Formspree (configured via environment variable only)
+    const formspreeEndpoint = process.env.FORMSPREE_ENDPOINT?.trim();
+    if (formspreeEndpoint && /^https:\/\/formspree\.io\//i.test(formspreeEndpoint)) {
+      try {
+        const formspreeRes = await fetch(formspreeEndpoint, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Accept: "application/json",
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            message,
+            _replyto: email,
+            _subject: `New Portfolio Message from ${name}`,
+          }),
+        });
 
-      if (formspreeRes.ok) {
-        delivered = true;
-        deliveryMethod = "formspree";
+        if (formspreeRes.ok) {
+          delivered = true;
+          deliveryMethod = "formspree";
+        }
+      } catch (err) {
+        console.warn("Formspree dispatch error:", err);
       }
-    } catch (err) {
-      console.warn("Formspree dispatch error:", err);
     }
 
     // 2. Secondary: Direct Gmail SMTP using Nodemailer (if configured)
@@ -62,39 +173,40 @@ export async function POST(req: Request) {
           to: targetEmail,
           replyTo: email,
           subject: `New Portfolio Message from ${name}`,
+          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
           html: `
-            <div style="font-family: Arial, sans-serif; background-color: #f9f9fb; padding: 25px; color: #222;">
-              <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border-radius: 8px; border: 1px solid #e5e7eb; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.05);">
-                <div style="background-color: #111827; padding: 20px 25px; color: #ffffff;">
-                  <h2 style="margin: 0; font-size: 18px; text-transform: uppercase; letter-spacing: 1px; color: #ffffff;">
-                    New Portfolio <span style="color: #ea580c;">Inquiry</span>
+            <div style="font-family: Arial, sans-serif; background-color: #f7f7f7; padding: 25px; color: #161616;">
+              <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #d4d4d4; overflow: hidden;">
+                <div style="background-color: #161616; padding: 20px 25px; color: #f7f7f7;">
+                  <h2 style="margin: 0; font-size: 18px; font-weight: 400; font-family: Georgia, 'Times New Roman', serif; color: #f7f7f7;">
+                    New Portfolio Inquiry
                   </h2>
                 </div>
                 <div style="padding: 25px;">
                   <table style="width: 100%; border-collapse: collapse; margin-bottom: 20px;">
                     <tr>
-                      <td style="padding: 8px 0; color: #6b7280; font-size: 13px; font-weight: bold; text-transform: uppercase; width: 120px;">Sender Name:</td>
-                      <td style="padding: 8px 0; color: #111827; font-size: 15px; font-weight: 600;">${name}</td>
+                      <td style="padding: 8px 0; color: #666666; font-size: 12px; text-transform: uppercase; width: 120px;">Sender Name</td>
+                      <td style="padding: 8px 0; color: #161616; font-size: 15px; font-weight: 600;">${safeNameHtml}</td>
                     </tr>
                     <tr>
-                      <td style="padding: 8px 0; color: #6b7280; font-size: 13px; font-weight: bold; text-transform: uppercase;">Sender Email:</td>
-                      <td style="padding: 8px 0; color: #ea580c; font-size: 15px;">
-                        <a href="mailto:${email}" style="color: #ea580c; text-decoration: none;">${email}</a>
+                      <td style="padding: 8px 0; color: #666666; font-size: 12px; text-transform: uppercase;">Sender Email</td>
+                      <td style="padding: 8px 0; color: #161616; font-size: 15px;">
+                        <a href="mailto:${safeEmailHtml}" style="color: #161616; text-decoration: underline;">${safeEmailHtml}</a>
                       </td>
                     </tr>
                     <tr>
-                      <td style="padding: 8px 0; color: #6b7280; font-size: 13px; font-weight: bold; text-transform: uppercase;">Sent At:</td>
-                      <td style="padding: 8px 0; color: #4b5563; font-size: 13px;">${new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" })} (PHT)</td>
+                      <td style="padding: 8px 0; color: #666666; font-size: 12px; text-transform: uppercase;">Sent At</td>
+                      <td style="padding: 8px 0; color: #4b4b4b; font-size: 13px;">${escapeHtml(
+                        new Date().toLocaleString("en-US", { timeZone: "Asia/Manila" })
+                      )} (PHT)</td>
                     </tr>
                   </table>
 
-                  <div style="color: #6b7280; font-size: 12px; font-weight: bold; text-transform: uppercase; margin-bottom: 8px;">Message:</div>
-                  <div style="background-color: #f3f4f6; padding: 18px; border-radius: 6px; font-size: 14px; line-height: 1.6; color: #1f2937; border-left: 4px solid #ea580c; white-space: pre-wrap;">
-${message}
-                  </div>
+                  <div style="color: #666666; font-size: 12px; text-transform: uppercase; margin-bottom: 8px;">Message</div>
+                  <div style="background-color: #f3f3f3; padding: 18px; font-size: 14px; line-height: 1.6; color: #161616; border-left: 3px solid #161616; white-space: pre-wrap;">${safeMessageHtml}</div>
 
-                  <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #f3f4f6; font-size: 12px; color: #9ca3af; text-align: center;">
-                    Tip: Simply hit <strong>Reply</strong> in your email client to respond directly to ${name}.
+                  <div style="margin-top: 25px; padding-top: 15px; border-top: 1px solid #e5e5e5; font-size: 12px; color: #6e6e6e; text-align: center;">
+                    Reply directly in your email client to respond to ${safeNameHtml}.
                   </div>
                 </div>
               </div>
@@ -109,31 +221,35 @@ ${message}
       }
     }
 
-    // 2. Secondary: Resend API
+    // 3. Secondary: Resend API (configured via environment variable only)
     if (!delivered && process.env.RESEND_API_KEY) {
-      const resendRes = await fetch("https://api.resend.com/emails", {
-        method: "POST",
-        headers: {
-          Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          from: "Portfolio Contact <onboarding@resend.dev>",
-          to: [targetEmail],
-          reply_to: email,
-          subject: `New Portfolio Message from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
-        }),
-      });
+      try {
+        const resendRes = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${process.env.RESEND_API_KEY}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: "Portfolio Contact <onboarding@resend.dev>",
+            to: [targetEmail],
+            reply_to: email,
+            subject: `New Portfolio Message from ${name}`,
+            text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
+          }),
+        });
 
-      if (resendRes.ok) {
-        delivered = true;
-        deliveryMethod = "resend";
+        if (resendRes.ok) {
+          delivered = true;
+          deliveryMethod = "resend";
+        }
+      } catch (err) {
+        console.warn("Resend dispatch error:", err);
       }
     }
 
-    // 3. Fallback: Web3Forms API (using user's key from dashboard)
-    const web3Key = process.env.WEB3FORMS_ACCESS_KEY || "1a0fae38-6e0a-4cf5-855c-c90366f8e2cb";
+    // 4. Fallback: Web3Forms API (configured via environment variable only — never hardcoded)
+    const web3Key = process.env.WEB3FORMS_ACCESS_KEY?.trim();
     if (!delivered && web3Key) {
       try {
         const web3Res = await fetch("https://api.web3forms.com/submit", {
@@ -168,26 +284,24 @@ ${message}
     if (delivered) {
       return NextResponse.json({
         success: true,
-        message: "Message delivered successfully to your Gmail.",
+        message: "Message delivered successfully.",
         method: deliveryMethod,
       });
     }
 
-    // If no provider keys are configured yet, notify the user with actionable instructions
     return NextResponse.json(
       {
         success: false,
-        error:
-          "Email service not yet configured. Please add GMAIL_APP_PASSWORD or WEB3FORMS_ACCESS_KEY to your environment variables.",
+        code: "NOT_CONFIGURED",
+        error: "Email delivery service is not configured on the server.",
       },
       { status: 503 }
     );
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Error sending contact message:", error);
     return NextResponse.json(
-      { success: false, error: error.message || "Failed to send message." },
+      { success: false, error: "Failed to send message. Please try again." },
       { status: 500 }
     );
   }
 }
-

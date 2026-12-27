@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import { certificatesData, Certificate } from "@/data/certificates";
+import { toSafeExternalUrl } from "@/lib/urlSafety";
 
 const PER_PAGE = 3;
 
@@ -174,12 +175,12 @@ export default function Certificates({
               />
             </div>
 
-            {activeModalCert.repoUrl && (
+            {toSafeExternalUrl(activeModalCert.repoUrl) && (
               <div className="flex justify-end">
                 <a
-                  href={activeModalCert.repoUrl}
+                  href={toSafeExternalUrl(activeModalCert.repoUrl)!}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="min-h-[44px] inline-flex items-center text-[13px] text-[var(--fg)] underline underline-offset-4 hover:opacity-70 transition-opacity"
                 >
                   Open original file on GitHub ↗

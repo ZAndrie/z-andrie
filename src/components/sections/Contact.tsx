@@ -17,24 +17,39 @@ export default function Contact() {
     try {
       const form = e.currentTarget;
       const formData = new FormData(form);
-      const name = formData.get("name") as string;
-      const email = formData.get("email") as string;
-      const message = formData.get("message") as string;
+      const name = String(formData.get("name") || "").trim();
+      const email = String(formData.get("email") || "").trim();
+      const message = String(formData.get("message") || "").trim();
+      const website = String(formData.get("website") || "");
 
       let success = false;
+      let shouldFallback = false;
+      let apiError = "";
 
       try {
         const res = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, message }),
+          body: JSON.stringify({ name, email, message, website }),
         });
-        if (res.ok) success = true;
+        if (res.ok) {
+          success = true;
+        } else {
+          const data = await res.json().catch(() => ({}));
+          if (res.status === 503 && data?.code === "NOT_CONFIGURED") {
+            shouldFallback = true;
+          } else {
+            apiError =
+              typeof data?.error === "string"
+                ? data.error
+                : "Please check your details and try again.";
+          }
+        }
       } catch {
-        // Fallback below
+        shouldFallback = true;
       }
 
-      if (!success) {
+      if (!success && shouldFallback && !website) {
         try {
           const fallbackRes = await fetch(
             "https://formsubmit.co/ajax/zandriebarraba.1305@gmail.com",
@@ -64,7 +79,7 @@ export default function Contact() {
         form.reset();
       } else {
         setSubmitStatus("error");
-        setErrorMessage("Could not deliver right now—please email directly.");
+        setErrorMessage(apiError || "Could not deliver right now—please email directly.");
       }
     } catch {
       setSubmitStatus("error");
@@ -130,11 +145,24 @@ export default function Contact() {
           {/* Right: Clean Minimalist Inquiry Form (always accessible on desktop or toggled) */}
           <div className={`lg:col-span-5 ${formOpen ? "block" : "hidden lg:block"}`}>
             <form onSubmit={handleSubmit} className="flex flex-col gap-6">
+              {/* Hidden honeypot field to filter automated spam bots */}
+              <div className="sr-only" aria-hidden="true">
+                <label htmlFor="contact-website">Website</label>
+                <input
+                  id="contact-website"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                />
+              </div>
+
               <div>
                 <input
                   type="text"
                   name="name"
                   placeholder="Your name"
+                  maxLength={120}
                   required
                   className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
                 />
@@ -145,6 +173,7 @@ export default function Contact() {
                   type="email"
                   name="email"
                   placeholder="Email address"
+                  maxLength={254}
                   required
                   className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
                 />
@@ -154,6 +183,7 @@ export default function Contact() {
                 <textarea
                   name="message"
                   placeholder="Tell me briefly about your project..."
+                  maxLength={4000}
                   required
                   rows={3}
                   className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors resize-y min-h-[84px]"
