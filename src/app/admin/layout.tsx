@@ -1,22 +1,54 @@
 "use client";
 
+import { useState, useEffect, useCallback } from "react";
 import { signOut, SessionProvider } from "next-auth/react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   LayoutDashboard,
   FolderKanban,
-  FileText,
-  MessageSquare,
-  LogOut,
-  Award,
   Briefcase,
   Users,
-  Terminal,
+  Award,
+  FileText,
+  Mail,
+  LogOut,
   ExternalLink,
-  ShieldAlert,
-  Radio,
+  Sun,
+  Moon,
+  Menu,
+  X,
 } from "lucide-react";
+import {
+  applyTheme,
+  getStoredTheme,
+  THEME_CHANGE_EVENT,
+  type ThemeMode,
+} from "@/lib/theme";
+
+const NAV_LINKS = [
+  { href: "/admin", label: "Overview", num: "01", icon: LayoutDashboard },
+  { href: "/admin/projects", label: "Projects", num: "02", icon: FolderKanban },
+  { href: "/admin/expertise", label: "Expertise", num: "03", icon: Briefcase },
+  { href: "/admin/affiliates", label: "Affiliates", num: "04", icon: Users },
+  { href: "/admin/certificates", label: "Credentials", num: "05", icon: Award },
+  { href: "/admin/blog", label: "Devlogs", num: "06", icon: FileText },
+  { href: "/admin/messages", label: "Messages", num: "07", icon: Mail },
+];
+
+function getSectionLabel(pathname: string): string {
+  if (pathname === "/admin") return "Overview";
+  const seg = pathname.replace("/admin/", "").split("/")[0];
+  const map: Record<string, string> = {
+    projects: "Projects",
+    expertise: "Expertise",
+    affiliates: "Affiliates",
+    certificates: "Credentials",
+    blog: "Devlogs",
+    messages: "Messages",
+  };
+  return map[seg] || seg;
+}
 
 export default function AdminLayout({
   children,
@@ -24,143 +56,104 @@ export default function AdminLayout({
   children: React.ReactNode;
 }) {
   const pathname = usePathname();
+  const [theme, setTheme] = useState<ThemeMode>("light");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
-  const links = [
-    {
-      href: "/admin",
-      label: "COMMAND OVERVIEW",
-      sector: "SEC-01",
-      icon: <LayoutDashboard size={16} strokeWidth={2} />,
-    },
-    {
-      href: "/admin/projects",
-      label: "PROJECTS VAULT",
-      sector: "SEC-02",
-      icon: <FolderKanban size={16} strokeWidth={2} />,
-    },
-    {
-      href: "/admin/expertise",
-      label: "EXPERTISE TREE",
-      sector: "SEC-03",
-      icon: <Briefcase size={16} strokeWidth={2} />,
-    },
-    {
-      href: "/admin/affiliates",
-      label: "AFFILIATES & ROLES",
-      sector: "SEC-04",
-      icon: <Users size={16} strokeWidth={2} />,
-    },
-    {
-      href: "/admin/certificates",
-      label: "CREDENTIALS ARCHIVE",
-      sector: "SEC-05",
-      icon: <Award size={16} strokeWidth={2} />,
-    },
-    {
-      href: "/admin/blog",
-      label: "DEVLOGS & FIELD NOTES",
-      sector: "SEC-06",
-      icon: <FileText size={16} strokeWidth={2} />,
-    },
-    {
-      href: "/admin/messages",
-      label: "COMMS & INBOX",
-      sector: "SEC-07",
-      icon: <MessageSquare size={16} strokeWidth={2} />,
-    },
-  ];
+  useEffect(() => {
+    setTheme(getStoredTheme());
+    const onTheme = (e: Event) => {
+      const next = (e as CustomEvent<ThemeMode>).detail;
+      if (next === "light" || next === "dark") setTheme(next);
+    };
+    window.addEventListener(THEME_CHANGE_EVENT, onTheme);
+    return () => window.removeEventListener(THEME_CHANGE_EVENT, onTheme);
+  }, []);
+
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  const toggleTheme = useCallback(() => {
+    const next: ThemeMode = theme === "light" ? "dark" : "light";
+    setTheme(next);
+    applyTheme(next);
+  }, [theme]);
+
+  const sectionLabel = getSectionLabel(pathname);
 
   return (
     <SessionProvider>
-      <div className="flex min-h-screen w-full bg-[#070708] text-gray-200 antialiased font-sans selection:bg-[var(--color-primary)] selection:text-white relative">
-        {/* Subtle Ambient HUD Grid */}
-        <div
-          className="fixed inset-0 pointer-events-none opacity-15 z-0"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)",
-            backgroundSize: "32px 32px",
-          }}
-        />
+      <div className="flex min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] antialiased font-sans relative">
+        {/* Mobile Drawer Backdrop */}
+        {mobileOpen && (
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 z-40 bg-black/45 lg:hidden"
+          />
+        )}
 
-        {/* Ambient Warm Accent Glows */}
-        <div className="fixed top-[-10%] right-[-10%] w-[45%] h-[45%] rounded-full bg-[var(--color-primary)]/5 blur-[150px] pointer-events-none z-0" />
-        <div className="fixed bottom-[-10%] left-[10%] w-[35%] h-[35%] rounded-full bg-[var(--color-primary)]/5 blur-[150px] pointer-events-none z-0" />
-
-        {/* Tactical Command Sidebar */}
-        <aside className="w-64 shrink-0 bg-[#0c0c10]/95 backdrop-blur-md border-r border-white/10 flex flex-col justify-between sticky top-0 h-screen z-30 shadow-[5px_0_30px_rgba(0,0,0,0.5)]">
+        {/* Calm Editorial Monochrome Sidebar */}
+        <aside
+          className={`fixed lg:sticky top-0 left-0 z-50 lg:z-30 h-screen w-64 shrink-0 bg-[var(--bg)] border-r border-[var(--border)] flex flex-col justify-between transition-transform duration-300 ease-out ${
+            mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"
+          }`}
+        >
           <div>
-            {/* Header / Brand Telemetry */}
-            <div className="h-[80px] flex items-center justify-between px-6 border-b border-white/10">
-              <Link href="/" className="flex flex-col group">
-                <div className="flex items-center gap-2">
-                  <Terminal size={16} className="text-[var(--color-primary)] group-hover:scale-110 transition-transform" />
-                  <span className="font-stencil text-lg text-white tracking-wider group-hover:text-[var(--color-primary)] transition-colors">
-                    Z ANDRIE
-                  </span>
-                </div>
-                <div className="flex items-center gap-1.5 mt-0.5">
-                  <span className="font-mono text-[9px] uppercase tracking-[2px] text-gray-400">
-                    ADMIN // COMMAND_DECK
-                  </span>
-                </div>
+            {/* Brand Wordmark */}
+            <div className="h-[72px] flex items-center justify-between px-6 border-b border-[var(--border)]">
+              <Link href="/" className="group flex flex-col">
+                <span className="font-display text-[22px] leading-none tracking-[-0.025em] text-[var(--fg)] group-hover:opacity-70 transition-opacity">
+                  z. andrie.
+                </span>
+                <span className="text-[11px] text-[var(--muted)] mt-1">
+                  Studio Admin
+                </span>
               </Link>
 
-              <span className="flex items-center gap-1 px-1.5 py-0.5 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 font-mono text-[8px] uppercase tracking-wider">
-                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-                SYNC
-              </span>
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                aria-label="Close sidebar"
+                className="lg:hidden p-1.5 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+              >
+                <X size={18} />
+              </button>
             </div>
 
-            {/* Tactical Navigation Deck */}
-            <nav className="flex flex-col gap-1.5 p-3.5 mt-2">
-              <div className="flex items-center justify-between px-3 py-1 mb-1">
-                <span className="font-mono text-[9px] text-gray-500 uppercase tracking-[2px]">
-                  SYSTEM_SECTORS
-                </span>
-                <span className="font-mono text-[9px] text-gray-600">v2.6</span>
+            {/* Clean Editorial Navigation */}
+            <nav aria-label="Admin Navigation" className="p-4 flex flex-col gap-1">
+              <div className="px-3 py-2 text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+                Workspace
               </div>
 
-              {links.map((link) => {
-                const isActive = pathname === link.href;
+              {NAV_LINKS.map((link) => {
+                const Icon = link.icon;
+                const isActive =
+                  link.href === "/admin"
+                    ? pathname === "/admin"
+                    : pathname.startsWith(link.href);
+
                 return (
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-lg font-mono transition-all duration-200 group relative ${
+                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13px] transition-colors ${
                       isActive
-                        ? "bg-[var(--color-primary)]/15 text-white border border-[var(--color-primary)]/40 shadow-[inset_0_0_20px_rgba(230,62,21,0.15)]"
-                        : "text-gray-400 hover:text-white hover:bg-white/[0.04] border border-transparent"
+                        ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
+                        : "text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]"
                     }`}
                   >
-                    {/* Active Accent Notch */}
-                    {isActive && (
-                      <span className="absolute left-0 top-1.5 bottom-1.5 w-1 bg-[var(--color-primary)] rounded-r" />
-                    )}
-
-                    <div className="flex items-center gap-3">
-                      <div
-                        className={`transition-colors ${
-                          isActive
-                            ? "text-[var(--color-primary)]"
-                            : "text-gray-500 group-hover:text-white"
-                        }`}
-                      >
-                        {link.icon}
-                      </div>
-                      <span className="text-[11px] font-bold tracking-[1.5px] uppercase">
-                        {link.label}
-                      </span>
-                    </div>
-
+                    <span className="flex items-center gap-3">
+                      <Icon size={15} strokeWidth={1.75} />
+                      <span>{link.label}</span>
+                    </span>
                     <span
-                      className={`text-[8px] font-mono tracking-widest ${
-                        isActive
-                          ? "text-[var(--color-primary)]"
-                          : "text-gray-600 group-hover:text-gray-400"
+                      className={`font-mono text-[10px] tabular-nums ${
+                        isActive ? "opacity-70" : "opacity-50"
                       }`}
                     >
-                      {link.sector}
+                      {link.num}
                     </span>
                   </Link>
                 );
@@ -168,56 +161,77 @@ export default function AdminLayout({
             </nav>
           </div>
 
-          {/* Sidebar Footer Deck */}
-          <div className="p-4 border-t border-white/10 flex flex-col gap-2.5 bg-black/30">
-            {/* View Live Portfolio Link */}
+          {/* Sidebar Footer Actions */}
+          <div className="p-4 border-t border-[var(--border)] flex flex-col gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+            >
+              <span className="flex items-center gap-2">
+                {theme === "light" ? <Moon size={13} /> : <Sun size={13} />}
+                <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
+              </span>
+              <span className="text-[11px] text-[var(--muted)] capitalize">{theme}</span>
+            </button>
+
             <Link
               href="/"
               target="_blank"
-              className="flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.08] border border-white/5 hover:border-white/15 text-gray-400 hover:text-white text-[10px] font-mono uppercase tracking-[1.5px] transition-all"
+              className="w-full flex items-center justify-between px-3.5 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
             >
-              <span className="flex items-center gap-2">
-                <Radio size={13} className="text-[var(--color-primary)]" />
-                Live Portfolio
-              </span>
+              <span>View live site</span>
               <ExternalLink size={12} />
             </Link>
 
-            {/* Sign Out Button */}
             <button
+              type="button"
               onClick={() => signOut({ callbackUrl: "/" })}
-              className="w-full flex items-center justify-center gap-2 px-3 py-2 text-red-400 hover:text-white hover:bg-red-500/20 border border-red-500/20 hover:border-red-500/40 rounded-lg transition-all duration-200 group font-mono text-[10px] font-bold uppercase tracking-[2px]"
+              className="w-full flex items-center justify-center gap-2 px-3.5 py-2 rounded-full text-[12px] text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
             >
-              <LogOut size={13} className="group-hover:-translate-x-0.5 transition-transform" />
-              <span>TERMINATE_SESSION</span>
+              <LogOut size={13} />
+              <span>Sign out</span>
             </button>
           </div>
         </aside>
 
         {/* Main Content Viewport */}
-        <main className="flex-1 min-h-screen flex flex-col relative z-10 overflow-y-auto">
-          {/* Top Bar Telemetry */}
-          <header className="h-[60px] border-b border-white/10 px-8 flex items-center justify-between bg-[#0a0a0d]/70 backdrop-blur-sm sticky top-0 z-20">
-            <div className="flex items-center gap-3 font-mono text-[11px] text-gray-400 uppercase tracking-widest">
-              <span className="text-[var(--color-primary)] font-bold">MISSION_CONTROL</span>
-              <span>//</span>
-              <span className="text-gray-200">
-                {pathname.replace("/admin", "").replace("/", "").toUpperCase() || "OVERVIEW"}
-              </span>
+        <div className="flex-1 min-w-0 min-h-screen flex flex-col">
+          {/* Calm Top Bar */}
+          <header className="h-[72px] border-b border-[var(--border)] px-5 sm:px-8 md:px-10 flex items-center justify-between bg-[var(--bg)]/90 backdrop-blur-sm sticky top-0 z-20">
+            <div className="flex items-center gap-3 text-[13px]">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(true)}
+                aria-label="Open navigation"
+                className="lg:hidden p-1.5 -ml-1.5 text-[var(--fg)] cursor-pointer"
+              >
+                <Menu size={18} />
+              </button>
+              <span className="text-[var(--muted)]">Admin</span>
+              <span className="text-[var(--border-strong)]">/</span>
+              <span className="text-[var(--fg)] font-medium">{sectionLabel}</span>
             </div>
 
-            <div className="flex items-center gap-4">
-              <div className="flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 font-mono text-[10px] text-gray-300">
-                <span className="text-gray-500">OPERATOR:</span>
-                <span className="text-[var(--color-primary)] font-bold">Z ANDRIE</span>
-              </div>
+            <div className="flex items-center gap-3 text-[12px] text-[var(--muted)]">
+              <a
+                href="https://github.com/ZAndrie/portfolio-contents"
+                target="_blank"
+                rel="noreferrer"
+                className="hidden sm:inline-flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
+              >
+                <span className="font-mono text-[11px]">ZAndrie/portfolio-contents</span>
+                <ExternalLink size={11} />
+              </a>
+              <span className="hidden sm:inline text-[var(--border-strong)]">·</span>
+              <span className="text-[var(--fg)] font-medium">Z Andrie</span>
             </div>
           </header>
 
-          <div className="w-full max-w-7xl mx-auto p-6 md:p-10">
+          <div className="w-full max-w-[1160px] mx-auto px-5 sm:px-8 md:px-10 py-8 md:py-12">
             {children}
           </div>
-        </main>
+        </div>
       </div>
     </SessionProvider>
   );

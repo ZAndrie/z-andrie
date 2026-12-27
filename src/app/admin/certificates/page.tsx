@@ -7,24 +7,23 @@ export default async function CertificatesAdminPage() {
   const certificates = await fetchGitHubCertificates(undefined, true);
 
   return (
-    <div className="flex flex-col gap-6 pb-20 font-mono">
-      {/* Header Deck */}
-      <div className="pb-5 border-b border-white/10 flex flex-col md:flex-row md:items-end justify-between gap-4">
-        <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[3px] text-gray-500 mb-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse" />
-            SECTOR // SEC-04 // CREDENTIALS_ARCHIVE
-          </div>
-          <h1 className="font-stencil text-4xl text-white uppercase tracking-wider mb-2">
-            CREDENTIALS <span className="text-[var(--color-primary)]">ARCHIVE</span>
-          </h1>
-          <p className="text-gray-400 font-mono text-[13px] leading-relaxed max-w-2xl">
-            Verified engineering diplomas, hackathon accolades, and industry-recognized certifications. Synced directly to <code className="text-white bg-black/40 px-1 py-0.5 rounded">certificates/certificates.json</code> on GitHub.
-          </p>
-        </div>
+    <div className="flex flex-col gap-8 pb-20">
+      <div className="pb-6 border-b border-[var(--border)]">
+        <p className="text-[12px] uppercase tracking-[0.14em] text-[var(--muted)] mb-2">
+          05 · Credentials
+        </p>
+        <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
+          Credentials &amp; Certificates
+        </h1>
+        <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
+          Academic honors, diplomas, and technical certifications synced directly to{" "}
+          <code className="font-mono text-[12px] text-[var(--fg)] bg-[var(--bg-elevated)] px-1.5 py-0.5 border border-[var(--border)]">
+            certificates/certificates.json
+          </code>{" "}
+          on GitHub.
+        </p>
       </div>
 
-      {/* Full-Width Workspace Deck */}
       <CertificateList certificates={certificates} />
     </div>
   );

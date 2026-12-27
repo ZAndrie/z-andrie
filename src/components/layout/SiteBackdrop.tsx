@@ -13,7 +13,7 @@ export default function SiteBackdrop() {
   const pathname = usePathname();
   const imgWrapRef = useRef<HTMLDivElement>(null);
 
-  const isDisabled = pathname.startsWith("/admin") || pathname.startsWith("/login");
+  const isDisabled = pathname.startsWith("/admin");
 
   useEffect(() => {
     if (isDisabled) return;

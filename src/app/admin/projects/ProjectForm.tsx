@@ -2,8 +2,12 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { UploadCloud, CheckCircle2, AlertCircle, Loader2, PlusCircle, X, EyeOff } from "lucide-react";
+import { UploadCloud, CheckCircle2, AlertCircle, Loader2, X, EyeOff } from "lucide-react";
 import { createProject } from "./actions";
+
+const INPUT_CLASS =
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function ProjectForm({
   onSuccess,
@@ -18,7 +22,10 @@ export default function ProjectForm({
   const [imageUrlInput, setImageUrlInput] = useState<string>("");
   const [hidden, setHidden] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -82,7 +89,7 @@ export default function ProjectForm({
       if (res.success) {
         setStatusMessage({
           type: "success",
-          text: "Project committed directly to GitHub repository!",
+          text: "Project committed directly to GitHub.",
         });
         setFile(null);
         setPreviewUrl("");
@@ -99,7 +106,7 @@ export default function ProjectForm({
     } catch (err: any) {
       setStatusMessage({
         type: "error",
-        text: err.message || "An unexpected network error occurred.",
+        text: err.message || "An unexpected error occurred.",
       });
     } finally {
       setLoading(false);
@@ -111,29 +118,25 @@ export default function ProjectForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col gap-4 font-mono relative overflow-hidden"
+      className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 md:p-8 flex flex-col gap-5"
     >
-      <div className="absolute top-0 right-0 w-16 h-16 bg-[var(--color-primary)]/10 rounded-bl-3xl pointer-events-none" />
-
-      <div className="flex items-start justify-between border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between border-b border-[var(--border)] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[2px] text-gray-500 mb-1">
-            <PlusCircle size={13} className="text-[var(--color-primary)]" />
-            <span>DISPATCH // NEW_ENTRY</span>
-          </div>
-          <h3 className="font-stencil text-2xl text-white uppercase tracking-wider">
-            REGISTER PROJECT
+          <h3 className="font-display text-[26px] leading-tight text-[var(--fg)]">
+            Add project
           </h3>
-          <p className="text-[11px] text-gray-400 font-light mt-0.5">
-            Commits directly to <code className="text-white bg-black/40 px-1 py-0.5 rounded">projects.json</code> on GitHub.
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            Commits directly to{" "}
+            <code className="font-mono text-[12px] text-[var(--fg)]">projects/projects.json</code>{" "}
+            on GitHub.
           </p>
         </div>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/10"
-            title="Close Form"
+            className="text-[var(--muted)] hover:text-[var(--fg)] p-1.5 cursor-pointer"
+            title="Close form"
           >
             <X size={18} />
           </button>
@@ -142,52 +145,46 @@ export default function ProjectForm({
 
       {statusMessage && (
         <div
-          className={`p-3 rounded-lg text-[11px] leading-relaxed flex items-start gap-2.5 ${
+          className={`p-3.5 border text-[13px] flex items-start gap-2.5 ${
             statusMessage.type === "success"
-              ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-              : "bg-red-500/10 text-red-300 border border-red-500/30"
+              ? "bg-[var(--bg)] border-[var(--fg)] text-[var(--fg)]"
+              : "bg-[var(--bg)] border-red-500/60 text-red-600 dark:text-red-400"
           }`}
         >
           {statusMessage.type === "success" ? (
-            <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
           ) : (
-            <AlertCircle size={16} className="text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
           )}
           <div>{statusMessage.text}</div>
         </div>
       )}
 
-      {/* Grid: Image and inputs side-by-side on larger displays to stay compact */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Cover Image Upload Area */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400">
-            Cover Imagery
-          </label>
+        <div className="flex flex-col gap-2">
+          <label className={LABEL_CLASS}>Cover Image</label>
 
           {effectiveImage ? (
-            <div className="relative h-44 w-full bg-black border border-white/10 rounded-lg overflow-hidden">
+            <div className="relative h-44 w-full bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
               {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img src={effectiveImage} alt="Cover Preview" className="w-full h-full object-cover" />
+              <img src={effectiveImage} alt="Cover preview" className="w-full h-full object-cover" />
               <button
                 type="button"
                 onClick={() => {
                   handleRemoveFile();
                   setImageUrlInput("");
                 }}
-                className="absolute top-2 right-2 bg-red-600/90 hover:bg-red-600 text-white text-[9px] font-bold px-2.5 py-1 uppercase tracking-wider rounded shadow transition-colors z-10"
+                className="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
               >
-                Reset Image
+                Remove
               </button>
             </div>
           ) : (
-            <div className="flex flex-col gap-2">
-              <label className="border border-dashed border-white/15 hover:border-[var(--color-primary)]/50 bg-black/40 hover:bg-black/60 rounded-xl p-5 flex flex-col items-center justify-center cursor-pointer transition-all group">
-                <UploadCloud size={22} className="text-gray-500 group-hover:text-[var(--color-primary)] mb-1.5 transition-colors" />
-                <span className="text-[10px] font-bold uppercase tracking-wider text-gray-300 group-hover:text-white transition-colors">
-                  Select Cover Image
-                </span>
-                <span className="text-[9px] text-gray-500 mt-0.5">PNG, JPG, or WEBP</span>
+            <div className="flex flex-col gap-2.5">
+              <label className="border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-6 flex flex-col items-center justify-center cursor-pointer transition-colors">
+                <UploadCloud size={20} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
+                <span className="text-[13px] text-[var(--fg)]">Choose cover image</span>
+                <span className="text-[11px] text-[var(--muted)] mt-0.5">PNG, JPG, or WEBP</span>
                 <input
                   ref={fileInputRef}
                   type="file"
@@ -196,11 +193,7 @@ export default function ProjectForm({
                   className="hidden"
                 />
               </label>
-              <div className="relative flex py-1 items-center">
-                <div className="flex-grow border-t border-white/10" />
-                <span className="flex-shrink mx-2 text-[9px] uppercase tracking-widest text-gray-600 font-semibold">Or Image URL</span>
-                <div className="flex-grow border-t border-white/10" />
-              </div>
+
               <input
                 type="url"
                 value={imageUrlInput}
@@ -208,102 +201,86 @@ export default function ProjectForm({
                   setImageUrlInput(e.target.value);
                   if (file) handleRemoveFile();
                 }}
-                placeholder="https://images.unsplash.com/..."
-                className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+                placeholder="Or paste an image URL (https://…)"
+                className={INPUT_CLASS}
               />
             </div>
           )}
 
-          {/* Visibility Checkbox */}
-          <div className="mt-3 p-3 bg-black/40 border border-white/10 rounded-lg flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <EyeOff size={14} className={hidden ? "text-amber-400" : "text-gray-500"} />
-              <label htmlFor="hide-checkbox" className="text-[10px] font-bold uppercase tracking-wider text-gray-300 cursor-pointer">
-                Hide from Public Portfolio
-              </label>
-            </div>
+          <label
+            htmlFor="hide-checkbox"
+            className="mt-2 p-3 bg-[var(--bg)] border border-[var(--border)] flex items-center justify-between cursor-pointer"
+          >
+            <span className="inline-flex items-center gap-2 text-[12px] text-[var(--fg)]">
+              <EyeOff size={14} className="text-[var(--muted)]" />
+              <span>Hide from public portfolio</span>
+            </span>
             <input
               id="hide-checkbox"
               type="checkbox"
               checked={hidden}
               onChange={(e) => setHidden(e.target.checked)}
-              className="w-4 h-4 accent-[var(--color-primary)] rounded bg-black/60 border border-white/20 cursor-pointer"
+              className="w-4 h-4 accent-[var(--fg)] cursor-pointer"
             />
-          </div>
+          </label>
         </div>
 
-        {/* Inputs */}
-        <div className="flex flex-col gap-3">
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-              Project Title *
-            </label>
+        <div className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Project Title *</label>
             <input
               name="title"
               required
               placeholder="e.g. Modern E-Commerce Platform"
-              className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-              Discipline / Category *
-            </label>
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Category / Stack *</label>
             <input
               name="category"
               required
-              placeholder="e.g. Full Stack, Web Systems, PHP / Blade"
-              className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+              placeholder="e.g. Next.js / TypeScript"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-              Mission Objective / Subtitle *
-            </label>
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Summary *</label>
             <textarea
               name="subtitle"
               required
               rows={2}
-              placeholder="Key capabilities, architectural stack, and features..."
-              className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)] resize-none"
+              placeholder="Concise description of what this build does…"
+              className={`${INPUT_CLASS} resize-none`}
             />
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-                Live URL (Optional)
-              </label>
-              <input
-                name="projectUrl"
-                type="url"
-                placeholder="https://..."
-                className="w-full bg-black/50 border border-white/10 rounded-lg p-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
-              />
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Live URL</label>
+              <input name="projectUrl" type="url" placeholder="https://…" className={INPUT_CLASS} />
             </div>
-            <div>
-              <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-                GitHub URL (Optional)
-              </label>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>GitHub URL</label>
               <input
                 name="githubUrl"
                 type="url"
-                placeholder="https://github.com/..."
-                className="w-full bg-black/50 border border-white/10 rounded-lg p-2 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+                placeholder="https://github.com/…"
+                className={INPUT_CLASS}
               />
             </div>
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10 mt-2">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-white rounded-lg hover:bg-white/5"
+            className="px-5 py-2.5 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -311,16 +288,10 @@ export default function ProjectForm({
         <button
           disabled={loading}
           type="submit"
-          className="bg-[var(--color-primary)] hover:bg-[#d0350e] text-white px-6 py-3 font-bold uppercase tracking-[2px] text-[11px] rounded-lg shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
-          {loading ? (
-            <>
-              <Loader2 size={15} className="animate-spin" />
-              <span>COMMITTING TO GITHUB...</span>
-            </>
-          ) : (
-            "DEPLOY PROJECT ENTRY"
-          )}
+          {loading && <Loader2 size={14} className="animate-spin" />}
+          <span>{loading ? "Saving to GitHub…" : "Save project"}</span>
         </button>
       </div>
     </form>

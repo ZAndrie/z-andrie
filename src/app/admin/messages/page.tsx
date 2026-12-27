@@ -1,106 +1,96 @@
-import { Mail, ExternalLink, ShieldCheck, Phone, Inbox, Radio } from "lucide-react";
+import { Mail, ExternalLink, Phone, Inbox, ArrowUpRight } from "lucide-react";
 
 export default function MessagesAdminPage() {
   return (
-    <div className="flex flex-col gap-8 pb-20 font-mono">
-      {/* Header Deck */}
-      <div className="pb-6 border-b border-white/10">
-        <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[3px] text-gray-500 mb-2">
-          <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse" />
-          SECTOR // SEC-06 // COMMS_DISPATCH
-        </div>
-        <h1 className="font-stencil text-4xl text-white uppercase tracking-wider mb-2">
-          INBOX &amp; <span className="text-[var(--color-primary)]">SIGNAL RELAY</span>
+    <div className="flex flex-col gap-8 pb-20">
+      <div className="pb-6 border-b border-[var(--border)]">
+        <p className="text-[12px] uppercase tracking-[0.14em] text-[var(--muted)] mb-2">
+          07 · Messages
+        </p>
+        <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
+          Inbox &amp; Contact Relay
         </h1>
-        <p className="text-gray-400 font-mono text-[13px] leading-relaxed max-w-2xl font-light">
-          Real-time inquiries and contact transmissions from Stage 07 Co-Op Lobby. All submissions route instantly through Web3Forms straight to your verified email.
+        <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
+          Inquiries submitted through your portfolio contact form are forwarded directly to your
+          verified Gmail address.
         </p>
       </div>
 
-      {/* Integration Status Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-[#0e0e12]/95 border border-white/10 rounded-xl p-6 shadow-xl flex flex-col justify-between">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center">
-              <ShieldCheck size={20} />
-            </div>
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-[2px] text-gray-500">RELAY STATUS</div>
-              <div className="text-sm font-stencil text-emerald-400 uppercase tracking-wide">100% OPERATIONAL</div>
-            </div>
+        <div className="border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              Status
+            </span>
+            <p className="font-display text-[26px] text-[var(--fg)] mt-1">Active</p>
           </div>
-          <p className="text-[11px] text-gray-400 leading-relaxed font-light">
-            Transmissions are protected with automated anti-spam screening and forwarded with 0s latency.
+          <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+            Contact submissions deliver automatically with fallback email routing enabled.
           </p>
         </div>
 
-        <div className="bg-[#0e0e12]/95 border border-white/10 rounded-xl p-6 shadow-xl flex flex-col justify-between">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 text-[var(--color-primary)] flex items-center justify-center">
-              <Mail size={20} />
-            </div>
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-[2px] text-gray-500">TARGET INBOX</div>
-              <div className="text-xs font-bold text-white truncate max-w-[190px]">zandriebarraba.1305@gmail.com</div>
-            </div>
+        <div className="border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              Destination Inbox
+            </span>
+            <p className="font-display text-[20px] text-[var(--fg)] mt-1.5 break-all">
+              zandriebarraba.1305@gmail.com
+            </p>
           </div>
           <a
             href="https://mail.google.com/mail/u/0/#search/Z+Andrie+Portfolio"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 text-[10px] font-bold text-[var(--color-primary)] hover:text-white uppercase tracking-wider transition-colors"
+            className="inline-flex items-center gap-1.5 text-[12px] text-[var(--fg)] underline underline-offset-4 hover:opacity-70 transition-opacity"
           >
-            Open in Gmail <ExternalLink size={12} />
+            <span>Open in Gmail</span>
+            <ExternalLink size={12} />
           </a>
         </div>
 
-        <div className="bg-[#0e0e12]/95 border border-white/10 rounded-xl p-6 shadow-xl flex flex-col justify-between">
-          <div className="flex items-center gap-3 mb-4">
-            <div className="w-10 h-10 rounded-xl bg-blue-500/10 border border-blue-500/20 text-blue-400 flex items-center justify-center">
-              <Phone size={20} />
-            </div>
-            <div>
-              <div className="text-[9px] font-bold uppercase tracking-[2px] text-gray-500">SECURE COMMS</div>
-              <div className="text-sm font-stencil text-white tracking-wider">+63 928 589 3984</div>
-            </div>
+        <div className="border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
+          <div>
+            <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+              Direct Phone
+            </span>
+            <p className="font-display text-[24px] text-[var(--fg)] mt-1 flex items-center gap-2">
+              <Phone size={16} strokeWidth={1.6} className="text-[var(--muted)]" />
+              <span>+63 928 589 3984</span>
+            </p>
           </div>
-          <p className="text-[11px] text-gray-400 leading-relaxed font-light">
-            Primary direct voice/SMS uplink broadcasted in Stage 07 and encoded in portfolio telemetry.
+          <p className="text-[13px] text-[var(--muted)] leading-relaxed">
+            Displayed in your Contact section and printed Resume header.
           </p>
         </div>
       </div>
 
-      {/* Main Signal Relay Box */}
-      <div className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl p-10 flex flex-col items-center justify-center text-center shadow-2xl relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--color-primary)]/10 rounded-bl-full pointer-events-none" />
-
-        <div className="w-16 h-16 bg-black/60 border border-white/10 rounded-2xl flex items-center justify-center mb-5 text-[var(--color-primary)] shadow-lg">
-          <Inbox size={28} />
-        </div>
-        <h3 className="text-2xl font-stencil text-white mb-2 uppercase tracking-wider">
-          LIVE DISPATCH RELAY ACTIVE
-        </h3>
-        <p className="text-xs text-gray-400 max-w-lg mx-auto mb-8 leading-relaxed font-light">
-          When clients, developers, or scouts initiate contact through your portfolio form, the message payload is dispatched directly to <strong className="text-white">zandriebarraba.1305@gmail.com</strong>.
+      <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-10 flex flex-col items-center text-center gap-4">
+        <Inbox size={26} strokeWidth={1.5} className="text-[var(--muted)]" />
+        <h2 className="font-display text-[28px] text-[var(--fg)]">Direct Email Forwarding</h2>
+        <p className="text-[14px] text-[var(--muted)] max-w-lg leading-[1.7]">
+          Whenever someone reaches out via your portfolio contact form, the message lands directly
+          in <strong className="text-[var(--fg)]">zandriebarraba.1305@gmail.com</strong>.
         </p>
-        <div className="flex flex-wrap gap-4 justify-center">
+
+        <div className="flex flex-wrap items-center justify-center gap-3 mt-3">
           <a
             href="https://mail.google.com/"
             target="_blank"
             rel="noreferrer"
-            className="bg-[var(--color-primary)] hover:bg-[#d0350e] text-white px-6 py-3.5 rounded-xl text-[11px] font-bold uppercase tracking-[2px] transition-all inline-flex items-center gap-2 shadow-lg shadow-[var(--color-primary)]/25"
+            className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2"
           >
-            <Mail size={15} />
-            <span>OPEN GMAIL INBOX</span>
+            <Mail size={14} />
+            <span>Open Gmail inbox</span>
           </a>
           <a
             href="/#contact"
             target="_blank"
             rel="noreferrer"
-            className="bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 text-gray-300 hover:text-white px-6 py-3.5 rounded-xl text-[11px] font-bold uppercase tracking-[2px] transition-all inline-flex items-center gap-2"
+            className="px-6 py-2.5 rounded-full border border-[var(--border-strong)] text-[13px] text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-colors inline-flex items-center gap-1.5"
           >
-            <Radio size={15} className="text-[var(--color-primary)]" />
-            <span>TEST CO-OP FORM</span>
+            <span>View contact form</span>
+            <ArrowUpRight size={14} />
           </a>
         </div>
       </div>

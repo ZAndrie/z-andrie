@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PlusCircle, ExternalLink, FileText, CheckCircle, Radio } from "lucide-react";
+import { Plus, ExternalLink, FileText } from "lucide-react";
 import { fetchGitHubBlogPosts } from "@/lib/github";
 
 export const dynamic = "force-dynamic";
@@ -8,88 +8,91 @@ export default async function BlogAdminPage() {
   const posts = await fetchGitHubBlogPosts();
 
   return (
-    <div className="flex flex-col gap-8 pb-20 font-mono">
-      {/* Header Deck */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
+    <div className="flex flex-col gap-8 pb-20">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[var(--border)]">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[3px] text-gray-500 mb-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse" />
-            SECTOR // SEC-05 // DEVLOGS
-          </div>
-          <h1 className="font-stencil text-4xl text-white uppercase tracking-wider mb-2">
-            DEVLOGS &amp; <span className="text-[var(--color-primary)]">FIELD NOTES</span>
+          <p className="text-[12px] uppercase tracking-[0.14em] text-[var(--muted)] mb-2">
+            06 · Devlogs
+          </p>
+          <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
+            Devlogs &amp; Field Notes
           </h1>
-          <p className="text-gray-400 font-mono text-[13px] leading-relaxed max-w-2xl">
-            Engineering logs, mission retrospectives, and architecture breakdowns committed to GitHub.
+          <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
+            Engineering writeups, architecture notes, and release logs synced to GitHub.
           </p>
         </div>
+
         <Link
           href="/admin/blog/new"
-          className="bg-[var(--color-primary)] hover:bg-[#d0350e] text-white px-5 py-3 rounded-xl text-[11px] font-bold uppercase tracking-[2px] transition-all flex items-center gap-2 shadow-lg shadow-[var(--color-primary)]/20 shrink-0"
+          className="px-5 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-1.5 shrink-0 self-start md:self-auto"
         >
-          <PlusCircle size={15} />
-          <span>COMPOSE DEVLOG</span>
+          <Plus size={14} />
+          <span>New article</span>
         </Link>
       </div>
 
-      <div className="bg-[#0e0e12]/95 border border-white/10 rounded-xl overflow-hidden shadow-2xl">
-        {posts.length === 0 ? (
-          <div className="p-16 flex flex-col items-center justify-center text-center">
-            <div className="w-14 h-14 bg-black/60 border border-white/10 rounded-2xl flex items-center justify-center mb-4 text-[var(--color-primary)]">
-              <FileText size={24} />
-            </div>
-            <h3 className="font-stencil text-xl text-white uppercase tracking-wider mb-2">
-              NO DEVLOG ENTRIES DETECTED
-            </h3>
-            <p className="text-xs text-gray-400 max-w-md mx-auto mb-6">
-              You haven&apos;t published any devlog articles yet. Dispatch your first transmission using the compose button above.
-            </p>
-          </div>
-        ) : (
+      {posts.length === 0 ? (
+        <div className="border border-dashed border-[var(--border-strong)] p-14 flex flex-col items-center justify-center text-center gap-3">
+          <FileText size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
+          <h3 className="font-display text-[24px] text-[var(--fg)]">No articles yet</h3>
+          <p className="text-[13px] text-[var(--muted)] max-w-md">
+            Start your first engineering note using the button above.
+          </p>
+        </div>
+      ) : (
+        <div className="border border-[var(--border)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-black/60 border-b border-white/10">
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-[2px] text-gray-400">Title &amp; Excerpt</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-[2px] text-gray-400">Status</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-[2px] text-gray-400">Format</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-[2px] text-gray-400">Timestamp</th>
-                  <th className="p-4 text-[10px] font-bold uppercase tracking-[2px] text-gray-400 text-right">Inspect</th>
+                <tr className="bg-[var(--bg-elevated)] border-b border-[var(--border)] text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                  <th className="py-3.5 px-4">Title &amp; Excerpt</th>
+                  <th className="py-3.5 px-4">Status</th>
+                  <th className="py-3.5 px-4">Format</th>
+                  <th className="py-3.5 px-4">Date</th>
+                  <th className="py-3.5 px-4 text-right">View</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5">
+              <tbody className="divide-y divide-[var(--border)] text-[13px]">
                 {posts.map((post) => (
-                  <tr key={post.id} className="hover:bg-white/[0.02] transition-colors">
-                    <td className="p-4">
-                      <div className="font-stencil text-lg text-white mb-1 uppercase tracking-wide">{post.title}</div>
-                      <div className="text-[11px] text-gray-400 line-clamp-1 font-light">{post.excerpt}</div>
+                  <tr
+                    key={post.id}
+                    className="hover:bg-[var(--bg-elevated)]/60 transition-colors"
+                  >
+                    <td className="py-4 px-4">
+                      <div className="font-display text-[20px] leading-snug text-[var(--fg)]">
+                        {post.title}
+                      </div>
+                      <div className="text-[12px] text-[var(--muted)] line-clamp-1 mt-0.5">
+                        {post.excerpt}
+                      </div>
                     </td>
-                    <td className="p-4">
-                      {post.published ? (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[9px] font-bold uppercase tracking-wider">
-                          <CheckCircle size={11} /> Published
-                        </span>
-                      ) : (
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-500/10 border border-amber-500/20 text-amber-400 text-[9px] font-bold uppercase tracking-wider">
-                          Draft
-                        </span>
-                      )}
-                    </td>
-                    <td className="p-4">
-                      <span className="text-[10px] font-mono text-gray-400 bg-black/40 border border-white/10 px-2 py-0.5 rounded uppercase">
-                        {post.editorType === "json" ? "Block" : "Markdown"}
+                    <td className="py-4 px-4">
+                      <span
+                        className={`inline-flex items-center gap-1.5 text-[12px] ${
+                          post.published ? "text-[var(--fg)]" : "text-[var(--muted)]"
+                        }`}
+                      >
+                        <span
+                          className={`w-1.5 h-1.5 rounded-full ${
+                            post.published ? "bg-[var(--fg)]" : "bg-[var(--muted)]/50"
+                          }`}
+                        />
+                        {post.published ? "Published" : "Draft"}
                       </span>
                     </td>
-                    <td className="p-4 text-[11px] text-gray-400">
+                    <td className="py-4 px-4 font-mono text-[11px] text-[var(--muted)]">
+                      {post.editorType === "json" ? "Block" : "Markdown"}
+                    </td>
+                    <td className="py-4 px-4 font-mono text-[12px] text-[var(--muted)]">
                       {new Date(post.createdAt).toLocaleDateString()}
                     </td>
-                    <td className="p-4 text-right">
+                    <td className="py-4 px-4 text-right">
                       <a
                         href={post.githubUrl || `/blog/${post.slug}`}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 p-2 text-gray-400 hover:text-[var(--color-primary)] transition-colors rounded-lg hover:bg-white/5"
-                        title="View on GitHub / Website"
+                        className="inline-flex items-center gap-1 p-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+                        title="Open article"
                       >
                         <ExternalLink size={14} />
                       </a>
@@ -99,8 +102,8 @@ export default async function BlogAdminPage() {
               </tbody>
             </table>
           </div>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }

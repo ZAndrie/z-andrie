@@ -2,6 +2,7 @@
 
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { deleteCertificateFromGitHub } from "./actions";
 import {
   ExternalLink,
@@ -12,8 +13,9 @@ import {
   X,
   List,
   LayoutGrid,
-  PlusCircle,
+  Plus,
   FileText,
+  Pencil,
 } from "lucide-react";
 import NewCertificateForm from "./NewCertificateForm";
 
@@ -36,7 +38,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
   }, [certificates, searchQuery]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Are you sure you want to delete this certificate from GitHub?")) return;
+    if (!confirm("Delete this certificate from GitHub?")) return;
     setDeletingId(id);
     const res = await deleteCertificateFromGitHub(id);
     if (!res.success) {
@@ -47,106 +49,102 @@ export default function CertificateList({ certificates }: { certificates: any[] 
   };
 
   return (
-    <div className="flex flex-col gap-6 font-mono">
-      {/* Top Toolbar */}
-      <div className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Search */}
-        <div className="relative flex-1 w-full sm:w-80">
-          <Search size={14} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none" />
+    <div className="flex flex-col gap-6">
+      {/* Toolbar */}
+      <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
+        <div className="relative flex-1 w-full sm:max-w-sm">
+          <Search
+            size={14}
+            className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none"
+          />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
-            placeholder="Search certificate title, issuer, or date..."
-            className="w-full pl-9 pr-8 py-2 bg-black/60 border border-white/10 rounded-xl text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+            placeholder="Search credentials…"
+            className="w-full pl-9 pr-8 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors"
           />
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-gray-400 hover:text-white"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
             >
               <X size={13} />
             </button>
           )}
         </div>
 
-        {/* View Mode & Register Button */}
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
-          <div className="flex items-center gap-1 p-1 bg-black/60 border border-white/10 rounded-xl shrink-0">
+        <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
+          <div className="flex items-center border border-[var(--border)] rounded-full p-0.5">
             <button
+              type="button"
               onClick={() => setViewMode("table")}
-              className={`p-1.5 rounded-lg transition-colors ${
-                viewMode === "table" ? "bg-white/15 text-white" : "text-gray-500 hover:text-white"
+              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                viewMode === "table"
+                  ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                  : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
-              title="Dense Table View (No Scrolling)"
+              title="Table view"
             >
-              <List size={15} />
+              <List size={14} />
             </button>
             <button
+              type="button"
               onClick={() => setViewMode("grid")}
-              className={`p-1.5 rounded-lg transition-colors ${
-                viewMode === "grid" ? "bg-white/15 text-white" : "text-gray-500 hover:text-white"
+              className={`p-1.5 rounded-full transition-colors cursor-pointer ${
+                viewMode === "grid"
+                  ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                  : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
-              title="Grid View"
+              title="Grid view"
             >
-              <LayoutGrid size={15} />
+              <LayoutGrid size={14} />
             </button>
           </div>
 
           <button
+            type="button"
             onClick={() => setShowForm(!showForm)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-[1.5px] transition-all cursor-pointer ${
+            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer ${
               showForm
-                ? "bg-white/10 text-white border border-white/20"
-                : "bg-[var(--color-primary)] hover:bg-[#d0350e] text-white shadow-lg shadow-[var(--color-primary)]/20"
+                ? "border border-[var(--border-strong)] text-[var(--fg)]"
+                : "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] hover:opacity-85"
             }`}
           >
-            {showForm ? (
-              <>
-                <X size={13} />
-                <span>CLOSE</span>
-              </>
-            ) : (
-              <>
-                <PlusCircle size={13} />
-                <span>+ REGISTER CERT</span>
-              </>
-            )}
+            {showForm ? <X size={14} /> : <Plus size={14} />}
+            <span>{showForm ? "Close" : "Add credential"}</span>
           </button>
         </div>
       </div>
 
-      {/* Collapsible Register Form */}
       {showForm && (
-        <div className="animate-in fade-in slide-in-from-top-4 duration-300">
-          <NewCertificateForm
-            onClose={() => setShowForm(false)}
-            onSuccess={() => setShowForm(false)}
-          />
-        </div>
+        <NewCertificateForm
+          onClose={() => setShowForm(false)}
+          onSuccess={() => setShowForm(false)}
+        />
       )}
 
-      {/* 1. DENSE TABLE / COMPACT LIST VIEW */}
       {viewMode === "table" ? (
-        <div className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl overflow-hidden shadow-2xl">
+        <div className="border border-[var(--border)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
-                <tr className="bg-black/60 border-b border-white/10 text-[9px] font-bold uppercase tracking-[2px] text-gray-500">
-                  <th className="p-3.5 pl-5">Preview</th>
-                  <th className="p-3.5">Certificate Designation</th>
-                  <th className="p-3.5">Issuer / Organization</th>
-                  <th className="p-3.5">Issue Date</th>
-                  <th className="p-3.5 pr-5 text-right">Actions</th>
+                <tr className="border-b border-[var(--border)] bg-[var(--bg-elevated)] text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                  <th className="py-3.5 px-4">Preview</th>
+                  <th className="py-3.5 px-4">Title</th>
+                  <th className="py-3.5 px-4">Issuer</th>
+                  <th className="py-3.5 px-4">Date</th>
+                  <th className="py-3.5 px-4 text-right">Actions</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/5 text-xs">
+              <tbody className="divide-y divide-[var(--border)] text-[13px]">
                 {filteredCerts.map((c) => (
-                  <tr key={c.id} className="hover:bg-white/[0.03] transition-colors">
-                    <td className="p-3 pl-5">
-                      <div className="w-14 h-10 bg-black rounded-lg overflow-hidden border border-white/10 shrink-0">
+                  <tr key={c.id} className="hover:bg-[var(--bg-elevated)]/60 transition-colors">
+                    <td className="py-3.5 px-4">
+                      <div className="w-14 h-10 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
                         {c.imageUrl?.includes("type=pdf") ? (
-                          <div className="w-full h-full flex items-center justify-center bg-black/80 text-[var(--color-primary)]">
+                          <div className="w-full h-full flex items-center justify-center text-[var(--muted)]">
                             <FileText size={16} />
                           </div>
                         ) : (
@@ -155,41 +153,48 @@ export default function CertificateList({ certificates }: { certificates: any[] 
                         )}
                       </div>
                     </td>
-                    <td className="p-3">
-                      <span className="font-stencil text-base text-white tracking-wide uppercase line-clamp-1">
+                    <td className="py-3.5 px-4">
+                      <span className="font-display text-[19px] leading-snug text-[var(--fg)] line-clamp-1">
                         {c.title}
                       </span>
                     </td>
-                    <td className="p-3">
-                      <span className="text-[10px] text-[var(--color-primary)] uppercase tracking-wider font-bold">
-                        {c.issuer}
-                      </span>
-                    </td>
-                    <td className="p-3 text-[11px] text-gray-400">
+                    <td className="py-3.5 px-4 text-[var(--muted)]">{c.issuer}</td>
+                    <td className="py-3.5 px-4 font-mono text-[12px] text-[var(--muted)]">
                       {c.date}
                     </td>
-                    <td className="p-3 pr-5 text-right">
-                      <div className="flex items-center justify-end gap-3">
+                    <td className="py-3.5 px-4 text-right">
+                      <div className="flex items-center justify-end gap-1.5">
                         <a
-                          href={c.repoUrl || "https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"}
+                          href={
+                            c.repoUrl ||
+                            "https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
+                          }
                           target="_blank"
                           rel="noreferrer"
-                          className="p-1.5 text-gray-400 hover:text-white rounded-lg hover:bg-white/5"
+                          className="p-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
                           title="Open in GitHub"
                         >
-                          <ExternalLink size={13} />
+                          <ExternalLink size={14} />
                         </a>
+                        <Link
+                          href={`/admin/certificates/${c.id}`}
+                          className="p-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+                          title="Edit credential"
+                        >
+                          <Pencil size={14} />
+                        </Link>
                         <button
+                          type="button"
                           disabled={deletingId === c.id}
                           onClick={() => handleDelete(c.id)}
-                          className="inline-flex items-center gap-1 text-red-400 hover:text-red-300 text-[10px] font-bold uppercase tracking-wider p-1.5 rounded hover:bg-red-500/10 disabled:opacity-50"
+                          className="p-2 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                          title="Delete credential"
                         >
                           {deletingId === c.id ? (
-                            <Loader2 size={12} className="animate-spin" />
+                            <Loader2 size={14} className="animate-spin" />
                           ) : (
-                            <Trash2 size={13} />
+                            <Trash2 size={14} />
                           )}
-                          <span>Delete</span>
                         </button>
                       </div>
                     </td>
@@ -200,14 +205,13 @@ export default function CertificateList({ certificates }: { certificates: any[] 
           </div>
         </div>
       ) : (
-        /* 2. FULL-WIDTH TACTICAL GRID VIEW */
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
           {filteredCerts.map((c) => (
             <div
               key={c.id}
-              className="border border-white/10 bg-[#0e0e12]/90 p-5 rounded-xl flex flex-col gap-3 group hover:border-[var(--color-primary)]/40 hover:bg-[#121217] transition-all shadow-xl"
+              className="border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col gap-4 transition-colors"
             >
-              <div className="w-full h-40 bg-black border border-white/10 rounded-lg overflow-hidden relative">
+              <div className="w-full h-40 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden relative">
                 {c.imageUrl?.includes("type=pdf") ? (
                   <iframe
                     src={`${c.imageUrl}#toolbar=0&navpanes=0&scrollbar=0`}
@@ -216,48 +220,53 @@ export default function CertificateList({ certificates }: { certificates: any[] 
                   />
                 ) : (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img
-                    src={c.imageUrl}
-                    alt={c.title}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-90 group-hover:opacity-100"
-                  />
+                  <img src={c.imageUrl} alt={c.title} className="w-full h-full object-cover" />
                 )}
               </div>
 
               <div className="flex flex-col flex-1">
-                <div className="text-[9px] text-[var(--color-primary)] uppercase tracking-[2px] font-bold mb-1">
-                  {c.issuer}
-                </div>
-                <h4 className="font-stencil text-lg text-white uppercase tracking-wide leading-tight mb-1 group-hover:text-[var(--color-primary)] transition-colors line-clamp-1">
+                <span className="text-[12px] text-[var(--muted)]">{c.issuer}</span>
+                <h4 className="font-display text-[21px] leading-snug text-[var(--fg)] mt-1 line-clamp-2">
                   {c.title}
                 </h4>
-                <p className="text-gray-400 text-[11px] leading-relaxed mb-3 flex-1 font-light">
-                  ISSUED: <strong className="text-gray-300">{c.date}</strong>
-                </p>
+                <p className="font-mono text-[11px] text-[var(--muted)] mt-2">{c.date}</p>
               </div>
 
-              <div className="flex justify-between items-center pt-3 border-t border-white/10 mt-auto">
+              <div className="flex items-center justify-between pt-3.5 border-t border-[var(--border)]">
                 <a
-                  href={c.repoUrl || "https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"}
+                  href={
+                    c.repoUrl ||
+                    "https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
+                  }
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-gray-400 text-[10px] uppercase font-bold hover:text-white tracking-wider transition-colors"
+                  className="inline-flex items-center gap-1 text-[12px] text-[var(--muted)] hover:text-[var(--fg)]"
                 >
-                  <span>GitHub Record</span>
+                  <span>GitHub</span>
                   <ExternalLink size={11} />
                 </a>
-                <button
-                  disabled={deletingId === c.id}
-                  onClick={() => handleDelete(c.id)}
-                  className="inline-flex items-center gap-1 text-red-400 text-[10px] uppercase font-bold hover:text-red-300 tracking-wider transition-colors disabled:opacity-50 p-1.5 rounded hover:bg-red-500/10"
-                >
-                  {deletingId === c.id ? (
-                    <Loader2 size={12} className="animate-spin" />
-                  ) : (
-                    <Trash2 size={13} />
-                  )}
-                  <span>Delete</span>
-                </button>
+
+                <div className="flex items-center gap-2">
+                  <Link
+                    href={`/admin/certificates/${c.id}`}
+                    className="px-3 py-1 rounded-full border border-[var(--border)] hover:border-[var(--fg)] text-[12px] text-[var(--fg)] transition-colors"
+                  >
+                    Edit
+                  </Link>
+                  <button
+                    type="button"
+                    disabled={deletingId === c.id}
+                    onClick={() => handleDelete(c.id)}
+                    className="p-1.5 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                    title="Delete"
+                  >
+                    {deletingId === c.id ? (
+                      <Loader2 size={13} className="animate-spin" />
+                    ) : (
+                      <Trash2 size={13} />
+                    )}
+                  </button>
+                </div>
               </div>
             </div>
           ))}
@@ -265,15 +274,16 @@ export default function CertificateList({ certificates }: { certificates: any[] 
       )}
 
       {filteredCerts.length === 0 && (
-        <div className="py-16 text-center text-gray-500 border border-dashed border-white/10 rounded-2xl flex flex-col items-center justify-center gap-2 bg-[#0e0e12]/40">
-          <Award size={24} className="text-gray-500 mb-1" />
-          <p className="text-xs font-bold uppercase tracking-wider text-gray-300">No credentials match filter criteria</p>
+        <div className="py-14 text-center border border-dashed border-[var(--border-strong)] flex flex-col items-center gap-2">
+          <Award size={22} strokeWidth={1.5} className="text-[var(--muted)]" />
+          <p className="font-display text-[22px] text-[var(--fg)]">No matching credentials</p>
           {searchQuery && (
             <button
+              type="button"
               onClick={() => setSearchQuery("")}
-              className="mt-2 text-xs text-[var(--color-primary)] underline hover:text-white uppercase tracking-wider"
+              className="mt-1 text-[13px] text-[var(--fg)] underline underline-offset-4 cursor-pointer"
             >
-              Clear Search Filter
+              Clear search
             </button>
           )}
         </div>

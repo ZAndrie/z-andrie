@@ -14,11 +14,13 @@ import {
   Check,
   ExternalLink,
   GitBranch,
-  PlusCircle,
-  Award,
   Plus,
 } from "lucide-react";
 import ExpertiseForm from "./ExpertiseForm";
+
+const INPUT_CLASS =
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const router = useRouter();
@@ -29,7 +31,6 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const [savingEdit, setSavingEdit] = useState(false);
   const [editStatus, setEditStatus] = useState<string | null>(null);
 
-  // Edit modal tenure achievements & credentials state
   const [editAchievements, setEditAchievements] = useState<string[]>([]);
   const [editAchievementInput, setEditAchievementInput] = useState("");
   const [editIsBulkMode, setEditIsBulkMode] = useState(false);
@@ -49,7 +50,10 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
         : Array.isArray(item.bullets) && item.bullets.length > 0
         ? item.bullets
         : item.desc
-        ? item.desc.split("\n").map((l: string) => l.trim()).filter(Boolean)
+        ? item.desc
+            .split("\n")
+            .map((l: string) => l.trim())
+            .filter(Boolean)
         : [];
 
     setEditingItem({
@@ -80,7 +84,10 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   };
 
   const handleEditBulkChange = (text: string) => {
-    const lines = text.split("\n").map((l) => l.trim()).filter(Boolean);
+    const lines = text
+      .split("\n")
+      .map((l) => l.trim())
+      .filter(Boolean);
     setEditAchievements(lines);
   };
 
@@ -117,12 +124,12 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
     setSavingEdit(false);
 
     if (res.success) {
-      setEditStatus("Updated successfully!");
+      setEditStatus("Updated successfully.");
       setTimeout(() => {
         setEditingItem(null);
         setEditStatus(null);
         router.refresh();
-      }, 600);
+      }, 500);
     } else {
       setEditStatus(res.error || "Failed to update item on GitHub.");
     }
@@ -132,61 +139,82 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const education = items.filter((i) => i.category === "education");
   const experience = items.filter((i) => i.category === "experience");
 
-  const renderSection = (title: string, data: any[], icon: React.ReactNode, isSkills: boolean = false) => (
-    <div className="flex flex-col gap-3 font-mono">
-      <div className="flex items-center justify-between border-b border-white/10 pb-2">
-        <div className="flex items-center gap-2">
-          <div className="text-[var(--color-primary)]">{icon}</div>
-          <h4 className="font-stencil text-lg uppercase tracking-wider text-white">
-            {title} <span className="text-gray-500 font-mono text-xs">({data.length})</span>
-          </h4>
+  const renderSection = (
+    title: string,
+    data: any[],
+    icon: React.ReactNode,
+    isSkills: boolean = false
+  ) => (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+        <div className="flex items-center gap-2.5 text-[var(--fg)]">
+          <span className="text-[var(--muted)]">{icon}</span>
+          <h4 className="font-display text-[22px] tracking-[-0.015em]">{title}</h4>
         </div>
+        <span className="font-mono text-[12px] text-[var(--muted)] tabular-nums">
+          {String(data.length).padStart(2, "0")}
+        </span>
       </div>
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {data.length === 0 ? (
-          <div className="col-span-full text-[11px] text-gray-500 italic py-3 bg-black/30 px-4 rounded-xl border border-dashed border-white/10">
-            No active records in this category.
+          <div className="col-span-full text-[13px] text-[var(--muted)] py-6 px-5 border border-dashed border-[var(--border)]">
+            No entries in this category yet.
           </div>
         ) : (
-          data.map((item) => (
-            <div
-              key={item.id}
-              className="border border-white/10 bg-[#0e0e12]/90 p-4 rounded-xl flex flex-col justify-between gap-2.5 group hover:border-[var(--color-primary)]/40 hover:bg-[#121217] transition-all relative shadow-lg"
-            >
-              <div>
-                <div className="flex justify-between items-start gap-2">
-                  <div className="flex flex-col">
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-stencil text-lg uppercase tracking-wide text-white group-hover:text-[var(--color-primary)] transition-colors">
+          data.map((item) => {
+            const itemCredentials: string[] =
+              Array.isArray(item.achievements) && item.achievements.length > 0
+                ? item.achievements
+                : Array.isArray(item.bullets) && item.bullets.length > 0
+                ? item.bullets
+                : item.desc
+                ? item.desc
+                    .split("\n")
+                    .map((l: string) => l.trim())
+                    .filter(Boolean)
+                : [];
+
+            return (
+              <div
+                key={item.id}
+                className="border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col justify-between gap-4 transition-colors"
+              >
+                <div className="flex justify-between items-start gap-3">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-baseline gap-2.5">
+                      <span className="font-display text-[22px] leading-snug text-[var(--fg)]">
                         {item.title}
                       </span>
                       {!isSkills && item.year && (
-                        <span className="text-[9px] text-[var(--color-primary)] font-mono font-bold bg-[var(--color-primary)]/10 px-2 py-0.5 rounded border border-[var(--color-primary)]/20 shrink-0">
+                        <span className="font-mono text-[11px] text-[var(--muted)] tabular-nums">
                           {item.year}
                         </span>
                       )}
                     </div>
                     {item.subtitle && (
-                      <span className="text-[11px] text-gray-400 font-mono">{item.subtitle}</span>
+                      <p className="text-[13px] text-[var(--muted)] mt-1">{item.subtitle}</p>
                     )}
                   </div>
 
-                  <div className="flex items-center gap-1 shrink-0">
+                  <div className="flex items-center gap-1.5 shrink-0">
                     <button
+                      type="button"
                       onClick={() => handleStartEdit(item)}
-                      className="p-1.5 text-gray-400 hover:text-white transition-colors rounded-lg hover:bg-white/10"
-                      title="Edit Item"
+                      className="p-2 rounded-full border border-[var(--border)] hover:border-[var(--fg)] text-[var(--muted)] hover:text-[var(--fg)] transition-colors cursor-pointer"
+                      title="Edit entry"
                     >
                       <Pencil size={13} />
                     </button>
                     <button
+                      type="button"
                       disabled={deletingId === item.id}
                       onClick={() => handleDelete(item.id, item.title)}
-                      className="p-1.5 text-gray-400 hover:text-red-400 transition-colors rounded-lg hover:bg-red-500/10 disabled:opacity-50"
-                      title="Delete Item"
+                      className="p-2 rounded-full border border-[var(--border)] hover:border-red-500/70 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                      title="Delete entry"
                     >
                       {deletingId === item.id ? (
-                        <Loader2 size={13} className="animate-spin text-red-400" />
+                        <Loader2 size={13} className="animate-spin" />
                       ) : (
                         <Trash2 size={13} />
                       )}
@@ -194,323 +222,215 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
                   </div>
                 </div>
 
-                {/* Tenure Credentials & Achievements Badges */}
-                {(() => {
-                  const itemCredentials: string[] =
-                    Array.isArray(item.achievements) && item.achievements.length > 0
-                      ? item.achievements
-                      : Array.isArray(item.bullets) && item.bullets.length > 0
-                      ? item.bullets
-                      : item.desc
-                      ? item.desc.split("\n").map((l: string) => l.trim()).filter(Boolean)
-                      : [];
-
-                  if (itemCredentials.length > 0) {
-                    return (
-                      <div className="flex flex-col gap-2 mt-2.5 pt-2 border-t border-white/5">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[9px] uppercase tracking-wider font-bold text-[#f4ddb8] bg-[#f4ddb8]/10 border border-[#f4ddb8]/20 px-2 py-0.5 rounded flex items-center gap-1">
-                            <Award size={10} className="text-[#f4ddb8]" />
-                            {itemCredentials.length} {itemCredentials.length === 1 ? "CREDENTIAL" : "CREDENTIALS"}
-                          </span>
-                        </div>
-                        <div className="flex flex-wrap gap-1.5">
-                          {itemCredentials.map((ach: string, idx: number) => (
-                            <span
-                              key={idx}
-                              className="text-[10px] text-gray-300 bg-white/[0.04] border border-white/10 px-2 py-0.5 rounded flex items-center gap-1.5 hover:border-[var(--color-primary)]/40 transition-colors"
-                            >
-                              <span className="text-[#d36b54] text-[9px] font-bold">✓</span>
-                              <span>{ach}</span>
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    );
-                  }
-
-                  return (
-                    <div className="mt-2.5 pt-2 border-t border-white/5 flex items-center justify-between">
-                      <span className="text-[10px] text-gray-500 italic">No credentials recorded</span>
-                      <button
-                        type="button"
-                        onClick={() => handleStartEdit(item)}
-                        className="text-[10px] text-[#f4ddb8] hover:text-white flex items-center gap-1 transition-colors px-2 py-0.5 rounded bg-white/[0.03] hover:bg-white/[0.08] border border-white/10 cursor-pointer"
+                {itemCredentials.length > 0 ? (
+                  <div className="pt-3 border-t border-[var(--border)] flex flex-wrap gap-1.5">
+                    {itemCredentials.map((ach, idx) => (
+                      <span
+                        key={idx}
+                        className="text-[12px] text-[var(--fg)]/85 bg-[var(--bg-elevated)] border border-[var(--border)] px-2.5 py-1"
                       >
-                        <Plus size={11} />
-                        <span>Add Credentials</span>
-                      </button>
-                    </div>
-                  );
-                })()}
+                        {ach}
+                      </span>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between text-[12px]">
+                    <span className="text-[var(--muted)]">No highlights recorded</span>
+                    <button
+                      type="button"
+                      onClick={() => handleStartEdit(item)}
+                      className="text-[var(--fg)] hover:underline underline-offset-4 inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Plus size={12} />
+                      <span>Add highlights</span>
+                    </button>
+                  </div>
+                )}
               </div>
-            </div>
-          ))
+            );
+          })
         )}
       </div>
     </div>
   );
 
   return (
-    <div className="flex flex-col gap-6 relative font-mono">
-      {/* Top Controls Bar */}
-      <div className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl p-4 shadow-xl flex flex-col sm:flex-row items-center justify-between gap-4">
-        {/* Category Tabs */}
-        <div className="flex items-center gap-1.5 p-1 bg-black/60 border border-white/10 rounded-xl overflow-x-auto w-full sm:w-auto">
-          <button
-            onClick={() => setActiveTab("all")}
-            className={`px-3.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all shrink-0 ${
-              activeTab === "all"
-                ? "bg-[var(--color-primary)] text-white shadow-md shadow-[var(--color-primary)]/20"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            ALL SECTORS ({items.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("skills")}
-            className={`px-3.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all shrink-0 ${
-              activeTab === "skills"
-                ? "bg-white/15 text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            SKILLS ({skills.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("education")}
-            className={`px-3.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all shrink-0 ${
-              activeTab === "education"
-                ? "bg-white/15 text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            EDUCATION ({education.length})
-          </button>
-          <button
-            onClick={() => setActiveTab("experience")}
-            className={`px-3.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-all shrink-0 ${
-              activeTab === "experience"
-                ? "bg-white/15 text-white"
-                : "text-gray-400 hover:text-white"
-            }`}
-          >
-            EXPERIENCE ({experience.length})
-          </button>
+    <div className="flex flex-col gap-8">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-1.5">
+          {[
+            { id: "all", label: `All (${items.length})` },
+            { id: "skills", label: `Skills (${skills.length})` },
+            { id: "education", label: `Education (${education.length})` },
+            { id: "experience", label: `Experience (${experience.length})` },
+          ].map((tab) => (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              className={`px-4 py-2 rounded-full text-[12px] transition-colors cursor-pointer ${
+                activeTab === tab.id
+                  ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
+                  : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)]"
+              }`}
+            >
+              {tab.label}
+            </button>
+          ))}
         </div>
 
-        {/* Action Toggle Button */}
-        <div className="flex items-center gap-3 w-full sm:w-auto justify-end">
+        <div className="flex items-center gap-2.5">
           <a
             href="https://github.com/ZAndrie/portfolio-contents/tree/main/expertise"
             target="_blank"
             rel="noreferrer"
-            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-black/60 border border-white/10 text-gray-400 hover:text-white text-[10px] uppercase font-bold tracking-wider transition-colors"
+            className="px-4 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--muted)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 transition-colors"
           >
-            <GitBranch size={13} className="text-[var(--color-primary)]" />
-            <span>GitHub Datastore</span>
+            <GitBranch size={13} />
+            <span>GitHub folder</span>
             <ExternalLink size={11} />
           </a>
 
           <button
+            type="button"
             onClick={() => setShowForm(!showForm)}
-            className={`flex items-center gap-1.5 px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-[1.5px] transition-all cursor-pointer ${
+            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer ${
               showForm
-                ? "bg-white/10 text-white border border-white/20"
-                : "bg-[var(--color-primary)] hover:bg-[#d0350e] text-white shadow-lg shadow-[var(--color-primary)]/20"
+                ? "border border-[var(--border-strong)] text-[var(--fg)]"
+                : "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] hover:opacity-85"
             }`}
           >
-            {showForm ? (
-              <>
-                <X size={13} />
-                <span>CLOSE</span>
-              </>
-            ) : (
-              <>
-                <PlusCircle size={13} />
-                <span>+ ADD ENTRY</span>
-              </>
-            )}
+            {showForm ? <X size={14} /> : <Plus size={14} />}
+            <span>{showForm ? "Close" : "Add entry"}</span>
           </button>
         </div>
       </div>
 
-      {/* Collapsible Form */}
       {showForm && (
-        <div className="animate-in fade-in slide-in-from-top-4 duration-300">
-          <ExpertiseForm
-            onClose={() => setShowForm(false)}
-            onSuccess={() => setShowForm(false)}
-          />
-        </div>
+        <ExpertiseForm onClose={() => setShowForm(false)} onSuccess={() => setShowForm(false)} />
       )}
 
-      {/* Render Active Category Sections in Compact Layout */}
-      <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-10">
         {(activeTab === "all" || activeTab === "skills") &&
-          renderSection("Skills & Pillars", skills, <Wrench size={16} />, true)}
+          renderSection("Skills & Pillars", skills, <Wrench size={16} strokeWidth={1.6} />, true)}
 
         {(activeTab === "all" || activeTab === "education") &&
-          renderSection("Education & Academic Path", education, <GraduationCap size={16} />)}
+          renderSection("Education", education, <GraduationCap size={16} strokeWidth={1.6} />)}
 
         {(activeTab === "all" || activeTab === "experience") &&
-          renderSection("Work Experience & Operations", experience, <Briefcase size={16} />)}
+          renderSection("Work Experience", experience, <Briefcase size={16} strokeWidth={1.6} />)}
       </div>
 
-      {/* Edit Modal Dialog */}
+      {/* Edit Modal */}
       {editingItem && (
-        <div className="fixed inset-0 bg-black/80 backdrop-blur-md z-50 flex items-center justify-center p-4">
-          <div className="bg-[#0e0e12] rounded-2xl shadow-2xl w-full max-w-lg p-6 md:p-8 flex flex-col gap-5 border border-white/15 animate-in fade-in zoom-in-95 font-mono max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <div>
-                <span className="text-[9px] uppercase tracking-[2px] text-gray-500 block mb-0.5">MODIFICATION_GATE</span>
-                <h3 className="font-stencil text-2xl text-white uppercase tracking-wider">
-                  EDIT RESUME ENTRY
-                </h3>
-              </div>
+        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+          <div className="bg-[var(--bg)] border border-[var(--border-strong)] shadow-2xl w-full max-w-lg p-6 md:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <h3 className="font-display text-[26px] text-[var(--fg)]">Edit entry</h3>
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/10"
+                className="text-[var(--muted)] hover:text-[var(--fg)] p-1 cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
             {editStatus && (
-              <div
-                className={`p-3 rounded-lg text-xs flex items-center gap-2 ${
-                  editStatus.includes("success")
-                    ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-                    : "bg-red-500/10 text-red-300 border border-red-500/30"
-                }`}
-              >
-                {editStatus.includes("success") && <Check size={14} className="text-emerald-400" />}
+              <div className="p-3 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[13px] text-[var(--fg)] flex items-center gap-2">
+                {editStatus.includes("success") && <Check size={14} />}
                 <span>{editStatus}</span>
               </div>
             )}
 
-            <form onSubmit={handleSaveEdit} className="flex flex-col gap-3.5">
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">Category</label>
-                <select
-                  name="category"
-                  defaultValue={editingItem.category}
-                  className="bg-black/60 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[var(--color-primary)] font-mono"
-                >
-                  <option value="skills" className="bg-[#0e0e12]">Skills &amp; Architectural Pillars</option>
-                  <option value="education" className="bg-[#0e0e12]">Education &amp; Academic Path (Timeline)</option>
-                  <option value="experience" className="bg-[#0e0e12]">Work Experience &amp; Appointments (Timeline)</option>
+            <form onSubmit={handleSaveEdit} className="flex flex-col gap-4">
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Category</label>
+                <select name="category" defaultValue={editingItem.category} className={INPUT_CLASS}>
+                  <option value="skills">Skills &amp; Pillars</option>
+                  <option value="education">Education</option>
+                  <option value="experience">Work Experience</option>
                 </select>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">Title / Designation *</label>
-                <input
-                  name="title"
-                  required
-                  defaultValue={editingItem.title}
-                  className="bg-black/60 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[var(--color-primary)] font-mono"
-                />
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Title *</label>
+                <input name="title" required defaultValue={editingItem.title} className={INPUT_CLASS} />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-                  Date Range / Years (Optional)
-                </label>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Period / Years</label>
                 <input
                   name="year"
                   defaultValue={editingItem.year || ""}
-                  placeholder="e.g. 2021-2023 or 2023-Present"
-                  className="bg-black/60 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[var(--color-primary)] font-mono"
+                  placeholder="e.g. 2023 — 2027"
+                  className={INPUT_CLASS}
                 />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-                  School / Company / Subtitle (Optional)
-                </label>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Institution / Subtitle</label>
                 <input
                   name="subtitle"
                   defaultValue={editingItem.subtitle || ""}
                   placeholder="e.g. Cor Jesu College"
-                  className="bg-black/60 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[var(--color-primary)] font-mono"
+                  className={INPUT_CLASS}
                 />
               </div>
 
-              {/* ── TENURE ACHIEVEMENTS & CREDENTIALS BUILDER ── */}
-              <div className="flex flex-col gap-2.5 pt-2 border-t border-white/10">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-2">
-                    <Award size={13} className="text-[#f4ddb8]" />
-                    <label className="text-[10px] uppercase tracking-[2px] text-[#f4ddb8] font-bold">
-                      Tenure Achievements &amp; Credentials
-                    </label>
-                    <span className="text-[9px] px-2 py-0.5 rounded-full bg-white/[0.05] border border-white/10 text-gray-400">
-                      {editAchievements.length} recorded
-                    </span>
-                  </div>
-
+              <div className="flex flex-col gap-2.5 pt-3 border-t border-[var(--border)]">
+                <div className="flex items-center justify-between gap-2">
+                  <label className={LABEL_CLASS}>
+                    Highlights ({editAchievements.length})
+                  </label>
                   <button
                     type="button"
                     onClick={() => setEditIsBulkMode(!editIsBulkMode)}
-                    className="text-[10px] text-gray-400 hover:text-white underline cursor-pointer"
+                    className="text-[12px] text-[var(--muted)] hover:text-[var(--fg)] underline underline-offset-4 cursor-pointer"
                   >
-                    {editIsBulkMode ? "Switch to badge view" : "Switch to multiline text"}
+                    {editIsBulkMode ? "Single-item mode" : "Multiline text"}
                   </button>
                 </div>
 
-                <p className="text-[10px] text-gray-400 font-light">
-                  Add honors, awards, leadership titles, certificates earned, or major accomplishments during this tenure.
-                </p>
-
                 {!editIsBulkMode ? (
                   <div className="flex flex-col gap-2.5">
-                    {/* Input row */}
                     <div className="flex items-center gap-2">
                       <input
                         type="text"
                         value={editAchievementInput}
                         onChange={(e) => setEditAchievementInput(e.target.value)}
                         onKeyDown={handleAddEditAchievement}
-                        placeholder="Type an achievement and press Enter..."
-                        className="flex-1 bg-black/60 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[var(--color-primary)] font-mono placeholder:text-gray-600"
+                        placeholder="Add a highlight and press Enter…"
+                        className={INPUT_CLASS}
                       />
                       <button
                         type="button"
                         onClick={handleAddEditAchievement}
                         disabled={!editAchievementInput.trim()}
-                        className="px-3.5 py-2.5 bg-white/[0.06] hover:bg-[var(--color-primary)] text-white disabled:opacity-30 rounded-lg text-[10px] uppercase tracking-wider font-bold transition-all flex items-center gap-1 cursor-pointer shrink-0 border border-white/10"
+                        className="px-4 py-2.5 rounded-full border border-[var(--border-strong)] text-[12px] text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] disabled:opacity-30 shrink-0 cursor-pointer"
                       >
-                        <Plus size={13} />
-                        <span>Add</span>
+                        Add
                       </button>
                     </div>
 
-                    {/* Badges List */}
-                    {editAchievements.length > 0 ? (
-                      <div className="flex flex-wrap gap-1.5 p-2.5 bg-black/40 rounded-xl border border-white/[0.08] max-h-40 overflow-y-auto">
+                    {editAchievements.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5 max-h-40 overflow-y-auto">
                         {editAchievements.map((item, idx) => (
-                          <div
+                          <span
                             key={idx}
-                            className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white/[0.04] border border-white/15 text-[10px] text-gray-200"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-elevated)] border border-[var(--border)] text-[12px] text-[var(--fg)]"
                           >
-                            <span className="text-[#d36b54] text-[9px] font-bold">✓</span>
                             <span>{item}</span>
                             <button
                               type="button"
                               onClick={() => handleRemoveEditAchievement(idx)}
-                              className="text-gray-500 hover:text-red-400 p-0.5 rounded transition-colors ml-1 cursor-pointer"
-                              title="Remove achievement"
+                              className="text-[var(--muted)] hover:text-red-600 cursor-pointer"
                             >
                               <X size={11} />
                             </button>
-                          </div>
+                          </span>
                         ))}
-                      </div>
-                    ) : (
-                      <div className="text-[10px] text-gray-500 italic p-2.5 bg-black/30 rounded-lg border border-dashed border-white/10">
-                        No credentials recorded yet. Add one above or switch to multiline text.
                       </div>
                     )}
                   </div>
@@ -519,33 +439,27 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
                     rows={4}
                     value={editAchievements.join("\n")}
                     onChange={(e) => handleEditBulkChange(e.target.value)}
-                    placeholder="Type or paste achievements, one per line..."
-                    className="w-full bg-black/60 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-[var(--color-primary)] resize-y font-mono placeholder:text-gray-600"
+                    placeholder="One highlight per line…"
+                    className={`${INPUT_CLASS} resize-y`}
                   />
                 )}
               </div>
 
-              <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10 mt-2">
+              <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--border)]">
                 <button
                   type="button"
                   onClick={() => setEditingItem(null)}
-                  className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-white rounded-lg hover:bg-white/5"
+                  className="px-4 py-2 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={savingEdit}
-                  className="px-5 py-2.5 bg-[var(--color-primary)] hover:bg-[#d0350e] text-white text-[11px] font-bold uppercase tracking-[2px] rounded-lg shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+                  className="px-5 py-2 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
                 >
-                  {savingEdit ? (
-                    <>
-                      <Loader2 size={14} className="animate-spin" />
-                      <span>COMMITTING...</span>
-                    </>
-                  ) : (
-                    "COMMIT TO GITHUB"
-                  )}
+                  {savingEdit && <Loader2 size={14} className="animate-spin" />}
+                  <span>{savingEdit ? "Saving…" : "Save changes"}</span>
                 </button>
               </div>
             </form>

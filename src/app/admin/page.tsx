@@ -2,16 +2,12 @@ import Link from "next/link";
 import {
   FolderKanban,
   FileText,
-  ArrowRight,
+  ArrowUpRight,
   Award,
-  MessageSquare,
+  Mail,
   Briefcase,
   Users,
   GitBranch,
-  ShieldCheck,
-  Activity,
-  Terminal,
-  ExternalLink,
 } from "lucide-react";
 import {
   fetchGitHubProjects,
@@ -32,181 +28,139 @@ export default async function AdminDashboard() {
     fetchGitHubAffiliates(undefined, true, false),
   ]);
 
-  const projectsCount = projects.length;
-  const postsCount = blogPosts.length;
-  const certificatesCount = certificates.length;
-  const expertiseCount = expertise.length;
-  const affiliatesCount = affiliates.length;
-
   const cards = [
     {
-      sector: "SEC-02",
-      title: "PROJECTS VAULT",
-      desc: "Live repositories synced and rendered in the Stage 03 Production grid.",
-      count: projectsCount,
-      unit: "REPOSITORIES",
+      num: "01",
+      title: "Projects",
+      desc: "Manage live GitHub repositories, custom showcase entries, and public visibility.",
+      count: String(projects.length).padStart(2, "0"),
+      unit: "projects",
       href: "/admin/projects",
-      btnText: "MANAGE PROJECTS",
-      icon: <FolderKanban size={22} className="text-[var(--color-primary)]" />,
+      action: "Manage projects",
+      icon: FolderKanban,
     },
     {
-      sector: "SEC-03",
-      title: "EXPERTISE TREE",
-      desc: "Architectural skill pillars, education milestones, and career trajectory.",
-      count: expertiseCount,
-      unit: "SYNCED ITEMS",
+      num: "02",
+      title: "Expertise",
+      desc: "Skill pillars, academic milestones, and career trajectory stored in expertise.json.",
+      count: String(expertise.length).padStart(2, "0"),
+      unit: "entries",
       href: "/admin/expertise",
-      btnText: "MANAGE EXPERTISE",
-      icon: <Briefcase size={22} className="text-[var(--color-primary)]" />,
+      action: "Manage expertise",
+      icon: Briefcase,
     },
     {
-      sector: "SEC-04",
-      title: "AFFILIATES & ROLES",
-      desc: "Organizational positions, club leadership, and institutional affiliations synced to affiliates/affiliates.json.",
-      count: affiliatesCount,
-      unit: "AFFILIATIONS",
+      num: "03",
+      title: "Affiliates",
+      desc: "Organizational roles, officer positions, and affiliations in affiliates.json.",
+      count: String(affiliates.length).padStart(2, "0"),
+      unit: "affiliations",
       href: "/admin/affiliates",
-      btnText: "MANAGE AFFILIATES",
-      icon: <Users size={22} className="text-[var(--color-primary)]" />,
+      action: "Manage affiliates",
+      icon: Users,
     },
     {
-      sector: "SEC-05",
-      title: "CREDENTIALS ARCHIVE",
-      desc: "Verified academic honors, certifications, and engineering diplomas.",
-      count: certificatesCount,
-      unit: "AWARDS & CERTS",
+      num: "04",
+      title: "Credentials",
+      desc: "Verified academic honors, diplomas, and industry certificates.",
+      count: String(certificates.length).padStart(2, "0"),
+      unit: "records",
       href: "/admin/certificates",
-      btnText: "MANAGE CREDENTIALS",
-      icon: <Award size={22} className="text-[var(--color-primary)]" />,
+      action: "Manage credentials",
+      icon: Award,
     },
     {
-      sector: "SEC-06",
-      title: "DEVLOGS & FIELD NOTES",
-      desc: "Published engineering logs, project postmortems, and release updates.",
-      count: postsCount,
-      unit: "ARTICLES",
+      num: "05",
+      title: "Devlogs",
+      desc: "Engineering writeups, project notes, and published articles.",
+      count: String(blogPosts.length).padStart(2, "0"),
+      unit: "articles",
       href: "/admin/blog",
-      btnText: "MANAGE DEVLOGS",
-      icon: <FileText size={22} className="text-[var(--color-primary)]" />,
+      action: "Manage devlogs",
+      icon: FileText,
     },
     {
-      sector: "SEC-07",
-      title: "COMMS & DISPATCH",
-      desc: "Direct contact transmissions routed securely to your verified Gmail.",
-      count: "ONLINE",
-      unit: "RELAY ACTIVE",
+      num: "06",
+      title: "Messages",
+      desc: "Contact form relay routing inquiries directly to your verified Gmail inbox.",
+      count: "Live",
+      unit: "email relay",
       href: "/admin/messages",
-      btnText: "INSPECT INBOX",
-      icon: <MessageSquare size={22} className="text-[var(--color-primary)]" />,
-    },
-    {
-      sector: "SEC-00",
-      title: "LIVE REPOSITORY SYNC",
-      desc: "Raw content datastore hosted at ZAndrie/portfolio-contents on GitHub.",
-      count: "MAIN",
-      unit: "ACTIVE BRANCH",
-      href: "https://github.com/ZAndrie/portfolio-contents",
-      external: true,
-      btnText: "OPEN GITHUB REPO",
-      icon: <GitBranch size={22} className="text-[var(--color-primary)]" />,
+      action: "View relay details",
+      icon: Mail,
     },
   ];
 
   return (
     <div className="flex flex-col gap-10">
-      {/* Tactical Banner */}
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/10">
+      {/* Header */}
+      <div className="pb-6 border-b border-[var(--border)] flex flex-col md:flex-row md:items-end justify-between gap-6">
         <div>
-          <div className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[3px] text-gray-500 mb-2">
-            <span className="w-2 h-2 rounded-full bg-[var(--color-primary)] animate-pulse" />
-            TELEMETRY // SYSTEM_OVERVIEW
-          </div>
-          <h1 className="font-stencil text-4xl md:text-5xl text-white uppercase tracking-wider mb-2">
-            COMMAND <span className="text-[var(--color-primary)]">CENTER</span>
+          <p className="text-[12px] uppercase tracking-[0.14em] text-[var(--muted)] mb-2">
+            Overview
+          </p>
+          <h1 className="font-display text-[38px] sm:text-[46px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
+            Portfolio Workspace
           </h1>
-          <p className="text-gray-400 font-mono text-[13px] leading-relaxed max-w-2xl">
-            Portfolio operations deck connected live to the GitHub contents datastore. All modifications commit directly to your public repository.
+          <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-xl mt-2">
+            All sections sync directly with{" "}
+            <code className="font-mono text-[12px] text-[var(--fg)] bg-[var(--bg-elevated)] px-1.5 py-0.5 border border-[var(--border)]">
+              ZAndrie/portfolio-contents
+            </code>{" "}
+            on GitHub. Every edit commits to <code className="font-mono text-[12px]">main</code>.
           </p>
         </div>
 
-        {/* Live Telemetry Pill */}
-        <div className="flex items-center gap-3 bg-[#0e0e12] border border-white/10 rounded-xl p-3 shrink-0">
-          <div className="w-9 h-9 rounded-lg bg-[var(--color-primary)]/10 border border-[var(--color-primary)]/20 flex items-center justify-center text-[var(--color-primary)]">
-            <Activity size={18} />
-          </div>
-          <div className="flex flex-col font-mono">
-            <span className="text-[9px] text-gray-500 uppercase tracking-widest">GATEWAY STATUS</span>
-            <span className="text-[12px] text-emerald-400 font-bold uppercase tracking-wider flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-              100% OPERATIONAL
-            </span>
-          </div>
-        </div>
+        <a
+          href="https://github.com/ZAndrie/portfolio-contents"
+          target="_blank"
+          rel="noreferrer"
+          className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[var(--border-strong)] text-[13px] text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-colors shrink-0 self-start md:self-auto"
+        >
+          <GitBranch size={14} />
+          <span>Open contents repo</span>
+          <ArrowUpRight size={14} />
+        </a>
       </div>
 
-      {/* Grid of Tactical Sector Cards */}
+      {/* Editorial Grid of Workspace Sections */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {cards.map((card) => {
-          const isExternal = Boolean(card.external);
+          const Icon = card.icon;
           return (
-            <div
-              key={card.sector}
-              className="group bg-[#0e0e12]/90 hover:bg-[#131318] border border-white/10 hover:border-[var(--color-primary)]/50 rounded-xl p-7 flex flex-col justify-between transition-all duration-300 shadow-[0_10px_30px_rgba(0,0,0,0.5)] relative overflow-hidden"
+            <Link
+              key={card.num}
+              href={card.href}
+              className="group border border-[var(--border)] hover:border-[var(--fg)] bg-[var(--bg)] p-7 flex flex-col justify-between transition-colors"
             >
-              {/* Corner Tech Accent */}
-              <div className="absolute top-0 right-0 w-16 h-16 bg-[var(--color-primary)]/5 rounded-bl-3xl pointer-events-none group-hover:bg-[var(--color-primary)]/10 transition-colors" />
-
               <div>
-                {/* Card Top Row: Sector & Icon */}
-                <div className="flex items-center justify-between mb-5">
-                  <div className="w-12 h-12 rounded-xl bg-black/60 border border-white/10 flex items-center justify-center group-hover:border-[var(--color-primary)]/40 transition-colors">
-                    {card.icon}
-                  </div>
-                  <span className="font-mono text-[10px] text-gray-500 group-hover:text-[var(--color-primary)] tracking-widest uppercase font-bold transition-colors">
-                    {card.sector}
-                  </span>
+                <div className="flex items-center justify-between text-[12px] text-[var(--muted)] mb-6">
+                  <span className="font-mono tabular-nums">{card.num}</span>
+                  <Icon size={16} strokeWidth={1.6} className="text-[var(--muted)] group-hover:text-[var(--fg)] transition-colors" />
                 </div>
 
-                {/* Card Header & Description */}
-                <h2 className="font-stencil text-2xl text-white uppercase tracking-wider mb-2">
+                <h2 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all">
                   {card.title}
                 </h2>
-                <p className="text-gray-400 font-mono text-[12px] leading-relaxed mb-6 font-light">
+                <p className="text-[13px] text-[var(--muted)] leading-[1.65] mt-2.5">
                   {card.desc}
                 </p>
-
-                {/* Big Metric Display */}
-                <div className="mb-6 pb-6 border-b border-white/5 flex items-baseline gap-2">
-                  <span className="font-stencil text-4xl text-white group-hover:text-[var(--color-primary)] transition-colors">
-                    {card.count}
-                  </span>
-                  <span className="font-mono text-[10px] uppercase tracking-[2px] text-gray-500">
-                    {card.unit}
-                  </span>
-                </div>
               </div>
 
-              {/* Action Button */}
-              {isExternal ? (
-                <a
-                  href={card.href}
-                  target="_blank"
-                  rel="noreferrer"
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-white/5 hover:bg-[var(--color-primary)] hover:text-white border border-white/10 hover:border-transparent text-gray-300 font-mono text-[11px] font-bold uppercase tracking-[2px] transition-all duration-200 group-hover:shadow-lg group-hover:shadow-[var(--color-primary)]/20"
-                >
-                  <span>{card.btnText}</span>
-                  <ExternalLink size={14} />
-                </a>
-              ) : (
-                <Link
-                  href={card.href}
-                  className="w-full flex items-center justify-between px-4 py-3 rounded-lg bg-white/5 hover:bg-[var(--color-primary)] hover:text-white border border-white/10 hover:border-transparent text-gray-300 font-mono text-[11px] font-bold uppercase tracking-[2px] transition-all duration-200 group-hover:shadow-lg group-hover:shadow-[var(--color-primary)]/20"
-                >
-                  <span>{card.btnText}</span>
-                  <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
-                </Link>
-              )}
-            </div>
+              <div className="mt-8 pt-5 border-t border-[var(--border)] flex items-baseline justify-between gap-4">
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-[32px] leading-none text-[var(--fg)] tabular-nums">
+                    {card.count}
+                  </span>
+                  <span className="text-[12px] text-[var(--muted)]">{card.unit}</span>
+                </div>
+
+                <span className="inline-flex items-center gap-1 text-[12px] text-[var(--fg)] group-hover:translate-x-0.5 transition-transform">
+                  <span>{card.action}</span>
+                  <ArrowUpRight size={13} />
+                </span>
+              </div>
+            </Link>
           );
         })}
       </div>

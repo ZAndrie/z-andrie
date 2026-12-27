@@ -8,6 +8,10 @@ import { Loader2 } from "lucide-react";
 
 const ClassicEditor = dynamic(() => import("@/components/admin/ClassicEditor"), { ssr: false });
 
+const INPUT_CLASS =
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+const LABEL_CLASS = "block text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium mb-2";
+
 export default function NewPostForm() {
   const router = useRouter();
   const [editorType] = useState<"html" | "json">("html");
@@ -51,53 +55,47 @@ export default function NewPostForm() {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-6 max-w-4xl font-mono">
-      <div className="bg-[#0e0e12]/95 p-6 rounded-xl border border-white/10 flex flex-col gap-5 shadow-xl">
+    <form onSubmit={handleSubmit} className="flex flex-col gap-6 max-w-4xl">
+      <div className="bg-[var(--bg-elevated)] p-6 md:p-8 border border-[var(--border)] flex flex-col gap-5">
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-[2px] text-gray-400 mb-2">
-            Post Title / Header
-          </label>
+          <label className={LABEL_CLASS}>Article Title *</label>
           <input
             type="text"
             required
             value={title}
             onChange={(e) => setTitle(e.target.value)}
-            className="w-full p-3 border border-white/10 rounded-lg bg-black/60 text-white font-mono text-xs focus:outline-none focus:border-[var(--color-primary)] placeholder:text-gray-600"
-            placeholder="e.g. Architectural Overview: Next.js 15 & Three.js"
+            className={INPUT_CLASS}
+            placeholder="e.g. Architecture Notes: Building a GitHub-Backed Portfolio"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-[2px] text-gray-400 mb-2">
-            Field Excerpt / Summary
-          </label>
+          <label className={LABEL_CLASS}>Summary / Excerpt *</label>
           <textarea
             required
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
-            className="w-full p-3 border border-white/10 rounded-lg bg-black/60 text-white font-mono text-xs focus:outline-none focus:border-[var(--color-primary)] h-24 resize-none placeholder:text-gray-600"
-            placeholder="A brief high-level overview of the devlog entry..."
+            className={`${INPUT_CLASS} h-24 resize-none`}
+            placeholder="A brief overview of the article…"
           />
         </div>
 
         <div>
-          <label className="block text-[10px] font-bold uppercase tracking-[2px] text-gray-400 mb-2">
-            Cover Imagery
-          </label>
+          <label className={LABEL_CLASS}>Cover Image</label>
           {coverImage ? (
-            <div className="relative w-full h-[220px] rounded-lg overflow-hidden border border-white/10 mb-2 bg-black">
+            <div className="relative w-full h-[220px] overflow-hidden border border-[var(--border)] bg-[var(--bg)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={coverImage} alt="Cover" className="object-cover w-full h-full" />
               <button
                 type="button"
                 onClick={() => setCoverImage(null)}
-                className="absolute top-2 right-2 bg-red-600 text-white px-3 py-1 rounded text-[10px] font-bold uppercase tracking-wider hover:bg-black transition-colors"
+                className="absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
               >
-                Reset Image
+                Remove image
               </button>
             </div>
           ) : (
-            <div className="p-6 border border-dashed border-white/15 rounded-xl bg-black/40 flex justify-center">
+            <div className="p-6 border border-dashed border-[var(--border-strong)] bg-[var(--bg)] flex justify-center">
               <UploadButton
                 endpoint="imageUploader"
                 onClientUploadComplete={(res) => {
@@ -114,41 +112,31 @@ export default function NewPostForm() {
         </div>
       </div>
 
-      <div className="bg-[#0e0e12]/95 p-6 rounded-xl border border-white/10 shadow-xl">
-        <label className="block text-[10px] font-bold uppercase tracking-[2px] text-gray-400 mb-4">
-          Article Body / Transmission Content
-        </label>
-        <div className="min-h-[400px] text-white">
+      <div className="bg-[var(--bg-elevated)] p-6 md:p-8 border border-[var(--border)]">
+        <label className={LABEL_CLASS}>Article Body</label>
+        <div className="min-h-[400px] bg-white text-black border border-[var(--border)]">
           <ClassicEditor value={content} onChange={setContent} />
         </div>
       </div>
 
-      <div className="bg-[#0e0e12]/95 p-6 rounded-xl border border-white/10 flex items-center justify-between shadow-xl">
+      <div className="bg-[var(--bg-elevated)] p-6 border border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
         <label className="flex items-center gap-3 cursor-pointer select-none">
           <input
             type="checkbox"
             checked={published}
             onChange={(e) => setPublished(e.target.checked)}
-            className="w-4 h-4 accent-[var(--color-primary)] rounded bg-black/60 border border-white/20"
+            className="w-4 h-4 accent-[var(--fg)] cursor-pointer"
           />
-          <span className="text-xs font-bold text-gray-300 uppercase tracking-wider">
-            Broadcast &amp; Publish Immediately
-          </span>
+          <span className="text-[13px] text-[var(--fg)]">Publish immediately</span>
         </label>
 
         <button
           type="submit"
           disabled={isSubmitting}
-          className="bg-[var(--color-primary)] hover:bg-[#d0350e] text-white px-6 py-3 rounded-lg text-[11px] font-bold uppercase tracking-[2px] shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 flex items-center gap-2 cursor-pointer"
+          className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
-          {isSubmitting ? (
-            <>
-              <Loader2 size={14} className="animate-spin" />
-              <span>COMMITTING...</span>
-            </>
-          ) : (
-            "PUBLISH DEVLOG"
-          )}
+          {isSubmitting && <Loader2 size={14} className="animate-spin" />}
+          <span>{isSubmitting ? "Saving…" : "Publish article"}</span>
         </button>
       </div>
     </form>

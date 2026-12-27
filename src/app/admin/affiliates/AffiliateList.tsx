@@ -13,9 +13,13 @@ import {
   Check,
   ExternalLink,
   GitBranch,
-  PlusCircle,
+  Plus,
 } from "lucide-react";
 import AffiliateForm from "./AffiliateForm";
+
+const INPUT_CLASS =
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateItem[] }) {
   const router = useRouter();
@@ -55,7 +59,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     setSavingEdit(false);
 
     if (res.success) {
-      setEditStatus("Updated on GitHub!");
+      setEditStatus("Updated on GitHub.");
       setTimeout(() => {
         setEditingItem(null);
         setEditStatus(null);
@@ -73,19 +77,19 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
   });
 
   return (
-    <div className="flex flex-col gap-6 font-mono">
-      {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 bg-[#0e0e12]/90 border border-white/10 rounded-xl p-4">
-        <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-col gap-6">
+      {/* Toolbar */}
+      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
+        <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "active", "former"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setFilter(tab)}
-              className={`px-3.5 py-1.5 rounded-lg text-[11px] uppercase tracking-[1.5px] transition-colors cursor-pointer ${
+              className={`px-4 py-2 rounded-full text-[12px] capitalize transition-colors cursor-pointer ${
                 filter === tab
-                  ? "bg-white text-black font-bold"
-                  : "bg-white/5 text-gray-400 hover:text-white border border-white/10"
+                  ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
+                  : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)]"
               }`}
             >
               {tab}
@@ -93,76 +97,85 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
           ))}
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
           <a
             href="https://github.com/ZAndrie/portfolio-contents/tree/main/affiliates"
             target="_blank"
             rel="noreferrer"
-            className="px-3.5 py-2 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] text-gray-300 flex items-center gap-1.5 transition-colors"
+            className="px-4 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--muted)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 transition-colors"
           >
             <GitBranch size={13} />
-            <span>GITHUB FOLDER</span>
-            <ExternalLink size={12} />
+            <span>GitHub folder</span>
+            <ExternalLink size={11} />
           </a>
 
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className="px-4 py-2 rounded-lg bg-white text-black hover:bg-gray-200 font-bold text-[11px] uppercase tracking-[1.5px] flex items-center gap-1.5 transition-colors cursor-pointer"
+            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+              showForm
+                ? "border border-[var(--border-strong)] text-[var(--fg)]"
+                : "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] hover:opacity-85"
+            }`}
           >
-            <PlusCircle size={14} />
-            <span>{showForm ? "HIDE FORM" : "ADD AFFILIATION"}</span>
+            {showForm ? <X size={14} /> : <Plus size={14} />}
+            <span>{showForm ? "Close" : "Add affiliation"}</span>
           </button>
         </div>
       </div>
 
       {/* Create Form */}
       {showForm && (
-        <AffiliateForm
-          onClose={() => setShowForm(false)}
-          onSuccess={() => setShowForm(false)}
-        />
+        <AffiliateForm onClose={() => setShowForm(false)} onSuccess={() => setShowForm(false)} />
       )}
 
-      {/* Empty State */}
+      {/* List or Empty State */}
       {filteredItems.length === 0 ? (
-        <div className="bg-[#0e0e12]/80 border border-dashed border-white/15 rounded-2xl p-10 text-center flex flex-col items-center gap-3">
-          <Users size={28} className="text-gray-500" />
-          <h3 className="font-stencil text-xl text-white uppercase tracking-wider">
-            NO AFFILIATIONS COMMITTED YET
-          </h3>
-          <p className="text-xs text-gray-400 max-w-md leading-relaxed">
-            Click <strong className="text-white">ADD AFFILIATION</strong> above to publish your
-            first role. This automatically creates{" "}
-            <code className="text-white bg-black/50 px-1.5 py-0.5 rounded">
+        <div className="border border-dashed border-[var(--border-strong)] p-12 text-center flex flex-col items-center gap-3">
+          <Users size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
+          <h3 className="font-display text-[24px] text-[var(--fg)]">No affiliations yet</h3>
+          <p className="text-[13px] text-[var(--muted)] max-w-md leading-relaxed">
+            Click <strong className="text-[var(--fg)]">Add affiliation</strong> above to commit your
+            first entry. This automatically creates{" "}
+            <code className="font-mono text-[12px] text-[var(--fg)]">
               affiliates/affiliates.json
             </code>{" "}
-            inside <code className="text-white bg-black/50 px-1.5 py-0.5 rounded">ZAndrie/portfolio-contents</code>.
+            in your GitHub contents repository.
           </p>
         </div>
       ) : (
-        <div className="flex flex-col gap-3">
+        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
           {filteredItems.map((item, idx) => (
             <div
               key={item.id || idx}
-              className="bg-[#0e0e12]/90 border border-white/10 hover:border-white/25 rounded-xl p-5 flex flex-col md:flex-row md:items-start justify-between gap-4 transition-colors"
+              className="py-6 flex flex-col md:flex-row md:items-start justify-between gap-4"
             >
               <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-[10px] uppercase tracking-[1.5px] text-gray-400 mb-1.5">
-                  <span className="px-2 py-0.5 rounded bg-white/10 text-white">
-                    {item.status || "Active"}
+                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--muted)] mb-1.5">
+                  <span className="font-mono text-[11px] tabular-nums">
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
-                  <span>{item.period}</span>
-                  {item.location && <span>· {item.location}</span>}
+                  <span>·</span>
+                  <span>{item.status || "Active"}</span>
+                  <span>·</span>
+                  <span className="tabular-nums">{item.period}</span>
+                  {item.location && (
+                    <>
+                      <span>·</span>
+                      <span>{item.location}</span>
+                    </>
+                  )}
                 </div>
 
-                <h4 className="font-stencil text-xl text-white tracking-wide">
+                <h4 className="font-display text-[26px] leading-[1.12] text-[var(--fg)]">
                   {item.position}
                 </h4>
-                <p className="text-xs text-gray-300 mt-0.5">{item.organization}</p>
+                <p className="text-[14px] font-medium text-[var(--fg)]/85 mt-1">
+                  {item.organization}
+                </p>
 
                 {item.description && (
-                  <p className="text-xs text-gray-400 mt-2.5 leading-relaxed max-w-2xl">
+                  <p className="text-[13px] text-[var(--muted)] mt-2.5 leading-[1.68] max-w-2xl">
                     {item.description}
                   </p>
                 )}
@@ -172,7 +185,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
                     href={item.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 mt-2 text-[11px] text-gray-300 hover:text-white underline underline-offset-4"
+                    className="inline-flex items-center gap-1 mt-2 text-[12px] text-[var(--muted)] hover:text-[var(--fg)] underline underline-offset-4"
                   >
                     <span>{item.url}</span>
                     <ExternalLink size={11} />
@@ -187,7 +200,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
                     setEditingItem(item);
                     setEditStatus(null);
                   }}
-                  className="p-2 rounded-lg bg-white/5 hover:bg-white/15 border border-white/10 text-gray-300 hover:text-white transition-colors cursor-pointer"
+                  className="p-2 rounded-full border border-[var(--border)] hover:border-[var(--fg)] text-[var(--muted)] hover:text-[var(--fg)] transition-colors cursor-pointer"
                   title="Edit affiliation"
                 >
                   <Pencil size={14} />
@@ -198,7 +211,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
                   onClick={() =>
                     handleDelete(item.id, `${item.position} — ${item.organization}`)
                   }
-                  className="p-2 rounded-lg bg-red-500/10 hover:bg-red-500/20 border border-red-500/20 text-red-400 hover:text-red-300 transition-colors disabled:opacity-50 cursor-pointer"
+                  className="p-2 rounded-full border border-[var(--border)] hover:border-red-500/70 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
                   title="Delete affiliation"
                 >
                   {deletingId === item.id ? (
@@ -215,145 +228,121 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
 
       {/* Edit Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="w-full max-w-xl bg-[#0e0e12] border border-white/15 rounded-2xl p-6 flex flex-col gap-4 shadow-2xl"
+            className="w-full max-w-xl bg-[var(--bg)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
-            <div className="flex items-center justify-between border-b border-white/10 pb-3">
-              <h3 className="font-stencil text-xl text-white uppercase tracking-wider">
-                EDIT AFFILIATION
-              </h3>
+            <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
+              <h3 className="font-display text-[26px] text-[var(--fg)]">Edit affiliation</h3>
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="text-gray-400 hover:text-white p-1 cursor-pointer"
+                className="text-[var(--muted)] hover:text-[var(--fg)] p-1 cursor-pointer"
               >
                 <X size={18} />
               </button>
             </div>
 
             {editStatus && (
-              <p className="text-xs px-3 py-2 rounded-lg bg-white/10 text-white">{editStatus}</p>
+              <p className="text-[13px] px-3.5 py-2.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--fg)]">
+                {editStatus}
+              </p>
             )}
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                  Position *
-                </label>
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Position *</label>
                 <input
                   name="position"
                   required
                   defaultValue={editingItem.position}
-                  className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
+                  className={INPUT_CLASS}
                 />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                  Organization *
-                </label>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Organization *</label>
                 <input
                   name="organization"
                   required
                   defaultValue={editingItem.organization}
-                  className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                  Period *
-                </label>
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Period *</label>
                 <input
                   name="period"
                   required
                   defaultValue={editingItem.period}
-                  className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
+                  className={INPUT_CLASS}
                 />
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                  Status
-                </label>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Status</label>
                 <select
                   name="status"
                   defaultValue={editingItem.status || "Active"}
-                  className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
+                  className={INPUT_CLASS}
                 >
-                  <option value="Active" className="bg-[#0e0e12]">
-                    Active
-                  </option>
-                  <option value="Officer" className="bg-[#0e0e12]">
-                    Officer
-                  </option>
-                  <option value="Appointed" className="bg-[#0e0e12]">
-                    Appointed
-                  </option>
-                  <option value="Member" className="bg-[#0e0e12]">
-                    Member
-                  </option>
-                  <option value="Former" className="bg-[#0e0e12]">
-                    Former
-                  </option>
+                  <option value="Active">Active</option>
+                  <option value="Officer">Officer</option>
+                  <option value="Appointed">Appointed</option>
+                  <option value="Member">Member</option>
+                  <option value="Former">Former</option>
                 </select>
               </div>
 
-              <div className="flex flex-col gap-1">
-                <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                  Location
-                </label>
+              <div className="flex flex-col gap-1.5">
+                <label className={LABEL_CLASS}>Location</label>
                 <input
                   name="location"
                   defaultValue={editingItem.location || ""}
-                  className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
+                  className={INPUT_CLASS}
                 />
               </div>
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                Website / URL
-              </label>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Website / URL</label>
               <input
                 name="url"
                 type="url"
                 defaultValue={editingItem.url || ""}
-                className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
+                className={INPUT_CLASS}
               />
             </div>
 
-            <div className="flex flex-col gap-1">
-              <label className="text-[10px] uppercase tracking-[1.5px] text-gray-400">
-                Description
-              </label>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Description</label>
               <textarea
                 name="description"
                 rows={3}
                 defaultValue={editingItem.description || ""}
-                className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40 resize-y"
+                className={`${INPUT_CLASS} resize-y`}
               />
             </div>
 
-            <div className="flex items-center justify-end gap-2 pt-2 border-t border-white/10">
+            <div className="flex items-center justify-end gap-2.5 pt-3 border-t border-[var(--border)]">
               <button
                 type="button"
                 onClick={() => setEditingItem(null)}
-                className="px-4 py-2 rounded-lg border border-white/10 text-xs text-gray-400 hover:text-white cursor-pointer"
+                className="px-4 py-2 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
               >
-                CANCEL
+                Cancel
               </button>
               <button
                 type="submit"
                 disabled={savingEdit}
-                className="px-5 py-2 rounded-lg bg-white text-black hover:bg-gray-200 font-bold text-xs uppercase tracking-[1.5px] flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="px-5 py-2 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
               >
                 {savingEdit ? <Loader2 size={14} className="animate-spin" /> : <Check size={14} />}
-                <span>{savingEdit ? "SAVING..." : "SAVE TO GITHUB"}</span>
+                <span>{savingEdit ? "Saving…" : "Save changes"}</span>
               </button>
             </div>
           </form>

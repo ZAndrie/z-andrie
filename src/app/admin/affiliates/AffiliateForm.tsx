@@ -3,7 +3,11 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createAffiliateItem } from "./actions";
-import { CheckCircle2, AlertCircle, Loader2, PlusCircle, X } from "lucide-react";
+import { CheckCircle2, AlertCircle, Loader2, X } from "lucide-react";
+
+const INPUT_CLASS =
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function AffiliateForm({
   onClose,
@@ -50,7 +54,7 @@ export default function AffiliateForm({
     if (res.success) {
       setStatusMessage({
         type: "success",
-        text: `Committed "${position} — ${organization}" directly to affiliates/affiliates.json on GitHub!`,
+        text: `Committed "${position} — ${organization}" to affiliates/affiliates.json on GitHub.`,
       });
       form.reset();
       router.refresh();
@@ -66,37 +70,27 @@ export default function AffiliateForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col gap-5 font-mono relative overflow-hidden"
+      className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 md:p-8 flex flex-col gap-5"
     >
-      <div className="absolute top-0 right-0 w-24 h-24 bg-[var(--color-primary)]/10 rounded-bl-3xl pointer-events-none" />
-
-      <div className="flex items-start justify-between border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between border-b border-[var(--border)] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[2px] text-gray-500 mb-1">
-            <PlusCircle size={13} className="text-[var(--color-primary)]" />
-            <span>DISPATCH // NEW_AFFILIATION_ENTRY</span>
-          </div>
-          <h3 className="font-stencil text-2xl text-white uppercase tracking-wider">
-            ADD POSITION / AFFILIATION
+          <h3 className="font-display text-[26px] leading-tight text-[var(--fg)]">
+            Add position or affiliation
           </h3>
-          <p className="text-[11px] text-gray-400 font-light mt-0.5">
-            Synced directly to{" "}
-            <code className="text-white bg-black/40 px-1 py-0.5 rounded">
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            Commits directly to{" "}
+            <code className="font-mono text-[12px] text-[var(--fg)]">
               affiliates/affiliates.json
             </code>{" "}
-            in{" "}
-            <code className="text-white bg-black/40 px-1 py-0.5 rounded">
-              ZAndrie/portfolio-contents
-            </code>
-            .
+            in <code className="font-mono text-[12px] text-[var(--fg)]">portfolio-contents</code>.
           </p>
         </div>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/10 cursor-pointer"
-            title="Close Form"
+            className="text-[var(--muted)] hover:text-[var(--fg)] p-1.5 cursor-pointer"
+            title="Close form"
           >
             <X size={18} />
           </button>
@@ -105,140 +99,107 @@ export default function AffiliateForm({
 
       {statusMessage && (
         <div
-          className={`p-3 rounded-lg text-[11px] leading-relaxed flex items-start gap-2.5 ${
+          className={`p-3.5 border text-[13px] flex items-start gap-2.5 ${
             statusMessage.type === "success"
-              ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-              : "bg-red-500/10 text-red-300 border border-red-500/30"
+              ? "bg-[var(--bg)] border-[var(--fg)] text-[var(--fg)]"
+              : "bg-[var(--bg)] border-red-500/60 text-red-600 dark:text-red-400"
           }`}
         >
           {statusMessage.type === "success" ? (
-            <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
           ) : (
-            <AlertCircle size={16} className="text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
           )}
           <div>{statusMessage.text}</div>
         </div>
       )}
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-            Position / Role *
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <label className={LABEL_CLASS}>Position / Role *</label>
           <input
             name="position"
             required
             placeholder="e.g. Vice President, Technical Officer, Member"
-            className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-white/40"
+            className={INPUT_CLASS}
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-            Organization / Affiliation *
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <label className={LABEL_CLASS}>Organization / Affiliation *</label>
           <input
             name="organization"
             required
             placeholder="e.g. Cor Jesu College — IT Society"
-            className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-white/40"
+            className={INPUT_CLASS}
           />
         </div>
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-            Period / Tenure *
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <label className={LABEL_CLASS}>Period / Tenure *</label>
           <input
             name="period"
             required
             placeholder="e.g. 2024 — Present"
-            className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-white/40"
+            className={INPUT_CLASS}
           />
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-            Status
-          </label>
-          <select
-            name="status"
-            defaultValue="Active"
-            className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white focus:outline-none focus:border-white/40"
-          >
-            <option value="Active" className="bg-[#0e0e12]">
-              Active
-            </option>
-            <option value="Officer" className="bg-[#0e0e12]">
-              Officer
-            </option>
-            <option value="Appointed" className="bg-[#0e0e12]">
-              Appointed
-            </option>
-            <option value="Member" className="bg-[#0e0e12]">
-              Member
-            </option>
-            <option value="Former" className="bg-[#0e0e12]">
-              Former
-            </option>
+        <div className="flex flex-col gap-1.5">
+          <label className={LABEL_CLASS}>Status</label>
+          <select name="status" defaultValue="Active" className={INPUT_CLASS}>
+            <option value="Active">Active</option>
+            <option value="Officer">Officer</option>
+            <option value="Appointed">Appointed</option>
+            <option value="Member">Member</option>
+            <option value="Former">Former</option>
           </select>
         </div>
 
-        <div className="flex flex-col gap-1">
-          <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-            Location (Optional)
-          </label>
+        <div className="flex flex-col gap-1.5">
+          <label className={LABEL_CLASS}>Location (Optional)</label>
           <input
             name="location"
             placeholder="e.g. Digos City, Philippines"
-            className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-white/40"
+            className={INPUT_CLASS}
           />
         </div>
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-          Organization Website / Link (Optional)
-        </label>
-        <input
-          name="url"
-          type="url"
-          placeholder="https://..."
-          className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-white/40"
-        />
+      <div className="flex flex-col gap-1.5">
+        <label className={LABEL_CLASS}>Organization Website (Optional)</label>
+        <input name="url" type="url" placeholder="https://..." className={INPUT_CLASS} />
       </div>
 
-      <div className="flex flex-col gap-1">
-        <label className="text-[10px] uppercase tracking-[2px] text-gray-400 font-bold">
-          Role Summary / Responsibilities (Optional)
-        </label>
+      <div className="flex flex-col gap-1.5">
+        <label className={LABEL_CLASS}>Role Summary (Optional)</label>
         <textarea
           name="description"
           rows={3}
-          placeholder="Briefly describe your role, contributions, or scope within this organization..."
-          className="bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-white/40 resize-y"
+          placeholder="Briefly describe your role, contributions, or scope within this organization…"
+          className={`${INPUT_CLASS} resize-y`}
         />
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-2 border-t border-white/10">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 rounded-lg border border-white/10 text-xs text-gray-400 hover:text-white hover:bg-white/5 transition-colors cursor-pointer"
+            className="px-5 py-2.5 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
           >
-            CANCEL
+            Cancel
           </button>
         )}
         <button
           type="submit"
           disabled={loading}
-          className="px-6 py-2.5 rounded-lg bg-white text-black hover:bg-gray-200 font-bold text-xs uppercase tracking-[2px] flex items-center gap-2 transition-colors disabled:opacity-50 cursor-pointer"
+          className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
-          {loading ? <Loader2 size={14} className="animate-spin" /> : <PlusCircle size={14} />}
-          <span>{loading ? "COMMITTING..." : "COMMIT TO GITHUB"}</span>
+          {loading && <Loader2 size={14} className="animate-spin" />}
+          <span>{loading ? "Saving to GitHub…" : "Save to GitHub"}</span>
         </button>
       </div>
     </form>

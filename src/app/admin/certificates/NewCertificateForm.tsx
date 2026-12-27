@@ -2,8 +2,12 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { UploadCloud, CheckCircle2, AlertCircle, Loader2, PlusCircle, X } from "lucide-react";
+import { UploadCloud, CheckCircle2, AlertCircle, Loader2, X } from "lucide-react";
 import { uploadCertificateToGitHub } from "./actions";
+
+const INPUT_CLASS =
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function NewCertificateForm({
   onClose,
@@ -16,7 +20,10 @@ export default function NewCertificateForm({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [loading, setLoading] = useState(false);
-  const [statusMessage, setStatusMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
+  const [statusMessage, setStatusMessage] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -52,8 +59,7 @@ export default function NewCertificateForm({
         const reader = new FileReader();
         reader.onload = () => {
           const result = reader.result as string;
-          const base64 = result.split(",")[1];
-          resolve(base64);
+          resolve(result.split(",")[1]);
         };
         reader.onerror = reject;
         reader.readAsDataURL(file);
@@ -70,7 +76,7 @@ export default function NewCertificateForm({
       if (res.success) {
         setStatusMessage({
           type: "success",
-          text: `Successfully committed "${title}" to GitHub!`,
+          text: `Committed "${title}" to GitHub.`,
         });
         handleRemoveFile();
         form.reset();
@@ -95,29 +101,24 @@ export default function NewCertificateForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[#0e0e12]/95 border border-white/10 rounded-2xl p-6 md:p-8 shadow-2xl flex flex-col gap-4 font-mono relative overflow-hidden"
+      className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 md:p-8 flex flex-col gap-5"
     >
-      <div className="absolute top-0 right-0 w-16 h-16 bg-[var(--color-primary)]/10 rounded-bl-3xl pointer-events-none" />
-
-      <div className="flex items-start justify-between border-b border-white/10 pb-4">
+      <div className="flex items-start justify-between border-b border-[var(--border)] pb-4">
         <div>
-          <div className="flex items-center gap-2 text-[9px] uppercase tracking-[2px] text-gray-500 mb-1">
-            <PlusCircle size={13} className="text-[var(--color-primary)]" />
-            <span>VAULT // ARCHIVE_CREDENTIAL</span>
-          </div>
-          <h3 className="font-stencil text-2xl text-white uppercase tracking-wider">
-            REGISTER AWARD
+          <h3 className="font-display text-[26px] leading-tight text-[var(--fg)]">
+            Add credential
           </h3>
-          <p className="text-[11px] text-gray-400 font-light mt-0.5">
-            Commits document directly to <code className="text-white bg-black/40 px-1 py-0.5 rounded">certificates/</code>.
+          <p className="text-[13px] text-[var(--muted)] mt-1">
+            Uploads the document directly into{" "}
+            <code className="font-mono text-[12px] text-[var(--fg)]">certificates/</code> on GitHub.
           </p>
         </div>
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="text-gray-400 hover:text-white p-1 rounded-lg hover:bg-white/10"
-            title="Close Form"
+            className="text-[var(--muted)] hover:text-[var(--fg)] p-1.5 cursor-pointer"
+            title="Close form"
           >
             <X size={18} />
           </button>
@@ -126,52 +127,48 @@ export default function NewCertificateForm({
 
       {statusMessage && (
         <div
-          className={`p-3 rounded-lg text-[11px] leading-relaxed flex items-start gap-2.5 ${
+          className={`p-3.5 border text-[13px] flex items-start gap-2.5 ${
             statusMessage.type === "success"
-              ? "bg-emerald-500/10 text-emerald-300 border border-emerald-500/30"
-              : "bg-red-500/10 text-red-300 border border-red-500/30"
+              ? "bg-[var(--bg)] border-[var(--fg)] text-[var(--fg)]"
+              : "bg-[var(--bg)] border-red-500/60 text-red-600 dark:text-red-400"
           }`}
         >
           {statusMessage.type === "success" ? (
-            <CheckCircle2 size={16} className="text-emerald-400 shrink-0 mt-0.5" />
+            <CheckCircle2 size={16} className="shrink-0 mt-0.5" />
           ) : (
-            <AlertCircle size={16} className="text-red-400 shrink-0 mt-0.5" />
+            <AlertCircle size={16} className="shrink-0 mt-0.5" />
           )}
           <div>{statusMessage.text}</div>
         </div>
       )}
 
-      {/* Grid: 2 columns to stay compact and eliminate vertical height */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-        {/* Upload Box */}
-        <div className="flex flex-col gap-1.5">
-          <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400">
-            Document Artwork (Image / PDF) *
-          </label>
+        <div className="flex flex-col gap-2">
+          <label className={LABEL_CLASS}>Document File (Image or PDF) *</label>
 
           {previewUrl ? (
-            <div className="relative h-44 w-full bg-black border border-white/10 rounded-lg overflow-hidden">
+            <div className="relative h-48 w-full bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
               {file?.type === "application/pdf" || file?.name.toLowerCase().endsWith(".pdf") ? (
                 <iframe src={previewUrl} className="w-full h-full object-cover" title="PDF Preview" />
               ) : (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img src={previewUrl} alt="Preview" className="w-full h-full object-contain p-2 bg-black" />
+                <img src={previewUrl} alt="Preview" className="w-full h-full object-contain p-2" />
               )}
               <button
                 type="button"
                 onClick={handleRemoveFile}
-                className="absolute top-2 right-2 bg-red-600/90 hover:bg-red-600 text-white text-[9px] font-bold px-2.5 py-1 uppercase tracking-wider rounded shadow transition-colors z-10"
+                className="absolute top-2.5 right-2.5 px-3 py-1 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
               >
-                Reset File
+                Remove
               </button>
             </div>
           ) : (
-            <label className="border border-dashed border-white/15 hover:border-[var(--color-primary)]/50 bg-black/40 hover:bg-black/60 rounded-xl p-6 flex flex-col items-center justify-center cursor-pointer transition-all group">
-              <UploadCloud size={24} className="text-gray-500 group-hover:text-[var(--color-primary)] mb-2 transition-colors" />
-              <span className="text-[11px] font-bold uppercase tracking-wider text-gray-300 group-hover:text-white transition-colors">
-                Select Certificate File
+            <label className="border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-8 flex flex-col items-center justify-center cursor-pointer transition-colors h-48">
+              <UploadCloud size={22} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
+              <span className="text-[13px] text-[var(--fg)]">Select certificate file</span>
+              <span className="text-[11px] text-[var(--muted)] mt-0.5">
+                PNG, JPG, WEBP, or PDF
               </span>
-              <span className="text-[9px] text-gray-500 mt-1">PNG, JPG, WEBP, or PDF</span>
               <input
                 ref={fileInputRef}
                 type="file"
@@ -184,51 +181,45 @@ export default function NewCertificateForm({
           )}
         </div>
 
-        <div className="flex flex-col gap-3">
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-              Certificate Title *
-            </label>
+        <div className="flex flex-col gap-3.5">
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Certificate Title *</label>
             <input
               name="title"
               required
               placeholder="e.g. Cisco CyberOps Associate"
-              className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-              Issuing Entity / Organization *
-            </label>
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Issuing Organization *</label>
             <input
               name="issuer"
               required
               placeholder="e.g. Cisco, DICT, Cor Jesu College"
-              className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+              className={INPUT_CLASS}
             />
           </div>
 
-          <div>
-            <label className="text-[10px] font-bold uppercase tracking-[2px] text-gray-400 block mb-1">
-              Date Issued *
-            </label>
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Date Issued *</label>
             <input
               name="date"
               required
               placeholder="e.g. 2024 or Oct 2024"
-              className="w-full bg-black/50 border border-white/10 rounded-lg p-2.5 text-xs text-white placeholder:text-gray-600 focus:outline-none focus:border-[var(--color-primary)]"
+              className={INPUT_CLASS}
             />
           </div>
         </div>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-3 border-t border-white/10 mt-2">
+      <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
         {onClose && (
           <button
             type="button"
             onClick={onClose}
-            className="px-4 py-2.5 text-[11px] font-bold uppercase tracking-wider text-gray-400 hover:text-white rounded-lg hover:bg-white/5"
+            className="px-5 py-2.5 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors cursor-pointer"
           >
             Cancel
           </button>
@@ -236,16 +227,10 @@ export default function NewCertificateForm({
         <button
           disabled={loading || !file}
           type="submit"
-          className="bg-[var(--color-primary)] hover:bg-[#d0350e] text-white px-6 py-3 font-bold uppercase tracking-[2px] text-[11px] rounded-lg shadow-lg shadow-[var(--color-primary)]/20 transition-all disabled:opacity-50 flex items-center justify-center gap-2 cursor-pointer"
+          className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
-          {loading ? (
-            <>
-              <Loader2 size={15} className="animate-spin" />
-              <span>COMMITTING...</span>
-            </>
-          ) : (
-            "COMMIT TO GITHUB"
-          )}
+          {loading && <Loader2 size={14} className="animate-spin" />}
+          <span>{loading ? "Uploading…" : "Save to GitHub"}</span>
         </button>
       </div>
     </form>
