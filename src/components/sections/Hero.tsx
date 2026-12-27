@@ -21,74 +21,93 @@ export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // Subtle entrance reveal + scroll-linked editorial typography parallax on exit
+  // Editorial curtain entrance + rich weighted scroll-linked kinetic exit parallax
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-        tl.from(".gsap-hero-line", {
-          opacity: 0,
-          y: 36,
-          stagger: 0.1,
-          duration: 0.85,
-          clearProps: "transform,opacity",
-        }).from(
-          ".gsap-hero-bottom",
+        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+        tl.fromTo(
+          ".gsap-hero-line",
+          { clipPath: "inset(0 0 100% 0)", y: 54, opacity: 0.2 },
           {
-            opacity: 0,
-            y: 16,
-            duration: 0.65,
+            clipPath: "inset(0 0 0% 0)",
+            y: 0,
+            opacity: 1,
+            stagger: 0.11,
+            duration: 1.0,
+            clearProps: "transform,opacity,clipPath",
+          }
+        ).fromTo(
+          ".gsap-hero-bottom",
+          { opacity: 0, y: 20 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
             clearProps: "transform,opacity",
           },
-          "-=0.45"
+          "-=0.5"
         );
 
-        // Gentle vertical scroll lift & fade as About rises into view
+        // Weighted vertical lift, soft scale settle & fade as About rises in
         gsap.to(".gsap-hero-stage", {
-          y: -48,
-          opacity: 0.35,
+          y: -92,
+          scale: 0.94,
+          opacity: 0.22,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.5,
+          },
+        });
+
+        gsap.to(".gsap-hero-bottom", {
+          y: -28,
+          opacity: 0.15,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "70% top",
+            scrub: 0.5,
           },
         });
       });
 
-      // Desktop-only subtle opposing horizontal editorial drift per headline line
+      // Desktop-only opposing horizontal kinetic typography drift per headline line
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.to(".gsap-hero-parallax-0", {
-          x: -36,
+          x: -95,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.55,
           },
         });
         gsap.to(".gsap-hero-parallax-1", {
-          x: 36,
+          x: 95,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.55,
           },
         });
         gsap.to(".gsap-hero-parallax-2", {
-          x: -16,
+          x: -44,
           ease: "none",
           scrollTrigger: {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: true,
+            scrub: 0.55,
           },
         });
       });
@@ -159,7 +178,7 @@ export default function Hero() {
     <section
       ref={containerRef}
       id="home"
-      className="relative w-full min-h-[100svh] flex flex-col justify-between bg-transparent text-[var(--fg)] px-5 sm:px-6 md:px-14 pt-24 pb-8 sm:pb-10 md:pb-12 select-none"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between bg-transparent text-[var(--fg)] px-5 sm:px-6 md:px-14 pt-24 pb-8 sm:pb-10 md:pb-12 select-none overflow-x-clip"
     >
       {/* Top spacer matching minimal wordmark height */}
       <div className="h-4" aria-hidden="true" />

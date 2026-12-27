@@ -37,8 +37,8 @@ export default function Certificates({
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.95,
-            ease: "power3.out",
+            duration: 1.05,
+            ease: "power4.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: sectionRef.current,
@@ -50,11 +50,11 @@ export default function Certificates({
 
         gsap.fromTo(
           ".gsap-cert-head",
-          { opacity: 0, y: 12 },
+          { opacity: 0, y: 14 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.65,
+            duration: 0.7,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -72,15 +72,35 @@ export default function Certificates({
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Gallery aperture wipe reveal on each certificate image frame
         gsap.fromTo(
-          ".gsap-cert-card",
-          { opacity: 0, y: 34 },
+          ".gsap-cert-frame",
+          { clipPath: "inset(100% 0 0 0)" },
+          {
+            clipPath: "inset(0% 0 0 0)",
+            duration: 1.0,
+            stagger: 0.14,
+            ease: "power4.out",
+            clearProps: "clipPath",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+
+        // Text metadata staggered rise
+        gsap.fromTo(
+          ".gsap-cert-copy",
+          { opacity: 0, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
-            stagger: 0.12,
+            duration: 0.85,
+            stagger: 0.14,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -91,22 +111,45 @@ export default function Certificates({
           }
         );
 
-        gsap.fromTo(
-          ".gsap-cert-media",
-          { scale: 1.07 },
-          {
-            scale: 1,
-            duration: 1.0,
-            stagger: 0.12,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 88%",
-              once: true,
-            },
-          }
-        );
+        // Continuous inner-frame photographic vertical parallax
+        gsap.utils.toArray<HTMLElement>(".gsap-cert-parallax").forEach((imgWrap) => {
+          gsap.fromTo(
+            imgWrap,
+            { yPercent: -6 },
+            {
+              yPercent: 6,
+              ease: "none",
+              scrollTrigger: {
+                trigger: imgWrap,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.65,
+              },
+            }
+          );
+        });
+      });
+
+      // Desktop-only subtle stepped vertical depth cascade across the 3 gallery columns
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".gsap-cert-track").forEach((card, i) => {
+          const fromY = 12 + i * 18;
+          const toY = -(8 + i * 12);
+          gsap.fromTo(
+            card,
+            { y: fromY },
+            {
+              y: toY,
+              ease: "none",
+              scrollTrigger: {
+                trigger: sectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.65,
+              },
+            }
+          );
+        });
       });
     },
     { scope: sectionRef, dependencies: [page] }
@@ -131,7 +174,7 @@ export default function Certificates({
     <section
       ref={sectionRef}
       id="certificates"
-      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
     >
       <div className="max-w-[1160px] mx-auto">
         {/* Quiet Micro-Label + Animated Hairline */}
@@ -164,10 +207,10 @@ export default function Certificates({
               <article
                 key={item.id || idx}
                 onClick={() => setActiveModalCert(item)}
-                className="gsap-cert-card group cursor-pointer flex flex-col"
+                className="gsap-cert-track group cursor-pointer flex flex-col will-change-transform"
               >
-                <div className="relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] mb-5">
-                  <div className="gsap-cert-media relative w-full h-full">
+                <div className="gsap-cert-frame relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] mb-5">
+                  <div className="gsap-cert-parallax relative w-full h-full scale-[1.14] will-change-transform">
                     <Image
                       src={imageSrc}
                       alt={item.title}
@@ -181,18 +224,20 @@ export default function Certificates({
                   </div>
                 </div>
 
-                <div className="flex items-baseline justify-between gap-2 text-[12px] text-[var(--muted)] mb-2">
-                  <span>{String(globalIndex).padStart(2, "0")}</span>
-                  <span>{item.date || "Verified"}</span>
+                <div className="gsap-cert-copy">
+                  <div className="flex items-baseline justify-between gap-2 text-[12px] text-[var(--muted)] mb-2">
+                    <span>{String(globalIndex).padStart(2, "0")}</span>
+                    <span>{item.date || "Verified"}</span>
+                  </div>
+
+                  <h3 className="font-display text-[25px] leading-[1.12] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all line-clamp-2">
+                    {item.title}
+                  </h3>
+
+                  <p className="text-[13px] text-[var(--muted)] mt-2 line-clamp-1">
+                    {item.issuer}
+                  </p>
                 </div>
-
-                <h3 className="font-display text-[25px] leading-[1.12] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all line-clamp-2">
-                  {item.title}
-                </h3>
-
-                <p className="text-[13px] text-[var(--muted)] mt-2 line-clamp-1">
-                  {item.issuer}
-                </p>
               </article>
             );
           })}
@@ -200,7 +245,7 @@ export default function Certificates({
 
         {/* Bottom Controls: Page Counter + Dual 52px Circular Arrows */}
         {totalPages > 1 && (
-          <div className="mt-12 pt-6 border-t border-[var(--border)] flex items-center justify-between">
+          <div className="mt-14 pt-6 border-t border-[var(--border)] flex items-center justify-between">
             <span className="text-[13px] text-[var(--muted)] tabular-nums">
               Page {String(page + 1).padStart(2, "0")} of{" "}
               {String(totalPages).padStart(2, "0")}

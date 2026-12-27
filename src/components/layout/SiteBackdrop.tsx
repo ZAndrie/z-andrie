@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 /**
  * Persistent full-system monochrome nature backdrop (misty mountain ridge & forest).
- * Subtle GPU-composited scroll parallax across the whole portfolio,
+ * Smooth damped scroll parallax + slow atmospheric scale breathing across the portfolio,
  * adapting between airy morning mist (Light mode) and nocturnal moonlit mountains (Dark mode).
  */
 export default function SiteBackdrop() {
@@ -22,28 +22,54 @@ export default function SiteBackdrop() {
     const wrap = imgWrapRef.current;
     if (!wrap) return;
 
-    let ticking = false;
-    const onScroll = () => {
-      if (ticking) return;
-      ticking = true;
-      window.requestAnimationFrame(() => {
-        const maxScroll = Math.max(
-          1,
-          document.documentElement.scrollHeight - window.innerHeight
-        );
-        const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-        // Graceful atmospheric drift + slow breathing scale as visitor scrolls down the portfolio
-        const shiftY = (0.5 - progress) * 84;
-        const scale = 1.07 + progress * 0.06;
-        wrap.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
-        ticking = false;
-      });
+    let targetProgress = 0;
+    let currentProgress = 0;
+    let rafId: number | null = null;
+
+    const getScrollProgress = () => {
+      const maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      return Math.max(0, Math.min(1, window.scrollY / maxScroll));
     };
 
-    onScroll();
+    const render = (p: number) => {
+      const shiftY = (0.5 - p) * 140;
+      const scale = 1.09 + p * 0.09;
+      wrap.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
+    };
+
+    const tick = () => {
+      const diff = targetProgress - currentProgress;
+      currentProgress += diff * 0.1;
+      render(currentProgress);
+
+      if (Math.abs(diff) > 0.0004) {
+        rafId = window.requestAnimationFrame(tick);
+      } else {
+        currentProgress = targetProgress;
+        render(currentProgress);
+        rafId = null;
+      }
+    };
+
+    const onScroll = () => {
+      targetProgress = getScrollProgress();
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
+    // Sync initial frame without jump
+    targetProgress = getScrollProgress();
+    currentProgress = targetProgress;
+    render(currentProgress);
+
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
     };
@@ -59,7 +85,7 @@ export default function SiteBackdrop() {
       <div
         ref={imgWrapRef}
         className="absolute inset-0 will-change-transform"
-        style={{ transform: "translate3d(0, 42px, 0) scale(1.07)" }}
+        style={{ transform: "translate3d(0, 70px, 0) scale(1.09)" }}
       >
         <Image
           src="/bg-nature.jpg"
@@ -72,7 +98,7 @@ export default function SiteBackdrop() {
         />
       </div>
 
-      {/* Gentle readability veil preserving concrete edges & diagonal sunlight beams */}
+      {/* Gentle readability veil preserving atmospheric contrast */}
       <div className="site-backdrop-veil absolute inset-0 transition-colors duration-500" />
     </div>
   );

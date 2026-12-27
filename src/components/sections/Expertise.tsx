@@ -179,18 +179,19 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     return () => window.cancelAnimationFrame(id);
   }, [showAllMilestones]);
 
-  // Scroll animations for Skills ("How I can help")
+  // Scroll choreography for Skills ("How I can help")
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           ".gsap-skills-rule",
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.95,
-            ease: "power3.out",
+            duration: 1.05,
+            ease: "power4.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: skillsSectionRef.current,
@@ -202,11 +203,11 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
         gsap.fromTo(
           ".gsap-skills-head",
-          { opacity: 0, y: 12 },
+          { opacity: 0, y: 14 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.65,
+            duration: 0.7,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -218,13 +219,32 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
         );
 
         gsap.fromTo(
+          ".gsap-skill-title",
+          { clipPath: "inset(0 0 100% 0)", y: 36, opacity: 0.2 },
+          {
+            clipPath: "inset(0 0 0% 0)",
+            y: 0,
+            opacity: 1,
+            duration: 0.95,
+            stagger: 0.14,
+            ease: "power4.out",
+            clearProps: "transform,opacity,clipPath",
+            scrollTrigger: {
+              trigger: skillsSectionRef.current,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
           ".gsap-skill-pillar",
-          { opacity: 0, y: 30 },
+          { opacity: 0, y: 40 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.8,
-            stagger: 0.12,
+            duration: 0.9,
+            stagger: 0.14,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -235,11 +255,34 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           }
         );
       });
+
+      // Desktop-only subtle stepped vertical cascade across the 3 skill columns
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        const tracks = gsap.utils.toArray<HTMLElement>(".gsap-skill-track");
+        tracks.forEach((track, i) => {
+          const fromY = 14 + i * 18;
+          const toY = -(10 + i * 12);
+          gsap.fromTo(
+            track,
+            { y: fromY },
+            {
+              y: toY,
+              ease: "none",
+              scrollTrigger: {
+                trigger: skillsSectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: 0.65,
+              },
+            }
+          );
+        });
+      });
     },
     { scope: skillsSectionRef }
   );
 
-  // Cohesive editorial scroll reveals + desktop numeral parallax for Education & Experience
+  // Sculptural curtain reveals + damped opposing parallax for Education & Experience
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -250,8 +293,8 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.95,
-            ease: "power3.out",
+            duration: 1.05,
+            ease: "power4.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: expertiseSectionRef.current,
@@ -263,11 +306,11 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
         gsap.fromTo(
           ".gsap-exp-head",
-          { opacity: 0, y: 12 },
+          { opacity: 0, y: 14 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.65,
+            duration: 0.7,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -278,58 +321,122 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           }
         );
 
-        gsap.utils.toArray<HTMLElement>(".gsap-row-reveal").forEach((row) => {
-          gsap.fromTo(
-            row,
-            { opacity: 0, y: 34 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.8,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-              scrollTrigger: {
-                trigger: row,
-                start: "top 92%",
-                once: true,
+        gsap.utils.toArray<HTMLElement>(".gsap-exp-row").forEach((row) => {
+          const title = row.querySelector<HTMLElement>(".gsap-row-title");
+          const meta = row.querySelector<HTMLElement>(".gsap-row-meta");
+          const num = row.querySelector<HTMLElement>(".gsap-num-reveal");
+          const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
+
+          const tl = gsap.timeline({
+            scrollTrigger: {
+              trigger: row,
+              start: "top 90%",
+              once: true,
+            },
+          });
+
+          if (num) {
+            tl.fromTo(
+              num,
+              { opacity: 0, y: 26, scale: 0.92 },
+              {
+                opacity: 1,
+                y: 0,
+                scale: 1,
+                duration: 0.9,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
               },
-            }
-          );
+              0
+            );
+          }
+
+          if (title) {
+            tl.fromTo(
+              title,
+              { clipPath: "inset(0 0 100% 0)", y: 44, opacity: 0.2 },
+              {
+                clipPath: "inset(0 0 0% 0)",
+                y: 0,
+                opacity: 1,
+                duration: 0.95,
+                ease: "power4.out",
+                clearProps: "transform,opacity,clipPath",
+              },
+              0.05
+            );
+          }
+
+          if (meta) {
+            tl.fromTo(
+              meta,
+              { opacity: 0, y: 16 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.75,
+                ease: "power3.out",
+                clearProps: "transform,opacity",
+              },
+              0.16
+            );
+          }
+
+          if (rule) {
+            tl.fromTo(
+              rule,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                duration: 1.0,
+                ease: "power4.out",
+                clearProps: "transform",
+              },
+              0.08
+            );
+          }
         });
       });
 
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>(".gsap-num-even").forEach((num) => {
-          gsap.fromTo(
-            num,
-            { x: -12 },
-            {
-              x: 10,
-              ease: "none",
-              scrollTrigger: {
-                trigger: num,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
-        });
-        gsap.utils.toArray<HTMLElement>(".gsap-num-odd").forEach((num) => {
-          gsap.fromTo(
-            num,
-            { x: 12 },
-            {
-              x: -10,
-              ease: "none",
-              scrollTrigger: {
-                trigger: num,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
+        gsap.utils.toArray<HTMLElement>(".gsap-exp-row").forEach((row, idx) => {
+          const isEven = idx % 2 === 0;
+          const numTrack = row.querySelector<HTMLElement>(".gsap-num-track");
+          const titleTrack = row.querySelector<HTMLElement>(".gsap-title-track");
+
+          if (numTrack) {
+            gsap.fromTo(
+              numTrack,
+              { x: isEven ? -24 : 24 },
+              {
+                x: isEven ? 20 : -20,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.65,
+                },
+              }
+            );
+          }
+
+          if (titleTrack) {
+            gsap.fromTo(
+              titleTrack,
+              { x: isEven ? 18 : -18 },
+              {
+                x: isEven ? -14 : 14,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: 0.65,
+                },
+              }
+            );
+          }
         });
       });
     },
@@ -342,21 +449,38 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       if (!showAllMilestones) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-row-reveal").slice(4);
-        if (extraRows.length > 0) {
-          gsap.fromTo(
-            extraRows,
-            { opacity: 0, y: 28 },
-            {
-              opacity: 1,
-              y: 0,
-              duration: 0.7,
-              stagger: 0.08,
-              ease: "power3.out",
-              clearProps: "transform,opacity",
-            }
-          );
-        }
+        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-exp-row").slice(4);
+        extraRows.forEach((row, i) => {
+          const inner = row.querySelector<HTMLElement>(".gsap-row-inner");
+          const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
+          if (inner) {
+            gsap.fromTo(
+              inner,
+              { opacity: 0, y: 32 },
+              {
+                opacity: 1,
+                y: 0,
+                duration: 0.75,
+                delay: i * 0.08,
+                ease: "power4.out",
+                clearProps: "transform,opacity",
+              }
+            );
+          }
+          if (rule) {
+            gsap.fromTo(
+              rule,
+              { scaleX: 0 },
+              {
+                scaleX: 1,
+                duration: 0.85,
+                delay: i * 0.08,
+                ease: "power4.out",
+                clearProps: "transform",
+              }
+            );
+          }
+        });
       });
     },
     { scope: expertiseSectionRef, dependencies: [showAllMilestones] }
@@ -373,7 +497,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       <section
         ref={skillsSectionRef}
         id="skills"
-        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
       >
         <div className="max-w-[1160px] mx-auto">
           <div className="relative pb-4 mb-10 sm:mb-12 flex items-center justify-between text-[13px] text-[var(--muted)]">
@@ -396,38 +520,40 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   key={pillar.id}
                   onMouseEnter={() => setActiveSkill(idx)}
                   onClick={() => setActiveSkill(idx)}
-                  className={`gsap-skill-pillar py-8 md:py-6 transition-opacity duration-300 cursor-pointer flex flex-col justify-between ${
+                  className={`gsap-skill-track py-8 md:py-6 cursor-pointer will-change-transform ${
                     idx === 0 ? "md:pr-10" : idx === pillars.length - 1 ? "md:pl-10" : "md:px-10"
                   }`}
                 >
-                  <div>
-                    <span className="block text-[13px] text-[var(--muted)] mb-10 md:mb-14">
-                      0{idx + 1}
-                    </span>
+                  <div className="gsap-skill-pillar h-full flex flex-col justify-between transition-opacity duration-300">
+                    <div>
+                      <span className="block text-[13px] text-[var(--muted)] mb-10 md:mb-14">
+                        0{idx + 1}
+                      </span>
 
-                    <h3 className="font-display text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] mb-6">
-                      {pillar.title}
-                    </h3>
+                      <h3 className="gsap-skill-title font-display text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] mb-6">
+                        {pillar.title}
+                      </h3>
+
+                      <div
+                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isActive
+                            ? "opacity-100 translate-y-0 max-h-[260px]"
+                            : "opacity-100 md:opacity-0 md:translate-y-2 md:max-h-0 md:overflow-hidden"
+                        }`}
+                      >
+                        <p className="text-[15px] sm:text-[16px] leading-[1.68] text-[var(--fg)]/85 max-w-[420px]">
+                          {pillar.desc}
+                        </p>
+                      </div>
+                    </div>
 
                     <div
-                      className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isActive
-                          ? "opacity-100 translate-y-0 max-h-[260px]"
-                          : "opacity-100 md:opacity-0 md:translate-y-2 md:max-h-0 md:overflow-hidden"
+                      className={`pt-6 text-[12px] text-[var(--muted)] transition-opacity duration-500 ${
+                        isActive ? "opacity-100" : "opacity-80 md:opacity-0"
                       }`}
                     >
-                      <p className="text-[15px] sm:text-[16px] leading-[1.68] text-[var(--fg)]/85 max-w-[420px]">
-                        {pillar.desc}
-                      </p>
+                      {pillar.tools}
                     </div>
-                  </div>
-
-                  <div
-                    className={`pt-6 text-[12px] text-[var(--muted)] transition-opacity duration-500 ${
-                      isActive ? "opacity-100" : "opacity-80 md:opacity-0"
-                    }`}
-                  >
-                    {pillar.tools}
                   </div>
                 </div>
               );
@@ -440,7 +566,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       <section
         ref={expertiseSectionRef}
         id="expertise"
-        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
       >
         <div className="max-w-[1160px] mx-auto">
           {/* Quiet Micro-Label + Animated Hairline */}
@@ -457,7 +583,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           </div>
 
           {/* Alternating Full-Width Editorial Rows matching Works */}
-          <div className="work-list divide-y divide-[var(--border)] border-b border-[var(--border)]">
+          <div className="work-list">
             {visibleMilestones.map((item, idx) => {
               const num = String(idx + 1).padStart(2, "0");
               const isEven = idx % 2 === 0;
@@ -477,55 +603,61 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
               return (
                 <article
                   key={item.id || idx}
-                  className="work-row group py-7 sm:py-12 md:py-14 transition-opacity duration-300"
+                  className="gsap-exp-row work-row group relative py-7 sm:py-12 md:py-14 transition-opacity duration-300"
                 >
                   <div
-                    className={`gsap-row-reveal flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
+                    className={`gsap-row-inner flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
                       isEven ? "sm:flex-row" : "sm:flex-row-reverse"
                     }`}
                   >
                     {/* Giant Hollow Outlined Times New Roman Numeral */}
-                    <span
-                      className={`${
-                        isEven ? "gsap-num-even" : "gsap-num-odd"
-                      } num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none will-change-transform`}
-                    >
-                      {num}
+                    <span className="gsap-num-track shrink-0 select-none will-change-transform">
+                      <span className="gsap-num-reveal num-outline block text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em]">
+                        {num}
+                      </span>
                     </span>
 
                     {/* Giant Solid Times New Roman Milestone Title & Details */}
                     <div
-                      className={`min-w-0 flex-1 text-right ${
+                      className={`gsap-title-track min-w-0 flex-1 text-right will-change-transform ${
                         isEven ? "sm:text-right" : "sm:text-left"
                       }`}
                     >
-                      <h3 className="font-display text-[clamp(1.65rem,5.4vw,4.5rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words group-hover:italic transition-all">
+                      <h3 className="gsap-row-title font-display text-[clamp(1.65rem,5.4vw,4.5rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words group-hover:italic transition-all">
                         {item.title}
                       </h3>
 
-                      <p className="text-[13px] sm:text-[14px] text-[var(--muted)] mt-2.5 text-pretty">
-                        {institution && (
-                          <span className="text-[var(--fg)]/80 font-medium">{institution}</span>
-                        )}
-                        {institution && item.year && " — "}
-                        {item.year && (
-                          <span className="tabular-nums whitespace-nowrap">{item.year}</span>
-                        )}
-                        {(institution || item.year) && roleLabel && " · "}
-                        {roleLabel && <span>{roleLabel}</span>}
-                      </p>
-
-                      {highlights.length > 0 && (
-                        <p
-                          className={`text-[13px] leading-[1.65] text-[var(--muted)]/90 mt-2 max-w-[620px] line-clamp-2 ${
-                            isEven ? "ml-auto" : "ml-auto sm:ml-0"
-                          }`}
-                        >
-                          {highlights.join(" · ")}
+                      <div className="gsap-row-meta">
+                        <p className="text-[13px] sm:text-[14px] text-[var(--muted)] mt-2.5 text-pretty">
+                          {institution && (
+                            <span className="text-[var(--fg)]/80 font-medium">{institution}</span>
+                          )}
+                          {institution && item.year && " — "}
+                          {item.year && (
+                            <span className="tabular-nums whitespace-nowrap">{item.year}</span>
+                          )}
+                          {(institution || item.year) && roleLabel && " · "}
+                          {roleLabel && <span>{roleLabel}</span>}
                         </p>
-                      )}
+
+                        {highlights.length > 0 && (
+                          <p
+                            className={`text-[13px] leading-[1.65] text-[var(--muted)]/90 mt-2 max-w-[620px] line-clamp-2 ${
+                              isEven ? "ml-auto" : "ml-auto sm:ml-0"
+                            }`}
+                          >
+                            {highlights.join(" · ")}
+                          </p>
+                        )}
+                      </div>
                     </div>
                   </div>
+
+                  {/* Drawing Row Hairline */}
+                  <div
+                    aria-hidden="true"
+                    className="gsap-row-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+                  />
                 </article>
               );
             })}

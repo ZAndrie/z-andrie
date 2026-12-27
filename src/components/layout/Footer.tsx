@@ -52,8 +52,8 @@ export default function Footer() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 0.95,
-            ease: "power3.out",
+            duration: 1.05,
+            ease: "power4.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: footerRef.current,
@@ -65,12 +65,12 @@ export default function Footer() {
 
         gsap.fromTo(
           ".gsap-footer-col",
-          { opacity: 0, y: 22 },
+          { opacity: 0, y: 30 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.75,
-            stagger: 0.1,
+            duration: 0.85,
+            stagger: 0.12,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
@@ -81,19 +81,20 @@ export default function Footer() {
           }
         );
 
-        // Sculptural scrubbed rise on the monumental footer wordmark
+        // Weighted sculptural scrubbed curtain rise + subtle kerning settle on monumental wordmark
         gsap.fromTo(
           ".gsap-footer-wordmark",
-          { y: 44, opacity: 0.28 },
+          { yPercent: 72, opacity: 0.18, letterSpacing: "0.005em" },
           {
-            y: 0,
-            opacity: 0.9,
+            yPercent: 0,
+            opacity: 0.92,
+            letterSpacing: "-0.035em",
             ease: "none",
             scrollTrigger: {
               trigger: ".gsap-footer-wordmark-wrap",
               start: "top bottom",
               end: "bottom bottom",
-              scrub: true,
+              scrub: 0.65,
             },
           }
         );

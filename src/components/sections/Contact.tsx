@@ -26,16 +26,19 @@ export default function Contact() {
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
+
       mm.add("(prefers-reduced-motion: no-preference)", () => {
+        // Curtain mask rise for the giant inverted headline
         gsap.fromTo(
           ".gsap-contact-title",
-          { opacity: 0, y: 40 },
+          { clipPath: "inset(0 0 100% 0)", y: 58, opacity: 0.2 },
           {
-            opacity: 1,
+            clipPath: "inset(0 0 0% 0)",
             y: 0,
-            duration: 0.9,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
+            opacity: 1,
+            duration: 1.05,
+            ease: "power4.out",
+            clearProps: "transform,opacity,clipPath",
             scrollTrigger: {
               trigger: sectionRef.current,
               start: "top 88%",
@@ -46,18 +49,36 @@ export default function Contact() {
 
         gsap.fromTo(
           ".gsap-contact-item",
-          { opacity: 0, y: 24 },
+          { opacity: 0, y: 28 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.75,
-            stagger: 0.08,
+            duration: 0.85,
+            stagger: 0.09,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: sectionRef.current,
               start: "top 86%",
               once: true,
+            },
+          }
+        );
+      });
+
+      // Desktop-only gentle vertical depth separation between CTA headline and form
+      mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-contact-cta-plane",
+          { y: 28 },
+          {
+            y: -16,
+            ease: "none",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top bottom",
+              end: "bottom top",
+              scrub: 0.65,
             },
           }
         );
@@ -178,7 +199,7 @@ export default function Contact() {
       <div className="max-w-[1160px] mx-auto">
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left: Bold Inverted Call to Action & Direct Contacts */}
-          <div className="lg:col-span-7">
+          <div className="gsap-contact-cta-plane lg:col-span-7 will-change-transform">
             <h2 className="gsap-contact-title font-display text-[clamp(2.4rem,8vw,5.2rem)] leading-[0.98] tracking-[-0.03em] uppercase text-[var(--footer-fg)]">
               Let&apos;s start!
             </h2>
