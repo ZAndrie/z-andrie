@@ -190,12 +190,12 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.05,
-            ease: "power4.out",
+            duration: 0.55,
+            ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: skillsSectionRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -203,16 +203,16 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
         gsap.fromTo(
           ".gsap-skills-head",
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 10 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.7,
+            duration: 0.42,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: skillsSectionRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -220,18 +220,18 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
         gsap.fromTo(
           ".gsap-skill-title",
-          { clipPath: "inset(0 0 100% 0)", y: 36, opacity: 0.2 },
+          { clipPath: "inset(0 0 100% 0)", y: 24, opacity: 0.25 },
           {
             clipPath: "inset(0 0 0% 0)",
             y: 0,
             opacity: 1,
-            duration: 0.95,
-            stagger: 0.14,
-            ease: "power4.out",
+            duration: 0.52,
+            stagger: 0.06,
+            ease: "power3.out",
             clearProps: "transform,opacity,clipPath",
             scrollTrigger: {
               trigger: skillsSectionRef.current,
-              start: "top 86%",
+              start: "top 96%",
               once: true,
             },
           }
@@ -239,24 +239,24 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
         gsap.fromTo(
           ".gsap-skill-pillar",
-          { opacity: 0, y: 40 },
+          { opacity: 0.2, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.9,
-            stagger: 0.14,
+            duration: 0.5,
+            stagger: 0.06,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: skillsSectionRef.current,
-              start: "top 86%",
+              start: "top 96%",
               once: true,
             },
           }
         );
       });
 
-      // Desktop-only subtle stepped vertical cascade across the 3 skill columns
+      // Desktop-only 1:1 scroll-locked stepped vertical cascade across the 3 skill columns
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         const tracks = gsap.utils.toArray<HTMLElement>(".gsap-skill-track");
         tracks.forEach((track, i) => {
@@ -272,7 +272,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                 trigger: skillsSectionRef.current,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 0.65,
+                scrub: true,
               },
             }
           );
@@ -293,12 +293,12 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.05,
-            ease: "power4.out",
+            duration: 0.55,
+            ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: expertiseSectionRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -306,16 +306,16 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
         gsap.fromTo(
           ".gsap-exp-head",
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 10 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.7,
+            duration: 0.42,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: expertiseSectionRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -330,7 +330,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           const tl = gsap.timeline({
             scrollTrigger: {
               trigger: row,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           });
@@ -338,12 +338,12 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           if (num) {
             tl.fromTo(
               num,
-              { opacity: 0, y: 26, scale: 0.92 },
+              { opacity: 0.2, y: 18, scale: 0.95 },
               {
                 opacity: 1,
                 y: 0,
                 scale: 1,
-                duration: 0.9,
+                duration: 0.48,
                 ease: "power3.out",
                 clearProps: "transform,opacity",
               },
@@ -354,31 +354,31 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           if (title) {
             tl.fromTo(
               title,
-              { clipPath: "inset(0 0 100% 0)", y: 44, opacity: 0.2 },
+              { clipPath: "inset(0 0 100% 0)", y: 28, opacity: 0.25 },
               {
                 clipPath: "inset(0 0 0% 0)",
                 y: 0,
                 opacity: 1,
-                duration: 0.95,
-                ease: "power4.out",
+                duration: 0.52,
+                ease: "power3.out",
                 clearProps: "transform,opacity,clipPath",
               },
-              0.05
+              0.02
             );
           }
 
           if (meta) {
             tl.fromTo(
               meta,
-              { opacity: 0, y: 16 },
+              { opacity: 0, y: 12 },
               {
                 opacity: 1,
                 y: 0,
-                duration: 0.75,
+                duration: 0.45,
                 ease: "power3.out",
                 clearProps: "transform,opacity",
               },
-              0.16
+              0.06
             );
           }
 
@@ -388,11 +388,11 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
               { scaleX: 0 },
               {
                 scaleX: 1,
-                duration: 1.0,
-                ease: "power4.out",
+                duration: 0.55,
+                ease: "power3.out",
                 clearProps: "transform",
               },
-              0.08
+              0.03
             );
           }
         });
@@ -415,7 +415,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   trigger: row,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.65,
+                  scrub: true,
                 },
               }
             );
@@ -432,7 +432,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   trigger: row,
                   start: "top bottom",
                   end: "bottom top",
-                  scrub: 0.65,
+                  scrub: true,
                 },
               }
             );
@@ -456,13 +456,13 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           if (inner) {
             gsap.fromTo(
               inner,
-              { opacity: 0, y: 32 },
+              { opacity: 0, y: 20 },
               {
                 opacity: 1,
                 y: 0,
-                duration: 0.75,
-                delay: i * 0.08,
-                ease: "power4.out",
+                duration: 0.45,
+                delay: i * 0.04,
+                ease: "power3.out",
                 clearProps: "transform,opacity",
               }
             );
@@ -473,9 +473,9 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
               { scaleX: 0 },
               {
                 scaleX: 1,
-                duration: 0.85,
-                delay: i * 0.08,
-                ease: "power4.out",
+                duration: 0.5,
+                delay: i * 0.04,
+                ease: "power3.out",
                 clearProps: "transform",
               }
             );

@@ -83,12 +83,12 @@ export default function SmoothScroll() {
     if (reduce) return;
 
     const lenis = new Lenis({
-      duration: 0.95,
+      duration: 0.65,
       easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
       orientation: "vertical",
       gestureOrientation: "vertical",
       smoothWheel: true,
-      wheelMultiplier: 1.0,
+      wheelMultiplier: 1.05,
       touchMultiplier: 1.2,
       syncTouch: false,
     });

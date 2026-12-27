@@ -37,12 +37,12 @@ export default function Certificates({
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.05,
-            ease: "power4.out",
+            duration: 0.55,
+            ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -50,16 +50,16 @@ export default function Certificates({
 
         gsap.fromTo(
           ".gsap-cert-head",
-          { opacity: 0, y: 14 },
+          { opacity: 0, y: 10 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.7,
+            duration: 0.42,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -74,19 +74,19 @@ export default function Certificates({
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Gallery aperture wipe reveal on each certificate image frame
+        // Snappy gallery aperture wipe reveal on each certificate image frame
         gsap.fromTo(
           ".gsap-cert-frame",
           { clipPath: "inset(100% 0 0 0)" },
           {
             clipPath: "inset(0% 0 0 0)",
-            duration: 1.0,
-            stagger: 0.14,
-            ease: "power4.out",
+            duration: 0.56,
+            stagger: 0.06,
+            ease: "power3.out",
             clearProps: "clipPath",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 88%",
+              start: "top 96%",
               once: true,
             },
           }
@@ -95,23 +95,23 @@ export default function Certificates({
         // Text metadata staggered rise
         gsap.fromTo(
           ".gsap-cert-copy",
-          { opacity: 0, y: 24 },
+          { opacity: 0.2, y: 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
-            stagger: 0.14,
+            duration: 0.48,
+            stagger: 0.06,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: sectionRef.current,
-              start: "top 88%",
+              start: "top 96%",
               once: true,
             },
           }
         );
 
-        // Continuous inner-frame photographic vertical parallax
+        // 1:1 scroll-locked inner-frame photographic vertical parallax
         gsap.utils.toArray<HTMLElement>(".gsap-cert-parallax").forEach((imgWrap) => {
           gsap.fromTo(
             imgWrap,
@@ -123,14 +123,14 @@ export default function Certificates({
                 trigger: imgWrap,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 0.65,
+                scrub: true,
               },
             }
           );
         });
       });
 
-      // Desktop-only subtle stepped vertical depth cascade across the 3 gallery columns
+      // Desktop-only 1:1 stepped vertical depth cascade across the 3 gallery columns
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.utils.toArray<HTMLElement>(".gsap-cert-track").forEach((card, i) => {
           const fromY = 12 + i * 18;
@@ -145,7 +145,7 @@ export default function Certificates({
                 trigger: sectionRef.current,
                 start: "top bottom",
                 end: "bottom top",
-                scrub: 0.65,
+                scrub: true,
               },
             }
           );

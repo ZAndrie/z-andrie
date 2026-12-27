@@ -52,12 +52,12 @@ export default function Footer() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.05,
-            ease: "power4.out",
+            duration: 0.55,
+            ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: footerRef.current,
-              start: "top 92%",
+              start: "top 98%",
               once: true,
             },
           }
@@ -65,26 +65,26 @@ export default function Footer() {
 
         gsap.fromTo(
           ".gsap-footer-col",
-          { opacity: 0, y: 30 },
+          { opacity: 0.2, y: 18 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.85,
-            stagger: 0.12,
+            duration: 0.48,
+            stagger: 0.05,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
               trigger: footerRef.current,
-              start: "top 90%",
+              start: "top 98%",
               once: true,
             },
           }
         );
 
-        // Weighted sculptural scrubbed curtain rise + subtle kerning settle on monumental wordmark
+        // 1:1 scroll-locked curtain rise + subtle kerning settle on monumental wordmark
         gsap.fromTo(
           ".gsap-footer-wordmark",
-          { yPercent: 72, opacity: 0.18, letterSpacing: "0.005em" },
+          { yPercent: 68, opacity: 0.2, letterSpacing: "0.005em" },
           {
             yPercent: 0,
             opacity: 0.92,
@@ -94,7 +94,7 @@ export default function Footer() {
               trigger: ".gsap-footer-wordmark-wrap",
               start: "top bottom",
               end: "bottom bottom",
-              scrub: 0.65,
+              scrub: true,
             },
           }
         );

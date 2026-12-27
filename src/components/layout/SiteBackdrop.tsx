@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 
 /**
  * Persistent full-system monochrome nature backdrop (misty mountain ridge & forest).
- * Smooth damped scroll parallax + slow atmospheric scale breathing across the portfolio,
+ * 1:1 frame-locked GPU scroll parallax (no extra lerp delay on top of Lenis),
  * adapting between airy morning mist (Light mode) and nocturnal moonlit mountains (Dark mode).
  */
 export default function SiteBackdrop() {
@@ -22,50 +22,27 @@ export default function SiteBackdrop() {
     const wrap = imgWrapRef.current;
     if (!wrap) return;
 
-    let targetProgress = 0;
-    let currentProgress = 0;
     let rafId: number | null = null;
 
-    const getScrollProgress = () => {
+    const sync = () => {
+      rafId = null;
       const maxScroll = Math.max(
         1,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      return Math.max(0, Math.min(1, window.scrollY / maxScroll));
-    };
-
-    const render = (p: number) => {
-      const shiftY = (0.5 - p) * 140;
-      const scale = 1.09 + p * 0.09;
-      wrap.style.transform = `translate3d(0, ${shiftY.toFixed(2)}px, 0) scale(${scale.toFixed(4)})`;
-    };
-
-    const tick = () => {
-      const diff = targetProgress - currentProgress;
-      currentProgress += diff * 0.1;
-      render(currentProgress);
-
-      if (Math.abs(diff) > 0.0004) {
-        rafId = window.requestAnimationFrame(tick);
-      } else {
-        currentProgress = targetProgress;
-        render(currentProgress);
-        rafId = null;
-      }
+      const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
+      const shiftY = (0.5 - progress) * 140;
+      const scale = 1.09 + progress * 0.09;
+      wrap.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
     };
 
     const onScroll = () => {
-      targetProgress = getScrollProgress();
       if (rafId === null) {
-        rafId = window.requestAnimationFrame(tick);
+        rafId = window.requestAnimationFrame(sync);
       }
     };
 
-    // Sync initial frame without jump
-    targetProgress = getScrollProgress();
-    currentProgress = targetProgress;
-    render(currentProgress);
-
+    sync();
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", onScroll, { passive: true });
     return () => {

@@ -27,31 +27,31 @@ export default function Hero() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const tl = gsap.timeline({ defaults: { ease: "power4.out" } });
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
         tl.fromTo(
           ".gsap-hero-line",
-          { clipPath: "inset(0 0 100% 0)", y: 54, opacity: 0.2 },
+          { clipPath: "inset(0 0 100% 0)", y: 40, opacity: 0.25 },
           {
             clipPath: "inset(0 0 0% 0)",
             y: 0,
             opacity: 1,
-            stagger: 0.11,
-            duration: 1.0,
+            stagger: 0.07,
+            duration: 0.72,
             clearProps: "transform,opacity,clipPath",
           }
         ).fromTo(
           ".gsap-hero-bottom",
-          { opacity: 0, y: 20 },
+          { opacity: 0, y: 16 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.75,
+            duration: 0.55,
             clearProps: "transform,opacity",
           },
-          "-=0.5"
+          "-=0.4"
         );
 
-        // Weighted vertical lift, soft scale settle & fade as About rises in
+        // 1:1 scroll-locked vertical lift & soft scale settle as About rises in
         gsap.to(".gsap-hero-stage", {
           y: -92,
           scale: 0.94,
@@ -61,7 +61,7 @@ export default function Hero() {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.5,
+            scrub: true,
           },
         });
 
@@ -73,12 +73,12 @@ export default function Hero() {
             trigger: containerRef.current,
             start: "top top",
             end: "70% top",
-            scrub: 0.5,
+            scrub: true,
           },
         });
       });
 
-      // Desktop-only opposing horizontal kinetic typography drift per headline line
+      // Desktop-only 1:1 opposing horizontal kinetic typography drift per headline line
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.to(".gsap-hero-parallax-0", {
           x: -95,
@@ -87,7 +87,7 @@ export default function Hero() {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.55,
+            scrub: true,
           },
         });
         gsap.to(".gsap-hero-parallax-1", {
@@ -97,7 +97,7 @@ export default function Hero() {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.55,
+            scrub: true,
           },
         });
         gsap.to(".gsap-hero-parallax-2", {
@@ -107,7 +107,7 @@ export default function Hero() {
             trigger: containerRef.current,
             start: "top top",
             end: "bottom top",
-            scrub: 0.55,
+            scrub: true,
           },
         });
       });

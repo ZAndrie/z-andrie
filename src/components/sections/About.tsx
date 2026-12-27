@@ -18,21 +18,21 @@ export default function About() {
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Baseline curtain mask reveal for the editorial greeting & lead copy
+        // Snappy baseline curtain mask reveal starting as soon as About enters viewport
         gsap.fromTo(
           ".gsap-about-curtain",
-          { clipPath: "inset(0 0 100% 0)", y: 42, opacity: 0.15 },
+          { clipPath: "inset(0 0 100% 0)", y: 28, opacity: 0.25 },
           {
             clipPath: "inset(0 0 0% 0)",
             y: 0,
             opacity: 1,
-            duration: 1.0,
-            stagger: 0.14,
-            ease: "power4.out",
+            duration: 0.52,
+            stagger: 0.06,
+            ease: "power3.out",
             clearProps: "transform,opacity,clipPath",
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 86%",
+              start: "top 96%",
               once: true,
             },
           }
@@ -41,15 +41,15 @@ export default function About() {
         // Portrait entrance fade
         gsap.fromTo(
           ".gsap-about-portrait-wrap",
-          { opacity: 0 },
+          { opacity: 0.2 },
           {
             opacity: 1,
-            duration: 0.9,
-            ease: "power3.out",
+            duration: 0.48,
+            ease: "power2.out",
             clearProps: "opacity",
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 86%",
+              start: "top 96%",
               once: true,
             },
           }
@@ -61,21 +61,21 @@ export default function About() {
           { scaleX: 0 },
           {
             scaleX: 1,
-            duration: 1.1,
-            ease: "power4.out",
+            duration: 0.6,
+            ease: "power3.out",
             clearProps: "transform",
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 82%",
+              start: "top 92%",
               once: true,
             },
           }
         );
 
-        // Weighted portrait rise emerging smoothly out of the bottom hairline
+        // 1:1 scroll-locked portrait rise emerging cleanly out of the bottom hairline
         gsap.fromTo(
           ".gsap-about-portrait",
-          { y: 64, scale: 0.965 },
+          { y: 60, scale: 0.965 },
           {
             y: 0,
             scale: 1,
@@ -84,25 +84,25 @@ export default function About() {
               trigger: containerRef.current,
               start: "top bottom",
               end: "center 55%",
-              scrub: 0.6,
+              scrub: true,
             },
           }
         );
       });
 
-      // Desktop-only gentle multi-plane vertical depth between text column and portrait
+      // Desktop-only 1:1 multi-plane vertical depth between text column and portrait
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           ".gsap-about-copy-plane",
-          { y: 38 },
+          { y: 36 },
           {
-            y: -26,
+            y: -24,
             ease: "none",
             scrollTrigger: {
               trigger: containerRef.current,
               start: "top bottom",
               end: "bottom top",
-              scrub: 0.6,
+              scrub: true,
             },
           }
         );
