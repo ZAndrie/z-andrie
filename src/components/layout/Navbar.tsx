@@ -139,36 +139,37 @@ export default function Navbar() {
               : "w-[92px] sm:w-[112px] h-[44px] sm:h-[46px] rounded-[999px] overflow-hidden"
           }`}
         >
-          {/* Toggle Bar inside the Morphing Surface */}
-          <button
-            type="button"
-            onClick={() => setOpen((prev) => !prev)}
-            aria-expanded={open}
-            aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-            className={`w-full flex items-center justify-between cursor-pointer text-[12px] sm:text-[13px] tracking-[-0.01em] transition-all duration-300 ${
-              open ? "px-6 sm:px-7 pt-5 pb-2.5 min-h-[52px]" : "h-[44px] sm:h-[46px] px-4 sm:px-5"
-            }`}
-          >
-            <span className="relative inline-block overflow-hidden h-[1.25em] leading-[1.25em]">
-              <span
-                className={`flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                  open ? "-translate-y-1/2" : "translate-y-0"
-                }`}
-              >
-                <span>open</span>
-                <span>close</span>
-              </span>
-            </span>
-
-            <span
-              aria-hidden="true"
-              className={`text-[18px] leading-none font-light inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                open ? "rotate-45" : "rotate-0"
+          {/* Top Control: Full 'open +' pill when closed -> Single top-right '×' close button when open */}
+          <div className={open ? "flex items-center justify-end px-4 sm:px-5 pt-3 pb-0.5" : "w-full"}>
+            <button
+              type="button"
+              onClick={() => setOpen((prev) => !prev)}
+              aria-expanded={open}
+              aria-label={open ? "Close navigation menu" : "Open navigation menu"}
+              className={`flex items-center cursor-pointer text-[12px] sm:text-[13px] tracking-[-0.01em] transition-all duration-300 ${
+                open
+                  ? "w-11 h-11 rounded-full justify-center hover:opacity-65"
+                  : "w-full h-[44px] sm:h-[46px] px-4 sm:px-5 justify-between"
               }`}
             >
-              +
-            </span>
-          </button>
+              <span
+                className={`overflow-hidden transition-all duration-300 ${
+                  open ? "w-0 opacity-0" : "w-auto opacity-100"
+                }`}
+              >
+                open
+              </span>
+
+              <span
+                aria-hidden="true"
+                className={`leading-none font-light inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                  open ? "text-[22px] rotate-45" : "text-[18px] rotate-0"
+                }`}
+              >
+                +
+              </span>
+            </button>
+          </div>
 
           {/* Expanded Navigation Links */}
           <nav
