@@ -3,6 +3,7 @@ import {
   About,
   Portfolio,
   Expertise,
+  Affiliates,
   Certificates,
   BlogSection,
   Contact,
@@ -10,6 +11,7 @@ import {
 import {
   fetchGitHubProjects,
   fetchGitHubExpertise,
+  fetchGitHubAffiliates,
   fetchGitHubCertificates,
   fetchGitHubBlogPosts,
 } from "@/lib/github";
@@ -17,9 +19,10 @@ import {
 export const revalidate = 0;
 
 export default async function Home() {
-  const [projects, expertise, certificates, posts] = await Promise.all([
+  const [projects, expertise, affiliates, certificates, posts] = await Promise.all([
     fetchGitHubProjects(),
     fetchGitHubExpertise(),
+    fetchGitHubAffiliates(),
     fetchGitHubCertificates(),
     fetchGitHubBlogPosts(),
   ]);
@@ -30,6 +33,7 @@ export default async function Home() {
       <About />
       <Portfolio projects={projects} />
       <Expertise initialItems={expertise} />
+      <Affiliates initialItems={affiliates} />
       <Certificates certificates={certificates} />
       <BlogSection posts={posts} />
       <Contact />

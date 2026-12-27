@@ -6,6 +6,7 @@ import {
   Award,
   MessageSquare,
   Briefcase,
+  Users,
   GitBranch,
   ShieldCheck,
   Activity,
@@ -17,22 +18,25 @@ import {
   fetchGitHubCertificates,
   fetchGitHubBlogPosts,
   fetchGitHubExpertise,
+  fetchGitHubAffiliates,
 } from "@/lib/github";
 
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
-  const [projects, certificates, blogPosts, expertise] = await Promise.all([
+  const [projects, certificates, blogPosts, expertise, affiliates] = await Promise.all([
     fetchGitHubProjects(),
     fetchGitHubCertificates(),
     fetchGitHubBlogPosts(),
     fetchGitHubExpertise(),
+    fetchGitHubAffiliates(undefined, true, false),
   ]);
 
   const projectsCount = projects.length;
   const postsCount = blogPosts.length;
   const certificatesCount = certificates.length;
   const expertiseCount = expertise.length;
+  const affiliatesCount = affiliates.length;
 
   const cards = [
     {
@@ -46,16 +50,6 @@ export default async function AdminDashboard() {
       icon: <FolderKanban size={22} className="text-[var(--color-primary)]" />,
     },
     {
-      sector: "SEC-04",
-      title: "CREDENTIALS ARCHIVE",
-      desc: "Verified academic honors, certifications, and engineering diplomas.",
-      count: certificatesCount,
-      unit: "AWARDS & CERTS",
-      href: "/admin/certificates",
-      btnText: "MANAGE CREDENTIALS",
-      icon: <Award size={22} className="text-[var(--color-primary)]" />,
-    },
-    {
       sector: "SEC-03",
       title: "EXPERTISE TREE",
       desc: "Architectural skill pillars, education milestones, and career trajectory.",
@@ -66,7 +60,27 @@ export default async function AdminDashboard() {
       icon: <Briefcase size={22} className="text-[var(--color-primary)]" />,
     },
     {
+      sector: "SEC-04",
+      title: "AFFILIATES & ROLES",
+      desc: "Organizational positions, club leadership, and institutional affiliations synced to affiliates/affiliates.json.",
+      count: affiliatesCount,
+      unit: "AFFILIATIONS",
+      href: "/admin/affiliates",
+      btnText: "MANAGE AFFILIATES",
+      icon: <Users size={22} className="text-[var(--color-primary)]" />,
+    },
+    {
       sector: "SEC-05",
+      title: "CREDENTIALS ARCHIVE",
+      desc: "Verified academic honors, certifications, and engineering diplomas.",
+      count: certificatesCount,
+      unit: "AWARDS & CERTS",
+      href: "/admin/certificates",
+      btnText: "MANAGE CREDENTIALS",
+      icon: <Award size={22} className="text-[var(--color-primary)]" />,
+    },
+    {
+      sector: "SEC-06",
       title: "DEVLOGS & FIELD NOTES",
       desc: "Published engineering logs, project postmortems, and release updates.",
       count: postsCount,
@@ -76,7 +90,7 @@ export default async function AdminDashboard() {
       icon: <FileText size={22} className="text-[var(--color-primary)]" />,
     },
     {
-      sector: "SEC-06",
+      sector: "SEC-07",
       title: "COMMS & DISPATCH",
       desc: "Direct contact transmissions routed securely to your verified Gmail.",
       count: "ONLINE",

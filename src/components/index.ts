@@ -3,6 +3,7 @@ export { default as Hero } from "./sections/Hero";
 export { default as About } from "./sections/About";
 export { default as Portfolio } from "./sections/Portfolio";
 export { default as Expertise } from "./sections/Expertise";
+export { default as Affiliates } from "./sections/Affiliates";
 export { default as Certificates } from "./sections/Certificates";
 export { default as BlogSection } from "./sections/BlogSection";
 export { default as Contact } from "./sections/Contact";

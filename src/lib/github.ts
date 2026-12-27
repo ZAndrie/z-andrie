@@ -72,6 +72,18 @@ export interface GitHubExpertiseItem {
   spotlightWord?: string;
 }
 
+export interface GitHubAffiliateItem {
+  id: string;
+  organization: string;
+  position: string;
+  period: string;
+  location?: string;
+  description?: string;
+  url?: string;
+  status?: string;
+  order?: number;
+}
+
 interface RawGitHubRepo {
   id: number;
   name: string;
@@ -954,6 +966,138 @@ function getDefaultExpertiseItems(): GitHubExpertiseItem[] {
       year: "2023 — 2027",
       percentage: "100%",
       order: 10,
+    },
+  ];
+}
+
+// ==========================================
+// 5. AFFILIATES & POSITIONS (From GitHub Repository)
+// ==========================================
+export async function fetchGitHubAffiliates(
+  customUsername?: string,
+  bypassCache: boolean = false,
+  useFallback: boolean = true
+): Promise<GitHubAffiliateItem[]> {
+  const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
+  const contentRepo = getContentRepoName();
+  const repoCandidates = Array.from(new Set([contentRepo, "portfolio-contents"]));
+  const cacheOption = bypassCache ? { cache: "no-store" as const } : { next: { revalidate: 60 } };
+
+  const normalizeItems = (raw: unknown[]): GitHubAffiliateItem[] =>
+    raw
+      .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === "object"))
+      .map((item, idx) => ({
+        id: String(item.id || `aff-${idx + 1}`),
+        organization: String(item.organization || item.affiliate || item.institution || ""),
+        position: String(item.position || item.role || item.title || ""),
+        period: String(item.period || item.year || item.tenure || ""),
+        location: item.location ? String(item.location) : undefined,
+        description: item.description
+          ? String(item.description)
+          : item.desc
+          ? String(item.desc)
+          : undefined,
+        url: item.url ? String(item.url) : undefined,
+        status: item.status ? String(item.status) : undefined,
+        order: typeof item.order === "number" ? item.order : idx + 1,
+      }))
+      .filter((item) => item.organization.trim() !== "" || item.position.trim() !== "")
+      .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
+
+  // 1. Fast direct raw fetch from ZAndrie/portfolio-contents/affiliates/affiliates.json
+  try {
+    const rawRes = await fetch(
+      `https://raw.githubusercontent.com/${username}/portfolio-contents/main/affiliates/affiliates.json`,
+      cacheOption
+    );
+    if (rawRes.ok) {
+      const data = await rawRes.json();
+      if (Array.isArray(data)) {
+        const normalized = normalizeItems(data);
+        if (normalized.length > 0 || !useFallback) return normalized;
+      }
+    }
+  } catch {
+    // continue to API fallback
+  }
+
+  // 2. Fallback to GitHub Contents API (supports affiliates/ subfolder or root JSON)
+  for (const repoName of repoCandidates) {
+    try {
+      try {
+        const subRes = await fetch(
+          `https://api.github.com/repos/${username}/${repoName}/contents/affiliates`,
+          { headers: getHeaders(), ...cacheOption }
+        );
+        if (subRes.ok) {
+          const subContents: GitHubContentItem[] = await subRes.json();
+          if (Array.isArray(subContents)) {
+            const jsonFile = subContents.find(
+              (c) =>
+                c.name.toLowerCase() === "affiliates.json" ||
+                c.name.toLowerCase() === "affiliations.json" ||
+                c.name.toLowerCase() === "data.json"
+            );
+            if (jsonFile && jsonFile.download_url) {
+              const jsonRes = await fetch(jsonFile.download_url, { ...cacheOption });
+              if (jsonRes.ok) {
+                const data = await jsonRes.json();
+                if (Array.isArray(data)) {
+                  const normalized = normalizeItems(data);
+                  if (normalized.length > 0 || !useFallback) return normalized;
+                }
+              }
+            }
+          }
+        }
+      } catch {
+        // continue
+      }
+
+      const rootRes = await fetch(
+        `https://api.github.com/repos/${username}/${repoName}/contents`,
+        { headers: getHeaders(), ...cacheOption }
+      );
+      if (rootRes.ok) {
+        const contents: GitHubContentItem[] = await rootRes.json();
+        if (Array.isArray(contents)) {
+          const jsonFile = contents.find(
+            (c) =>
+              c.name.toLowerCase() === "affiliates.json" ||
+              c.name.toLowerCase() === "affiliations.json"
+          );
+          if (jsonFile && jsonFile.download_url) {
+            const jsonRes = await fetch(jsonFile.download_url, { ...cacheOption });
+            if (jsonRes.ok) {
+              const data = await jsonRes.json();
+              if (Array.isArray(data)) {
+                const normalized = normalizeItems(data);
+                if (normalized.length > 0 || !useFallback) return normalized;
+              }
+            }
+          }
+        }
+      }
+    } catch (err) {
+      console.error(`Error fetching affiliates from repo ${repoName}:`, err);
+    }
+  }
+
+  return useFallback ? getDefaultAffiliateItems() : [];
+}
+
+function getDefaultAffiliateItems(): GitHubAffiliateItem[] {
+  return [
+    {
+      id: "aff-default-1",
+      organization: "Cor Jesu College — IT Laboratories",
+      position: "IT Lab Student Assistant",
+      period: "2023 — 2027",
+      location: "Digos City, Philippines",
+      description:
+        "Supporting campus computing facilities, maintaining workstation readiness, and assisting BSIT students across laboratory sessions.",
+      status: "Active",
+      order: 1,
     },
   ];
 }

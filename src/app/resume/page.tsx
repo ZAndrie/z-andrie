@@ -2,8 +2,10 @@ import type { Metadata } from "next";
 import {
   fetchGitHubProjects,
   fetchGitHubExpertise,
+  fetchGitHubAffiliates,
   fetchGitHubCertificates,
   type GitHubExpertiseItem,
+  type GitHubAffiliateItem,
   type GitHubProject,
   type GitHubCertificate,
 } from "@/lib/github";
@@ -60,9 +62,10 @@ function cleanHostLabel(url: string): string {
 }
 
 export default async function ResumePage() {
-  const [projects, expertise, certificates] = await Promise.all([
+  const [projects, expertise, affiliates, certificates] = await Promise.all([
     fetchGitHubProjects().catch(() => [] as GitHubProject[]),
     fetchGitHubExpertise().catch(() => [] as GitHubExpertiseItem[]),
+    fetchGitHubAffiliates(undefined, false, false).catch(() => [] as GitHubAffiliateItem[]),
     fetchGitHubCertificates().catch(() => [] as GitHubCertificate[]),
   ]);
 
@@ -347,11 +350,43 @@ export default async function ResumePage() {
           </div>
         </section>
 
-        {/* ── 06 CREDENTIALS ── */}
+        {/* ── AFFILIATIONS (Live from affiliates/affiliates.json) ── */}
+        {affiliates.length > 0 && (
+          <section className="py-8 border-b border-[var(--border)] print:border-[#dddddd] grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
+            <h2 className="md:col-span-3 text-[12px] uppercase tracking-[0.14em] text-[var(--muted)] print:text-[#555555] pt-1">
+              06 · Affiliations
+            </h2>
+            <div className="md:col-span-9 space-y-5">
+              {affiliates.map((aff) => (
+                <div key={aff.id} className="break-inside-avoid">
+                  <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                    <h3 className="font-display text-[21px] leading-[1.18] text-[var(--fg)] print:text-[#111111]">
+                      {aff.position}
+                    </h3>
+                    <span className="text-[12px] tabular-nums text-[var(--muted)] print:text-[#555555]">
+                      {aff.period}
+                    </span>
+                  </div>
+                  <p className="text-[13px] text-[var(--muted)] print:text-[#444444] mt-1">
+                    {aff.organization}
+                    {aff.location ? ` · ${aff.location}` : ""}
+                  </p>
+                  {aff.description && (
+                    <p className="text-[14px] leading-[1.65] text-[var(--fg)]/80 print:text-[#2b2b2b] mt-1.5">
+                      {aff.description}
+                    </p>
+                  )}
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {/* ── CREDENTIALS ── */}
         {certificates.length > 0 && (
           <section className="pt-8 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8">
             <h2 className="md:col-span-3 text-[12px] uppercase tracking-[0.14em] text-[var(--muted)] print:text-[#555555] pt-1">
-              06 · Credentials
+              {affiliates.length > 0 ? "07 · Credentials" : "06 · Credentials"}
             </h2>
             <div className="md:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
               {certificates.slice(0, 8).map((cert) => (

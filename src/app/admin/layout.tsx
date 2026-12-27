@@ -11,6 +11,7 @@ import {
   LogOut,
   Award,
   Briefcase,
+  Users,
   Terminal,
   ExternalLink,
   ShieldAlert,
@@ -44,21 +45,27 @@ export default function AdminLayout({
       icon: <Briefcase size={16} strokeWidth={2} />,
     },
     {
+      href: "/admin/affiliates",
+      label: "AFFILIATES & ROLES",
+      sector: "SEC-04",
+      icon: <Users size={16} strokeWidth={2} />,
+    },
+    {
       href: "/admin/certificates",
       label: "CREDENTIALS ARCHIVE",
-      sector: "SEC-04",
+      sector: "SEC-05",
       icon: <Award size={16} strokeWidth={2} />,
     },
     {
       href: "/admin/blog",
       label: "DEVLOGS & FIELD NOTES",
-      sector: "SEC-05",
+      sector: "SEC-06",
       icon: <FileText size={16} strokeWidth={2} />,
     },
     {
       href: "/admin/messages",
       label: "COMMS & INBOX",
-      sector: "SEC-06",
+      sector: "SEC-07",
       icon: <MessageSquare size={16} strokeWidth={2} />,
     },
   ];

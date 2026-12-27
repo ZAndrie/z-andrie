@@ -16,6 +16,7 @@ const MENU_LINKS = [
   { id: "about", name: "About", href: "/#about" },
   { id: "works", name: "Works", href: "/#works" },
   { id: "skills", name: "Skills", href: "/#skills" },
+  { id: "affiliates", name: "Affiliates", href: "/#affiliates" },
   { id: "certificates", name: "Credentials", href: "/#certificates" },
   { id: "blog", name: "Devlogs", href: "/#blog" },
   { id: "contact", name: "Contact", href: "/#contact" },
@@ -131,7 +132,7 @@ export default function Navbar() {
         <div
           className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
-              ? "w-[300px] sm:w-[340px] h-[440px] rounded-[28px]"
+              ? "w-[300px] sm:w-[340px] h-[484px] rounded-[28px]"
               : "w-[112px] h-[46px] rounded-[999px]"
           }`}
         >
