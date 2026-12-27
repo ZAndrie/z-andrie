@@ -2,6 +2,7 @@
 
 :root,
 html[data-theme="light"] {
+  color-scheme: light;
   --bg: #f7f7f7;
   --bg-elevated: #efefef;
   --bg-subtle: #e5e5e5;
@@ -17,6 +18,9 @@ html[data-theme="light"] {
   --footer-muted: #b0b0b0;
   --footer-border: rgba(247, 247, 247, 0.22);
   --outline-stroke: rgba(22, 22, 22, 0.44);
+  --scrollbar-track: #f7f7f7;
+  --scrollbar-thumb: rgba(22, 22, 22, 0.36);
+  --scrollbar-thumb-hover: #161616;
 
   /* Legacy aliases for admin / subpage compatibility */
   --color-primary: var(--fg);
@@ -29,6 +33,7 @@ html[data-theme="light"] {
 }
 
 html[data-theme="dark"] {
+  color-scheme: dark;
   --bg: #111111;
   --bg-elevated: #191919;
   --bg-subtle: #242424;
@@ -44,6 +49,9 @@ html[data-theme="dark"] {
   --footer-muted: #8a8a8a;
   --footer-border: rgba(243, 243, 243, 0.14);
   --outline-stroke: rgba(243, 243, 243, 0.26);
+  --scrollbar-track: #111111;
+  --scrollbar-thumb: rgba(243, 243, 243, 0.3);
+  --scrollbar-thumb-hover: #f3f3f3;
 
   /* Legacy aliases */
   --color-primary: var(--fg);
@@ -115,23 +123,62 @@ h2 {
   text-wrap: balance;
 }
 
-/* Clean, neutral scrollbar matching monochrome design */
+/* Architectural Monochrome Scrollbar (Admin, Modals, Inner Containers & Non-Desktop Fallback) */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
 ::-webkit-scrollbar-track {
-  background: transparent;
+  background: var(--scrollbar-track);
+}
+
+::-webkit-scrollbar-track:vertical {
+  border-left: 1px solid var(--border);
+}
+
+::-webkit-scrollbar-track:horizontal {
+  border-top: 1px solid var(--border);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border-strong);
+  background-color: var(--scrollbar-thumb);
+  border: 3px solid transparent;
+  background-clip: content-box;
   border-radius: 9999px;
 }
 
-::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: var(--scrollbar-thumb-hover);
+}
+
+::-webkit-scrollbar-corner {
+  background: var(--scrollbar-track);
+}
+
+@supports not selector(::-webkit-scrollbar) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) var(--scrollbar-track);
+  }
+}
+
+/* On desktop fine-pointer portfolio pages, hide the native root gutter so the
+   floating architectural <CustomScrollbar /> rail sits directly over the full-bleed backdrop */
+@media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+  html[data-custom-scrollbar="true"],
+  html[data-custom-scrollbar="true"] body {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  html[data-custom-scrollbar="true"]::-webkit-scrollbar,
+  html[data-custom-scrollbar="true"] body::-webkit-scrollbar {
+    display: none;
+    width: 0;
+    height: 0;
+  }
 }
 
 ::selection {

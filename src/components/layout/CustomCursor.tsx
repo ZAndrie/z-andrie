@@ -17,7 +17,7 @@ interface ClickRipple {
   alpha: number;
 }
 
-type CursorMode = "default" | "headline" | "link" | "view" | "text";
+type CursorMode = "default" | "headline" | "link" | "view" | "text" | "scrollbar";
 
 /**
  * Monochrome Editorial Custom Cursor:
@@ -125,6 +125,13 @@ export default function CustomCursor() {
           targetLensOpacity = 1;
           label.style.opacity = "0";
           break;
+        case "scrollbar":
+          targetSize = 10;
+          targetHaloSize = 24;
+          targetHaloOpacity = 0.25;
+          targetLensOpacity = 0.85;
+          label.style.opacity = "0";
+          break;
         case "text":
           targetSize = 6;
           targetHaloSize = 18;
@@ -146,6 +153,10 @@ export default function CustomCursor() {
     const detectMode = (target: HTMLElement | null) => {
       if (!target) {
         setMode("default");
+        return;
+      }
+      if (target.closest("[role='scrollbar']")) {
+        setMode("scrollbar");
         return;
       }
       if (target.closest("input, textarea, select, [contenteditable='true']")) {

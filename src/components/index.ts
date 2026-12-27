@@ -12,6 +12,7 @@ export { default as Contact } from "./sections/Contact";
 export { default as Navbar } from "./layout/Navbar";
 export { default as Footer } from "./layout/Footer";
 export { default as CustomCursor } from "./layout/CustomCursor";
+export { default as CustomScrollbar } from "./layout/CustomScrollbar";
 export { default as SmoothScroll } from "./layout/SmoothScroll";
 export { default as SitePreloader } from "./layout/SitePreloader";
 export { default as SiteBackdrop } from "./layout/SiteBackdrop";

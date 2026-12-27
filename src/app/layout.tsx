@@ -5,6 +5,7 @@ import {
   Navbar,
   Footer,
   CustomCursor,
+  CustomScrollbar,
   SmoothScroll,
   ScrollProgress,
   BackToTop,
@@ -12,6 +13,8 @@ import {
 } from "@/components";
 import { preloaderInitScript } from "@/lib/preloader";
 import { themeInitScript } from "@/lib/theme";
+
+const scrollbarInitScript = `try{var p=location.pathname||"";if(p.indexOf("/admin")!==0&&p.indexOf("/login")!==0){document.documentElement.dataset.customScrollbar="true";}}catch(e){}`;
 
 const inter = Inter({
   subsets: ["latin"],
@@ -132,12 +135,14 @@ export default function RootLayout({
           dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
         />
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
+        <script dangerouslySetInnerHTML={{ __html: scrollbarInitScript }} />
         <script dangerouslySetInnerHTML={{ __html: preloaderInitScript }} />
       </head>
       <body className="bg-[var(--bg)] text-[var(--fg)] font-sans antialiased flex flex-col min-h-[100dvh] overflow-x-clip relative">
         <SiteBackdrop />
         <SmoothScroll />
         <CustomCursor />
+        <CustomScrollbar />
         <ScrollProgress />
         <Navbar />
         <main className="flex-1 flex flex-col w-full overflow-x-clip relative z-10">
