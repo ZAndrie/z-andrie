@@ -124,9 +124,10 @@ export default function Navbar() {
 
         {/* Signature Morphing Pill -> Rounded Navigation Card */}
         <div
+          data-lenis-prevent
           className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
-              ? "w-[min(340px,calc(100vw-2rem))] h-[min(510px,calc(100dvh-2rem))] rounded-[28px] overflow-y-auto"
+              ? "w-[min(340px,calc(100vw-2rem))] h-[min(540px,calc(100dvh-2rem))] rounded-[28px] overflow-y-auto overscroll-contain no-scrollbar"
               : "w-[92px] sm:w-[112px] h-[44px] sm:h-[46px] rounded-[999px] overflow-hidden"
           }`}
         >
