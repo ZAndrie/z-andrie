@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useState, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -16,22 +16,24 @@ export default function Affiliates({
   initialItems?: GitHubAffiliateItem[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [showAll, setShowAll] = useState(false);
+
+  const visibleItems = showAll ? initialItems : initialItems.slice(0, 4);
 
   useGSAP(
     () => {
       gsap.fromTo(
         ".gsap-affiliate-row",
-        { opacity: 0, y: 18 },
+        { y: 18 },
         {
-          opacity: 1,
           y: 0,
-          duration: 0.7,
-          stagger: 0.08,
+          duration: 0.65,
+          stagger: 0.06,
           ease: "power3.out",
-          clearProps: "transform,opacity",
+          clearProps: "transform",
           scrollTrigger: {
             trigger: sectionRef.current,
-            start: "top 88%",
+            start: "top 92%",
             once: true,
           },
         }
@@ -60,75 +62,101 @@ export default function Affiliates({
           </span>
         </div>
 
-        {/* Clean Full-Width Architectural Roster */}
-        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
-          {initialItems.map((item, idx) => {
+        {/* Alternating Full-Width Editorial Rows matching Works */}
+        <div className="work-list divide-y divide-[var(--border)] border-b border-[var(--border)]">
+          {visibleItems.map((item, idx) => {
             const num = String(idx + 1).padStart(2, "0");
+            const isEven = idx % 2 === 0;
             const safeUrl =
               item.url && /^https?:\/\//i.test(item.url.trim()) ? item.url.trim() : null;
+
+            const rowContent = (
+              <div
+                className={`flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
+                  isEven ? "sm:flex-row" : "sm:flex-row-reverse"
+                }`}
+              >
+                {/* Giant Hollow Outlined Times New Roman Numeral */}
+                <span className="num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none">
+                  {num}
+                </span>
+
+                {/* Giant Solid Times New Roman Position Title & Organization Details */}
+                <div
+                  className={`min-w-0 flex-1 text-right ${
+                    isEven ? "sm:text-right" : "sm:text-left"
+                  }`}
+                >
+                  <h3 className="font-display text-[clamp(1.65rem,5.4vw,4.5rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words group-hover:italic transition-all">
+                    {item.position || item.organization}
+                  </h3>
+
+                  <p className="text-[13px] sm:text-[14px] text-[var(--muted)] mt-2.5 text-pretty">
+                    {item.organization && (
+                      <span className="text-[var(--fg)]/80 font-medium">{item.organization}</span>
+                    )}
+                    {item.organization && item.period && " — "}
+                    {item.period && (
+                      <span className="tabular-nums whitespace-nowrap">{item.period}</span>
+                    )}
+                    {(item.organization || item.period) && item.status && " · "}
+                    {item.status && <span>{item.status}</span>}
+                    {item.location && ` · ${item.location}`}
+                  </p>
+
+                  {item.description && (
+                    <p
+                      className={`text-[13px] leading-[1.65] text-[var(--muted)]/90 mt-2 max-w-[620px] line-clamp-2 ${
+                        isEven ? "ml-auto" : "ml-auto sm:ml-0"
+                      }`}
+                    >
+                      {item.description}
+                    </p>
+                  )}
+                </div>
+              </div>
+            );
+
+            if (safeUrl) {
+              return (
+                <a
+                  key={item.id || idx}
+                  href={safeUrl}
+                  target="_blank"
+                  rel="noreferrer"
+                  className="gsap-affiliate-row work-row group block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
+                >
+                  {rowContent}
+                </a>
+              );
+            }
 
             return (
               <article
                 key={item.id || idx}
-                className="gsap-affiliate-row group py-8 sm:py-10 md:py-11 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline"
+                className="gsap-affiliate-row work-row group py-7 sm:py-12 md:py-14 transition-opacity duration-300"
               >
-                {/* Index & Period */}
-                <div className="md:col-span-2 flex md:flex-col items-baseline justify-between md:justify-start gap-2 text-[12px] text-[var(--muted)] tabular-nums">
-                  <span>{num}</span>
-                  {item.period && (
-                    <span className="text-[13px] text-[var(--fg)]/75">{item.period}</span>
-                  )}
-                </div>
-
-                {/* Role & Organization */}
-                <div className="md:col-span-5">
-                  <h3 className="font-display text-[26px] sm:text-[34px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] break-words group-hover:italic transition-all">
-                    {item.position || item.organization}
-                  </h3>
-
-                  {item.organization && (
-                    <p className="text-[15px] font-medium text-[var(--fg)]/85 mt-2">
-                      {item.organization}
-                    </p>
-                  )}
-
-                  {(item.location || item.status) && (
-                    <p className="text-[12px] text-[var(--muted)] mt-1 flex flex-wrap items-center gap-x-2">
-                      {item.status && <span>{item.status}</span>}
-                      {item.status && item.location && (
-                        <span aria-hidden="true" className="opacity-45">
-                          ·
-                        </span>
-                      )}
-                      {item.location && <span>{item.location}</span>}
-                    </p>
-                  )}
-                </div>
-
-                {/* Scope / Responsibilities & Optional External Link */}
-                <div className="md:col-span-5 md:pt-1">
-                  {item.description && (
-                    <p className="text-[14px] sm:text-[15px] leading-[1.72] text-[var(--muted)]">
-                      {item.description}
-                    </p>
-                  )}
-
-                  {safeUrl && (
-                    <a
-                      href={safeUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="min-h-[44px] inline-flex items-center gap-1 mt-1 text-[13px] text-[var(--fg)]/80 hover:text-[var(--fg)] underline underline-offset-4 transition-colors"
-                    >
-                      <span>Visit organization</span>
-                      <span aria-hidden="true">↗</span>
-                    </a>
-                  )}
-                </div>
+                {rowContent}
               </article>
             );
           })}
         </div>
+
+        {/* Centered Matte Pill CTA matching Works */}
+        {initialItems.length > 4 && (
+          <div className="pt-12 sm:pt-14 flex justify-center">
+            <button
+              type="button"
+              onClick={() => setShowAll((prev) => !prev)}
+              data-magnetic
+              className="pill-cta min-h-[46px] cursor-pointer"
+            >
+              {showAll
+                ? "Show fewer affiliations"
+                : `All affiliations (${initialItems.length})`}
+            </button>
+          </div>
+        )}
       </div>
     </section>
   );

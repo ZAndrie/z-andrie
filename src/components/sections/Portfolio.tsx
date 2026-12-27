@@ -207,7 +207,7 @@ export default function Portfolio({
                 rel={href.startsWith("http") ? "noreferrer" : undefined}
                 onMouseEnter={() => setHoveredItem(item)}
                 onMouseLeave={() => setHoveredItem((curr) => (curr?.id === item.id ? null : curr))}
-                className="gsap-work-row work-row group block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer"
+                className="gsap-work-row work-row group block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
               >
                 <div
                   className={`flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${

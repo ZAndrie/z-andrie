@@ -158,14 +158,9 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     rawEdu.length + rawExp.length > 0 ? [...rawEdu, ...rawExp] : DEFAULT_MILESTONES;
 
   const [activeSkill, setActiveSkill] = useState(0);
-  const [activeMilestone, setActiveMilestone] = useState(0);
+  const [showAllMilestones, setShowAllMilestones] = useState(false);
 
-  const prevMilestone = () => {
-    setActiveMilestone((idx) => (idx === 0 ? milestones.length - 1 : idx - 1));
-  };
-  const nextMilestone = () => {
-    setActiveMilestone((idx) => (idx === milestones.length - 1 ? 0 : idx + 1));
-  };
+  const visibleMilestones = showAllMilestones ? milestones : milestones.slice(0, 4);
 
   // Dynamic horizontal accordion grid template (`2fr 1fr 1fr`, `1fr 2fr 1fr`, `1fr 1fr 2fr`)
   const gridCols = pillars
@@ -236,24 +231,30 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
         </div>
       </section>
 
-      {/* ── SECTION 2: EDITORIAL IN-PLACE FADE SLIDER FOR TRAJECTORY ── */}
+      {/* ── SECTION 2: ALTERNATING EDITORIAL ROWS FOR EDUCATION & EXPERIENCE (MATCHING WORKS) ── */}
       <section
         id="expertise"
         className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
       >
         <div className="max-w-[1160px] mx-auto">
-          <div className="pb-4 mb-10 sm:mb-14 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
+          {/* Quiet Micro-Label + Hairline */}
+          <div className="pb-4 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
             <span>Education &amp; experience</span>
             <span className="tabular-nums">
-              {String(activeMilestone + 1).padStart(2, "0")} /{" "}
-              {String(milestones.length).padStart(2, "0")}
+              {String(milestones.length).padStart(2, "0")}{" "}
+              {milestones.length === 1 ? "record" : "records"}
             </span>
           </div>
 
-          {/* In-Place Cross-Fade Single-Cell Grid */}
-          <div className="grid">
-            {milestones.map((item, idx) => {
-              const isCurrent = idx === activeMilestone;
+          {/* Alternating Full-Width Editorial Rows matching Works */}
+          <div className="work-list divide-y divide-[var(--border)] border-b border-[var(--border)]">
+            {visibleMilestones.map((item, idx) => {
+              const num = String(idx + 1).padStart(2, "0");
+              const isEven = idx % 2 === 0;
+              const roleLabel =
+                item.roleType ||
+                (item.category === "experience" ? "Work Experience" : "Education");
+              const institution = item.subtitle || item.institution || "";
               const highlights =
                 item.achievements && item.achievements.length > 0
                   ? item.achievements
@@ -264,89 +265,72 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   : [];
 
               return (
-                <div
+                <article
                   key={item.id || idx}
-                  aria-hidden={!isCurrent}
-                  className={`col-start-1 row-start-1 transition-opacity duration-500 ease-in-out ${
-                    isCurrent
-                      ? "opacity-100 pointer-events-auto"
-                      : "opacity-0 pointer-events-none select-none"
-                  }`}
+                  className="work-row group py-7 sm:py-12 md:py-14 transition-opacity duration-300"
                 >
-                  <p className="font-display text-[28px] sm:text-[44px] md:text-[52px] leading-[1.12] tracking-[-0.025em] text-[var(--fg)] max-w-[960px] break-words">
-                    {item.title}
-                    {item.year && (
-                      <span className="italic text-[var(--muted)]"> — {item.year}</span>
-                    )}
-                  </p>
+                  <div
+                    className={`flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
+                      isEven ? "sm:flex-row" : "sm:flex-row-reverse"
+                    }`}
+                  >
+                    {/* Giant Hollow Outlined Times New Roman Numeral */}
+                    <span className="num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none">
+                      {num}
+                    </span>
 
-                  {highlights.length > 0 && (
-                    <p className="text-[17px] sm:text-[22px] leading-[1.55] text-[var(--fg)]/80 mt-5 sm:mt-6 max-w-[820px]">
-                      {highlights[0]}
-                    </p>
-                  )}
+                    {/* Giant Solid Times New Roman Milestone Title & Details */}
+                    <div
+                      className={`min-w-0 flex-1 text-right ${
+                        isEven ? "sm:text-right" : "sm:text-left"
+                      }`}
+                    >
+                      <h3 className="font-display text-[clamp(1.65rem,5.4vw,4.5rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words group-hover:italic transition-all">
+                        {item.title}
+                      </h3>
 
-                  {highlights.length > 1 && (
-                    <p className="text-[14px] sm:text-[15px] leading-[1.7] text-[var(--muted)] mt-3 max-w-[760px]">
-                      {highlights.slice(1).join(" ")}
-                    </p>
-                  )}
+                      <p className="text-[13px] sm:text-[14px] text-[var(--muted)] mt-2.5 text-pretty">
+                        {institution && (
+                          <span className="text-[var(--fg)]/80 font-medium">{institution}</span>
+                        )}
+                        {institution && item.year && " — "}
+                        {item.year && (
+                          <span className="tabular-nums whitespace-nowrap">{item.year}</span>
+                        )}
+                        {(institution || item.year) && roleLabel && " · "}
+                        {roleLabel && <span>{roleLabel}</span>}
+                      </p>
 
-                  <div className="mt-8 sm:mt-10">
-                    <p className="text-[15px] font-medium text-[var(--fg)]">
-                      {item.subtitle || item.institution || "Cor Jesu College"}
-                    </p>
-                    <p className="text-[13px] text-[var(--muted)] mt-0.5">
-                      {item.roleType ||
-                        (item.category === "experience" ? "Work Experience" : "Education")}
-                    </p>
+                      {highlights.length > 0 && (
+                        <p
+                          className={`text-[13px] leading-[1.65] text-[var(--muted)]/90 mt-2 max-w-[620px] line-clamp-2 ${
+                            isEven ? "ml-auto" : "ml-auto sm:ml-0"
+                          }`}
+                        >
+                          {highlights.join(" · ")}
+                        </p>
+                      )}
+                    </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
 
-          {/* Bottom Controls: 44px Touch-Friendly Milestone Stepper Left + Dual 52px Circular Arrows Right */}
-          <div className="mt-8 sm:mt-10 pt-4 sm:pt-6 flex items-center justify-between gap-4 sm:gap-6">
-            <div className="flex flex-wrap items-center">
-              {milestones.map((m, idx) => (
-                <button
-                  key={m.id || idx}
-                  type="button"
-                  onClick={() => setActiveMilestone(idx)}
-                  aria-label={`View milestone ${idx + 1}: ${m.title}`}
-                  className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer group"
-                >
-                  <span
-                    className={`block h-1.5 rounded-full transition-all duration-300 ${
-                      idx === activeMilestone
-                        ? "w-8 bg-[var(--fg)]"
-                        : "w-2.5 bg-[var(--border-strong)] group-hover:bg-[var(--muted)]"
-                    }`}
-                  />
-                </button>
-              ))}
-            </div>
-
-            <div className="flex items-center gap-3 shrink-0">
+          {milestones.length > 4 && (
+            <div className="pt-12 sm:pt-14 flex justify-center">
               <button
                 type="button"
-                onClick={prevMilestone}
-                aria-label="Previous milestone"
-                className="w-[52px] h-[52px] rounded-full border border-[var(--fg)] text-[var(--fg)] flex items-center justify-center text-base hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors cursor-pointer"
+                onClick={() => setShowAllMilestones((prev) => !prev)}
+                data-magnetic
+                className="pill-cta min-h-[46px] cursor-pointer"
               >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={nextMilestone}
-                aria-label="Next milestone"
-                className="w-[52px] h-[52px] rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-[var(--inverse-bg)] flex items-center justify-center text-base hover:opacity-85 transition-opacity cursor-pointer"
-              >
-                →
+                {showAllMilestones
+                  ? "Show fewer records"
+                  : `All records (${milestones.length})`}
               </button>
             </div>
-          </div>
+          )}
         </div>
       </section>
     </>
