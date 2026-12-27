@@ -56,7 +56,7 @@ export default function About() {
 
           <p className="gsap-about-item text-[14px] sm:text-[15px] leading-[1.75] text-[var(--muted)] max-w-[490px]">
             Based in Digos City, Philippines — studying BS Information Technology and serving
-            as an IT Lab Student Assistant at Cor Jesu College while shipping full-stack tools,
+            as an LIRC Student Assistant at Cor Jesu College while shipping full-stack tools,
             interfaces, and quality-tested software.
           </p>
         </div>
