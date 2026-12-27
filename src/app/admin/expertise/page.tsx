@@ -13,14 +13,10 @@ export default async function ExpertiseAdminPage() {
           03 · Expertise
         </p>
         <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
-          Expertise &amp; Trajectory
+          Expertise
         </h1>
         <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-          Skills, education milestones, and work experience synced directly to{" "}
-          <code className="font-mono text-[12px] text-[var(--fg)] bg-[var(--bg-elevated)] px-1.5 py-0.5 border border-[var(--border)]">
-            expertise/expertise.json
-          </code>{" "}
-          on GitHub.
+          Manage your skills, education, and work experience shown on your portfolio and resume.
         </p>
       </div>
 

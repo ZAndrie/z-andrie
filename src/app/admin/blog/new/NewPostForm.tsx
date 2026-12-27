@@ -65,7 +65,7 @@ export default function NewPostForm() {
             value={title}
             onChange={(e) => setTitle(e.target.value)}
             className={INPUT_CLASS}
-            placeholder="e.g. Architecture Notes: Building a GitHub-Backed Portfolio"
+            placeholder="e.g. Building a Modern Portfolio with Next.js"
           />
         </div>
 

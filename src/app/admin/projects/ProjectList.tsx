@@ -78,17 +78,14 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
       if (res.syncedToGitHub) {
         setFeedbackMessage({
           type: "success",
-          text:
-            res.message ||
-            `"${project.title}" is now ${nextHidden ? "hidden" : "visible"} and committed to GitHub.`,
+          text: `"${project.title}" is now ${nextHidden ? "hidden from" : "visible on"} your portfolio.`,
         });
       } else {
         setFeedbackMessage({
           type: "info",
           text:
             res.warning ||
-            res.message ||
-            `"${project.title}" is now ${nextHidden ? "hidden" : "visible"} locally.`,
+            `"${project.title}" is now ${nextHidden ? "hidden" : "visible"}.`,
         });
       }
       setTimeout(() => setFeedbackMessage(null), 6000);
@@ -231,7 +228,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
             setShowDispatchForm(false);
             setFeedbackMessage({
               type: "success",
-              text: "Project saved to GitHub.",
+              text: "Project saved.",
             });
           }}
         />

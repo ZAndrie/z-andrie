@@ -89,7 +89,7 @@ export default function ProjectForm({
       if (res.success) {
         setStatusMessage({
           type: "success",
-          text: "Project committed directly to GitHub.",
+          text: "Project saved.",
         });
         setFile(null);
         setPreviewUrl("");
@@ -100,7 +100,7 @@ export default function ProjectForm({
       } else {
         setStatusMessage({
           type: "error",
-          text: res.error || "Failed to commit project to GitHub.",
+          text: res.error || "Could not save this project.",
         });
       }
     } catch (err: any) {
@@ -126,9 +126,7 @@ export default function ProjectForm({
             Add project
           </h3>
           <p className="text-[13px] text-[var(--muted)] mt-1">
-            Commits directly to{" "}
-            <code className="font-mono text-[12px] text-[var(--fg)]">projects/projects.json</code>{" "}
-            on GitHub.
+            Add a new project to showcase on your portfolio.
           </p>
         </div>
         {onClose && (
@@ -291,7 +289,7 @@ export default function ProjectForm({
           className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           {loading && <Loader2 size={14} className="animate-spin" />}
-          <span>{loading ? "Saving to GitHub…" : "Save project"}</span>
+          <span>{loading ? "Saving…" : "Save project"}</span>
         </button>
       </div>
     </form>

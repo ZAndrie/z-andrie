@@ -38,11 +38,11 @@ export default function CertificateList({ certificates }: { certificates: any[] 
   }, [certificates, searchQuery]);
 
   const handleDelete = async (id: string) => {
-    if (!confirm("Delete this certificate from GitHub?")) return;
+    if (!confirm("Delete this certificate?")) return;
     setDeletingId(id);
     const res = await deleteCertificateFromGitHub(id);
     if (!res.success) {
-      alert(res.error || "Failed to delete certificate from GitHub");
+      alert(res.error || "Could not delete this certificate.");
     }
     setDeletingId(null);
     router.refresh();

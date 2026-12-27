@@ -74,13 +74,13 @@ export default function EditCertificateForm({ certificate }: { certificate: any 
       if (res.success) {
         setStatusMessage({
           type: "success",
-          text: `Updated "${title}" on GitHub.`,
+          text: `Updated "${title}".`,
         });
         setTimeout(() => router.push("/admin/certificates"), 1200);
       } else {
         setStatusMessage({
           type: "error",
-          text: res.error || "Failed to update certificate on GitHub.",
+          text: res.error || "Could not update this certificate.",
         });
       }
     } catch (err: any) {

@@ -7,7 +7,6 @@ import {
   Mail,
   Briefcase,
   Users,
-  GitBranch,
 } from "lucide-react";
 import {
   fetchGitHubProjects,
@@ -32,7 +31,7 @@ export default async function AdminDashboard() {
     {
       num: "01",
       title: "Projects",
-      desc: "Manage live GitHub repositories, custom showcase entries, and public visibility.",
+      desc: "Manage featured work, showcase entries, and public visibility.",
       count: String(projects.length).padStart(2, "0"),
       unit: "projects",
       href: "/admin/projects",
@@ -42,7 +41,7 @@ export default async function AdminDashboard() {
     {
       num: "02",
       title: "Expertise",
-      desc: "Skill pillars, academic milestones, and career trajectory stored in expertise.json.",
+      desc: "Skills, education, and work experience displayed across your portfolio and resume.",
       count: String(expertise.length).padStart(2, "0"),
       unit: "entries",
       href: "/admin/expertise",
@@ -52,7 +51,7 @@ export default async function AdminDashboard() {
     {
       num: "03",
       title: "Affiliates",
-      desc: "Organizational roles, officer positions, and affiliations in affiliates.json.",
+      desc: "Organizational roles, positions, and institutional affiliations.",
       count: String(affiliates.length).padStart(2, "0"),
       unit: "affiliations",
       href: "/admin/affiliates",
@@ -62,7 +61,7 @@ export default async function AdminDashboard() {
     {
       num: "04",
       title: "Credentials",
-      desc: "Verified academic honors, diplomas, and industry certificates.",
+      desc: "Academic honors, diplomas, and verified certificates.",
       count: String(certificates.length).padStart(2, "0"),
       unit: "records",
       href: "/admin/certificates",
@@ -72,7 +71,7 @@ export default async function AdminDashboard() {
     {
       num: "05",
       title: "Devlogs",
-      desc: "Engineering writeups, project notes, and published articles.",
+      desc: "Articles, project notes, and published updates.",
       count: String(blogPosts.length).padStart(2, "0"),
       unit: "articles",
       href: "/admin/blog",
@@ -82,11 +81,11 @@ export default async function AdminDashboard() {
     {
       num: "06",
       title: "Messages",
-      desc: "Contact form relay routing inquiries directly to your verified Gmail inbox.",
+      desc: "Contact form inquiries forwarded straight to your Gmail inbox.",
       count: "Live",
-      unit: "email relay",
+      unit: "Gmail",
       href: "/admin/messages",
-      action: "View relay details",
+      action: "View inbox details",
       icon: Mail,
     },
   ];
@@ -103,24 +102,18 @@ export default async function AdminDashboard() {
             Portfolio Workspace
           </h1>
           <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-xl mt-2">
-            All sections sync directly with{" "}
-            <code className="font-mono text-[12px] text-[var(--fg)] bg-[var(--bg-elevated)] px-1.5 py-0.5 border border-[var(--border)]">
-              ZAndrie/portfolio-contents
-            </code>{" "}
-            on GitHub. Every edit commits to <code className="font-mono text-[12px]">main</code>.
+            Manage everything shown across your portfolio and resume from one place.
           </p>
         </div>
 
-        <a
-          href="https://github.com/ZAndrie/portfolio-contents"
+        <Link
+          href="/"
           target="_blank"
-          rel="noreferrer"
           className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full border border-[var(--border-strong)] text-[13px] text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-colors shrink-0 self-start md:self-auto"
         >
-          <GitBranch size={14} />
-          <span>Open contents repo</span>
+          <span>View live portfolio</span>
           <ArrowUpRight size={14} />
-        </a>
+        </Link>
       </div>
 
       {/* Editorial Grid of Workspace Sections */}

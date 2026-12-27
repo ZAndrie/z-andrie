@@ -17,7 +17,7 @@ export default function NewPostPage() {
           New Article
         </h1>
         <p className="text-[14px] text-[var(--muted)] mt-1.5 max-w-xl">
-          Draft field notes, architecture updates, or project milestones.
+          Write a new article, project note, or update for your portfolio.
         </p>
       </div>
 

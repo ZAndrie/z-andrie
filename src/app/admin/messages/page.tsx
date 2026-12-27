@@ -8,11 +8,10 @@ export default function MessagesAdminPage() {
           07 · Messages
         </p>
         <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
-          Inbox &amp; Contact Relay
+          Messages
         </h1>
         <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-          Inquiries submitted through your portfolio contact form are forwarded directly to your
-          verified Gmail address.
+          Inquiries sent through your portfolio contact form go directly to your Gmail inbox.
         </p>
       </div>
 
@@ -25,14 +24,14 @@ export default function MessagesAdminPage() {
             <p className="font-display text-[26px] text-[var(--fg)] mt-1">Active</p>
           </div>
           <p className="text-[13px] text-[var(--muted)] leading-relaxed">
-            Contact submissions deliver automatically with fallback email routing enabled.
+            Your contact form is live and delivering messages to your inbox.
           </p>
         </div>
 
         <div className="border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
           <div>
             <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
-              Destination Inbox
+              Email Inbox
             </span>
             <p className="font-display text-[20px] text-[var(--fg)] mt-1.5 break-all">
               zandriebarraba.1305@gmail.com
@@ -52,7 +51,7 @@ export default function MessagesAdminPage() {
         <div className="border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between gap-4">
           <div>
             <span className="text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
-              Direct Phone
+              Phone
             </span>
             <p className="font-display text-[24px] text-[var(--fg)] mt-1 flex items-center gap-2">
               <Phone size={16} strokeWidth={1.6} className="text-[var(--muted)]" />
@@ -60,14 +59,14 @@ export default function MessagesAdminPage() {
             </p>
           </div>
           <p className="text-[13px] text-[var(--muted)] leading-relaxed">
-            Displayed in your Contact section and printed Resume header.
+            Displayed in your Contact section and Resume header.
           </p>
         </div>
       </div>
 
       <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-10 flex flex-col items-center text-center gap-4">
         <Inbox size={26} strokeWidth={1.5} className="text-[var(--muted)]" />
-        <h2 className="font-display text-[28px] text-[var(--fg)]">Direct Email Forwarding</h2>
+        <h2 className="font-display text-[28px] text-[var(--fg)]">Direct Email Delivery</h2>
         <p className="text-[14px] text-[var(--muted)] max-w-lg leading-[1.7]">
           Whenever someone reaches out via your portfolio contact form, the message lands directly
           in <strong className="text-[var(--fg)]">zandriebarraba.1305@gmail.com</strong>.

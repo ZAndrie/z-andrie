@@ -54,7 +54,7 @@ export default function AffiliateForm({
     if (res.success) {
       setStatusMessage({
         type: "success",
-        text: `Committed "${position} — ${organization}" to affiliates/affiliates.json on GitHub.`,
+        text: `Saved "${position} — ${organization}".`,
       });
       form.reset();
       router.refresh();
@@ -62,7 +62,7 @@ export default function AffiliateForm({
     } else {
       setStatusMessage({
         type: "error",
-        text: res.error || "Failed to commit affiliation to GitHub.",
+        text: res.error || "Could not save this affiliation.",
       });
     }
   };
@@ -78,11 +78,7 @@ export default function AffiliateForm({
             Add position or affiliation
           </h3>
           <p className="text-[13px] text-[var(--muted)] mt-1">
-            Commits directly to{" "}
-            <code className="font-mono text-[12px] text-[var(--fg)]">
-              affiliates/affiliates.json
-            </code>{" "}
-            in <code className="font-mono text-[12px] text-[var(--fg)]">portfolio-contents</code>.
+            Add an organization, leadership role, or membership to your portfolio.
           </p>
         </div>
         {onClose && (
@@ -199,7 +195,7 @@ export default function AffiliateForm({
           className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           {loading && <Loader2 size={14} className="animate-spin" />}
-          <span>{loading ? "Saving to GitHub…" : "Save to GitHub"}</span>
+          <span>{loading ? "Saving…" : "Save affiliation"}</span>
         </button>
       </div>
     </form>

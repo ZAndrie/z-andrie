@@ -16,11 +16,8 @@ export default async function CertificatesAdminPage() {
           Credentials &amp; Certificates
         </h1>
         <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-          Academic honors, diplomas, and technical certifications synced directly to{" "}
-          <code className="font-mono text-[12px] text-[var(--fg)] bg-[var(--bg-elevated)] px-1.5 py-0.5 border border-[var(--border)]">
-            certificates/certificates.json
-          </code>{" "}
-          on GitHub.
+          Manage your academic honors, diplomas, and certificates shown on your portfolio and
+          resume.
         </p>
       </div>
 

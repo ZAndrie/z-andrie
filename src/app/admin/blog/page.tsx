@@ -15,10 +15,10 @@ export default async function BlogAdminPage() {
             06 · Devlogs
           </p>
           <h1 className="font-display text-[36px] sm:text-[44px] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
-            Devlogs &amp; Field Notes
+            Devlogs &amp; Writing
           </h1>
           <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-            Engineering writeups, architecture notes, and release logs synced to GitHub.
+            Articles, project notes, and updates published on your portfolio.
           </p>
         </div>
 
@@ -47,7 +47,6 @@ export default async function BlogAdminPage() {
                 <tr className="bg-[var(--bg-elevated)] border-b border-[var(--border)] text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
                   <th className="py-3.5 px-4">Title &amp; Excerpt</th>
                   <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Format</th>
                   <th className="py-3.5 px-4">Date</th>
                   <th className="py-3.5 px-4 text-right">View</th>
                 </tr>
@@ -79,9 +78,6 @@ export default async function BlogAdminPage() {
                         />
                         {post.published ? "Published" : "Draft"}
                       </span>
-                    </td>
-                    <td className="py-4 px-4 font-mono text-[11px] text-[var(--muted)]">
-                      {post.editorType === "json" ? "Block" : "Markdown"}
                     </td>
                     <td className="py-4 px-4 font-mono text-[12px] text-[var(--muted)]">
                       {new Date(post.createdAt).toLocaleDateString()}

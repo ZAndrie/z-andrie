@@ -16,8 +16,8 @@ export default async function ProjectsPage() {
           Projects
         </h1>
         <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-          Manage GitHub repositories and custom showcase entries. Toggle visibility to hide
-          projects from the public site without deleting them on GitHub.
+          Manage your featured work and showcase entries. Use Hide or Show to control which projects
+          appear on your public portfolio.
         </p>
       </div>
 

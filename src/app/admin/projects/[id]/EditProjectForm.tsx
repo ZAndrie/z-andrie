@@ -83,7 +83,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
       if (res.success) {
         setStatusMessage({
           type: "success",
-          text: "Project updates committed to GitHub.",
+          text: "Project changes saved.",
         });
         setFile(null);
         setPreviewUrl("");
@@ -91,7 +91,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
       } else {
         setStatusMessage({
           type: "error",
-          text: res.error || "Failed to commit changes to GitHub.",
+          text: res.error || "Could not save changes.",
         });
       }
     } catch (err: any) {
@@ -111,11 +111,6 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
       onSubmit={handleSubmit}
       className="max-w-3xl w-full bg-[var(--bg-elevated)] border border-[var(--border)] p-6 md:p-8 flex flex-col gap-5"
     >
-      <div className="flex items-center justify-between border-b border-[var(--border)] pb-4 text-[12px] text-[var(--muted)]">
-        <span className="font-mono">ID: {project.id}</span>
-        <span>GitHub Sync</span>
-      </div>
-
       {statusMessage && (
         <div
           className={`p-3.5 border text-[13px] flex items-start gap-2.5 ${
@@ -203,7 +198,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Live Deployment URL</label>
+          <label className={LABEL_CLASS}>Live Link</label>
           <input
             name="projectUrl"
             type="url"
@@ -213,7 +208,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>GitHub Repository URL</label>
+          <label className={LABEL_CLASS}>GitHub Link</label>
           <input
             name="githubUrl"
             type="url"

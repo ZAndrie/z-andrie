@@ -12,7 +12,6 @@ import {
   X,
   Check,
   ExternalLink,
-  GitBranch,
   Plus,
 } from "lucide-react";
 import AffiliateForm from "./AffiliateForm";
@@ -31,7 +30,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
   const [editStatus, setEditStatus] = useState<string | null>(null);
 
   const handleDelete = async (id: string, label: string) => {
-    if (!confirm(`Delete "${label}" from ZAndrie/portfolio-contents?`)) return;
+    if (!confirm(`Delete "${label}"?`)) return;
     setDeletingId(id);
     await deleteAffiliateItem(id);
     setDeletingId(null);
@@ -59,7 +58,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     setSavingEdit(false);
 
     if (res.success) {
-      setEditStatus("Updated on GitHub.");
+      setEditStatus("Saved changes.");
       setTimeout(() => {
         setEditingItem(null);
         setEditStatus(null);
@@ -98,17 +97,6 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
         </div>
 
         <div className="flex items-center gap-2.5">
-          <a
-            href="https://github.com/ZAndrie/portfolio-contents/tree/main/affiliates"
-            target="_blank"
-            rel="noreferrer"
-            className="px-4 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--muted)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <GitBranch size={13} />
-            <span>GitHub folder</span>
-            <ExternalLink size={11} />
-          </a>
-
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
@@ -135,12 +123,8 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
           <Users size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
           <h3 className="font-display text-[24px] text-[var(--fg)]">No affiliations yet</h3>
           <p className="text-[13px] text-[var(--muted)] max-w-md leading-relaxed">
-            Click <strong className="text-[var(--fg)]">Add affiliation</strong> above to commit your
-            first entry. This automatically creates{" "}
-            <code className="font-mono text-[12px] text-[var(--fg)]">
-              affiliates/affiliates.json
-            </code>{" "}
-            in your GitHub contents repository.
+            Click <strong className="text-[var(--fg)]">Add affiliation</strong> above to add your
+            first organization or position.
           </p>
         </div>
       ) : (

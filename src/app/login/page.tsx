@@ -39,7 +39,7 @@ function LoginCard() {
         <span className="font-display text-[18px] text-[var(--fg)] tracking-[-0.02em]">
           z. andrie.
         </span>
-        <span>Studio Admin</span>
+        <span>Admin</span>
       </div>
 
       <div className="mb-8">
@@ -47,9 +47,8 @@ function LoginCard() {
           Sign in
         </h1>
         <p className="text-[14px] leading-[1.68] text-[var(--muted)]">
-          Connect with your authorized GitHub account to manage projects, affiliations,
-          credentials, and devlogs synced to{" "}
-          <span className="font-mono text-[12px] text-[var(--fg)]">portfolio-contents</span>.
+          Sign in with your GitHub account to manage your projects, affiliations, credentials, and
+          articles.
         </p>
       </div>
 
@@ -57,10 +56,10 @@ function LoginCard() {
         <div className="mb-6 p-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[13px] text-[var(--fg)] flex items-start gap-3">
           <AlertCircle size={16} className="text-[var(--fg)] shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <strong className="font-medium block mb-0.5">Direct GitHub session ready</strong>
+            <strong className="font-medium block mb-0.5">Direct sign-in available</strong>
             <span className="text-[var(--muted)]">
-              OAuth keys are not set locally. Continue below to sign in with your authorized
-              profile (<strong className="text-[var(--fg)]">ZAndrie</strong>).
+              Continue below to sign in with your authorized profile (
+              <strong className="text-[var(--fg)]">ZAndrie</strong>).
             </span>
           </div>
         </div>

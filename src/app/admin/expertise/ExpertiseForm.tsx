@@ -89,7 +89,7 @@ export default function ExpertiseForm({
     if (res.success) {
       setStatusMessage({
         type: "success",
-        text: `Committed "${title}" to expertise/expertise.json on GitHub.`,
+        text: `Saved "${title}".`,
       });
       form.reset();
       setAchievements([]);
@@ -99,7 +99,7 @@ export default function ExpertiseForm({
     } else {
       setStatusMessage({
         type: "error",
-        text: res.error || "Failed to commit item to GitHub.",
+        text: res.error || "Could not save this entry.",
       });
     }
   };
@@ -112,11 +112,10 @@ export default function ExpertiseForm({
       <div className="flex items-start justify-between border-b border-[var(--border)] pb-4">
         <div>
           <h3 className="font-display text-[26px] leading-tight text-[var(--fg)]">
-            Add expertise or milestone
+            Add entry
           </h3>
           <p className="text-[13px] text-[var(--muted)] mt-1">
-            Commits directly to{" "}
-            <code className="font-mono text-[12px] text-[var(--fg)]">expertise/expertise.json</code>.
+            Add a skill, education milestone, or work experience to your portfolio.
           </p>
         </div>
         {onClose && (
@@ -159,7 +158,7 @@ export default function ExpertiseForm({
           >
             <option value="education">Education</option>
             <option value="experience">Work Experience</option>
-            <option value="skills">Skills &amp; Pillars</option>
+            <option value="skills">Skills</option>
           </select>
         </div>
 
@@ -299,7 +298,7 @@ export default function ExpertiseForm({
           className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           {loading && <Loader2 size={14} className="animate-spin" />}
-          <span>{loading ? "Saving to GitHub…" : "Save to GitHub"}</span>
+          <span>{loading ? "Saving…" : "Save entry"}</span>
         </button>
       </div>
     </form>

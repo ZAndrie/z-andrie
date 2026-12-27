@@ -76,7 +76,7 @@ export default function NewCertificateForm({
       if (res.success) {
         setStatusMessage({
           type: "success",
-          text: `Committed "${title}" to GitHub.`,
+          text: `Saved "${title}".`,
         });
         handleRemoveFile();
         form.reset();
@@ -85,7 +85,7 @@ export default function NewCertificateForm({
       } else {
         setStatusMessage({
           type: "error",
-          text: res.error || "Failed to commit certificate to GitHub.",
+          text: res.error || "Could not save this certificate.",
         });
       }
     } catch (err: any) {
@@ -109,8 +109,7 @@ export default function NewCertificateForm({
             Add credential
           </h3>
           <p className="text-[13px] text-[var(--muted)] mt-1">
-            Uploads the document directly into{" "}
-            <code className="font-mono text-[12px] text-[var(--fg)]">certificates/</code> on GitHub.
+            Upload an image or PDF certificate to add to your credentials gallery.
           </p>
         </div>
         {onClose && (
@@ -230,7 +229,7 @@ export default function NewCertificateForm({
           className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
         >
           {loading && <Loader2 size={14} className="animate-spin" />}
-          <span>{loading ? "Uploading…" : "Save to GitHub"}</span>
+          <span>{loading ? "Saving…" : "Save credential"}</span>
         </button>
       </div>
     </form>

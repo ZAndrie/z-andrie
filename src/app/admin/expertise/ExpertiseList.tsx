@@ -12,8 +12,6 @@ import {
   Pencil,
   X,
   Check,
-  ExternalLink,
-  GitBranch,
   Plus,
 } from "lucide-react";
 import ExpertiseForm from "./ExpertiseForm";
@@ -36,7 +34,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const [editIsBulkMode, setEditIsBulkMode] = useState(false);
 
   const handleDelete = async (id: string, title: string) => {
-    if (!confirm(`Delete "${title}" from GitHub repository?`)) return;
+    if (!confirm(`Delete "${title}"?`)) return;
     setDeletingId(id);
     await deleteExpertiseItem(id);
     setDeletingId(null);
@@ -281,17 +279,6 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
         </div>
 
         <div className="flex items-center gap-2.5">
-          <a
-            href="https://github.com/ZAndrie/portfolio-contents/tree/main/expertise"
-            target="_blank"
-            rel="noreferrer"
-            className="px-4 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--muted)] hover:text-[var(--fg)] inline-flex items-center gap-1.5 transition-colors"
-          >
-            <GitBranch size={13} />
-            <span>GitHub folder</span>
-            <ExternalLink size={11} />
-          </a>
-
           <button
             type="button"
             onClick={() => setShowForm(!showForm)}
@@ -313,7 +300,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
 
       <div className="flex flex-col gap-10">
         {(activeTab === "all" || activeTab === "skills") &&
-          renderSection("Skills & Pillars", skills, <Wrench size={16} strokeWidth={1.6} />, true)}
+          renderSection("Skills", skills, <Wrench size={16} strokeWidth={1.6} />, true)}
 
         {(activeTab === "all" || activeTab === "education") &&
           renderSection("Education", education, <GraduationCap size={16} strokeWidth={1.6} />)}
@@ -348,7 +335,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
               <div className="flex flex-col gap-1.5">
                 <label className={LABEL_CLASS}>Category</label>
                 <select name="category" defaultValue={editingItem.category} className={INPUT_CLASS}>
-                  <option value="skills">Skills &amp; Pillars</option>
+                  <option value="skills">Skills</option>
                   <option value="education">Education</option>
                   <option value="experience">Work Experience</option>
                 </select>

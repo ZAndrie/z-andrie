@@ -16,12 +16,8 @@ export default async function AffiliatesAdminPage() {
           Affiliates &amp; Positions
         </h1>
         <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-          Manage organizational roles, officer appointments, and institutional affiliations synced
-          directly to{" "}
-          <code className="font-mono text-[12px] text-[var(--fg)] bg-[var(--bg-elevated)] px-1.5 py-0.5 border border-[var(--border)]">
-            affiliates/affiliates.json
-          </code>{" "}
-          on GitHub.
+          Manage your organizational roles, positions, and affiliations displayed on your portfolio
+          and resume.
         </p>
       </div>
 

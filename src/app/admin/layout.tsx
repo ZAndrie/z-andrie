@@ -107,7 +107,7 @@ export default function AdminLayout({
                   z. andrie.
                 </span>
                 <span className="text-[11px] text-[var(--muted)] mt-1">
-                  Studio Admin
+                  Portfolio Admin
                 </span>
               </Link>
 
@@ -214,16 +214,6 @@ export default function AdminLayout({
             </div>
 
             <div className="flex items-center gap-3 text-[12px] text-[var(--muted)]">
-              <a
-                href="https://github.com/ZAndrie/portfolio-contents"
-                target="_blank"
-                rel="noreferrer"
-                className="hidden sm:inline-flex items-center gap-1.5 hover:text-[var(--fg)] transition-colors"
-              >
-                <span className="font-mono text-[11px]">ZAndrie/portfolio-contents</span>
-                <ExternalLink size={11} />
-              </a>
-              <span className="hidden sm:inline text-[var(--border-strong)]">·</span>
               <span className="text-[var(--fg)] font-medium">Z Andrie</span>
             </div>
           </header>
