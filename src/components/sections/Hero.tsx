@@ -4,7 +4,7 @@ import { useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { scrollToTarget } from "@/lib/smoothScroll";
+import { jumpToSection } from "@/lib/smoothScroll";
 
 const HERO_LINES = [
   { text: "Full-Stack", className: "self-start md:ml-[2%]" },
@@ -96,11 +96,7 @@ export default function Hero() {
 
   const handleJump = useCallback((e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    const el = document.getElementById(id);
-    if (el) {
-      scrollToTarget(el, { duration: 0.85 });
-      history.pushState(null, "", `/#${id}`);
-    }
+    jumpToSection(id, 0.85);
   }, []);
 
   return (

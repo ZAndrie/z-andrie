@@ -2,9 +2,10 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import { jumpToSection } from "@/lib/smoothScroll";
 
 const NAV_COL = [
-  { name: "Home", href: "/#home" },
+  { name: "Home", href: "/" },
   { name: "About", href: "/#about" },
   { name: "Works", href: "/#works" },
   { name: "Skills", href: "/#skills" },
@@ -33,6 +34,22 @@ export default function Footer() {
     return null;
   }
 
+  const handleLinkClick = (e: React.MouseEvent<HTMLAnchorElement>, href: string) => {
+    if (pathname !== "/") return;
+    if (href === "/") {
+      e.preventDefault();
+      jumpToSection("home", 0.8);
+      return;
+    }
+    if (href.startsWith("/#")) {
+      const id = href.slice(2);
+      if (id && document.getElementById(id)) {
+        e.preventDefault();
+        jumpToSection(id, 0.8);
+      }
+    }
+  };
+
   return (
     <footer className="print:hidden relative z-10 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] px-5 sm:px-6 md:px-14 pb-16 sm:pb-12">
       <div className="max-w-[1160px] mx-auto">
@@ -48,6 +65,7 @@ export default function Footer() {
                   <li key={item.name}>
                     <Link
                       href={item.href}
+                      onClick={(e) => handleLinkClick(e, item.href)}
                       className="min-h-[44px] sm:min-h-[30px] inline-flex items-center hover:text-[var(--footer-fg)] transition-colors"
                     >
                       {item.name}
@@ -96,6 +114,7 @@ export default function Footer() {
                     ) : (
                       <Link
                         href={item.href}
+                        onClick={(e) => handleLinkClick(e, item.href)}
                         className="min-h-[44px] sm:min-h-[30px] inline-flex items-center hover:text-[var(--footer-fg)] transition-colors"
                       >
                         {item.name}

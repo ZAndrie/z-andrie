@@ -3,7 +3,7 @@
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { scrollToTarget } from "@/lib/smoothScroll";
+import { jumpToSection } from "@/lib/smoothScroll";
 import {
   applyThemeWithTransition,
   getStoredTheme,
@@ -12,7 +12,7 @@ import {
 } from "@/lib/theme";
 
 const MENU_LINKS = [
-  { id: "home", name: "Home", href: "/#home" },
+  { id: "home", name: "Home", href: "/" },
   { id: "about", name: "About", href: "/#about" },
   { id: "works", name: "Works", href: "/#works" },
   { id: "skills", name: "Skills", href: "/#skills" },
@@ -62,16 +62,7 @@ export default function Navbar() {
       setOpen(false);
 
       if (pathname === "/" || pathname === "") {
-        if (link.id === "home") {
-          scrollToTarget(0, { duration: 0.75 });
-          history.pushState(null, "", "/");
-        } else {
-          const el = document.getElementById(link.id);
-          if (el) {
-            scrollToTarget(el, { duration: 0.75 });
-            history.pushState(null, "", link.href);
-          }
-        }
+        jumpToSection(link.id, 0.75);
       } else {
         window.location.href = link.href;
       }
@@ -91,8 +82,8 @@ export default function Navbar() {
       <div className="print:hidden absolute top-0 left-0 right-0 z-[900] pointer-events-none select-none">
         <div className="w-full px-4 sm:px-6 md:px-14 pt-4 sm:pt-5 md:pt-7 flex items-center justify-between">
           <Link
-            href="/#home"
-            onClick={(e) => handleNavClick(e, { id: "home", href: "/#home" })}
+            href="/"
+            onClick={(e) => handleNavClick(e, { id: "home", href: "/" })}
             data-magnetic
             className="pointer-events-auto min-h-[44px] inline-flex items-center font-display text-[18px] sm:text-[20px] md:text-[22px] tracking-[-0.02em] text-[var(--fg)] hover:opacity-65 transition-opacity"
           >

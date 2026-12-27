@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
-import { scrollToTarget } from "@/lib/smoothScroll";
+import { scrollToTarget, jumpToSection } from "@/lib/smoothScroll";
 
 export function ScrollProgress() {
   const barRef = useRef<HTMLDivElement>(null);
@@ -80,7 +80,9 @@ export function BackToTop() {
   return (
     <button
       type="button"
-      onClick={() => scrollToTarget(0, { duration: 0.9 })}
+      onClick={() =>
+        pathname === "/" ? jumpToSection("home", 0.9) : scrollToTarget(0, { duration: 0.9 })
+      }
       aria-label="Back to top"
       className={`print:hidden fixed bottom-6 right-6 w-11 h-11 rounded-full bg-[var(--bg)] text-[var(--fg)] border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] text-sm cursor-pointer flex items-center justify-center transition-all duration-300 z-[980] ${
         show ? "opacity-100 visible translate-y-0" : "opacity-0 invisible translate-y-3"
