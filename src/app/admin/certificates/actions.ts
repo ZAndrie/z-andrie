@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
 
 interface UploadCertificateParams {
@@ -44,6 +45,10 @@ async function resolveCertificatesJsonPath(username: string, repoName: string): 
 }
 
 export async function uploadCertificateToGitHub(params: UploadCertificateParams) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;
@@ -184,6 +189,10 @@ interface UpdateCertificateParams {
 }
 
 export async function updateCertificateOnGitHub(params: UpdateCertificateParams) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;
@@ -316,6 +325,10 @@ export async function updateCertificateOnGitHub(params: UpdateCertificateParams)
 }
 
 export async function deleteCertificateFromGitHub(id: string) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;

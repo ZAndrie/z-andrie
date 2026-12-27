@@ -1,8 +1,12 @@
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { requireAdminPage } from "@/lib/adminAuth";
 import NewPostForm from "./NewPostForm";
 
-export default function NewPostPage() {
+export const dynamic = "force-dynamic";
+
+export default async function NewPostPage() {
+  await requireAdminPage();
   return (
     <div className="flex flex-col gap-8 pb-20">
       <div className="pb-6 border-b border-[var(--border)]">

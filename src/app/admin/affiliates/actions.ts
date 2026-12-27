@@ -1,8 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName, type GitHubAffiliateItem } from "@/lib/github";
 
 function getGitHubHeaders() {
@@ -18,11 +17,7 @@ function getGitHubHeaders() {
 }
 
 async function ensureAdminSession() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user?.email) {
-    return false;
-  }
-  return true;
+  return Boolean(await getAdminSession());
 }
 
 async function resolveAffiliatesJsonPath(username: string, repoName: string): Promise<string> {

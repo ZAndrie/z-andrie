@@ -1,9 +1,11 @@
 import { fetchGitHubProjects } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 import ProjectList from "./ProjectList";
 
 export const dynamic = "force-dynamic";
 
 export default async function ProjectsPage() {
+  await requireAdminPage();
   const projects = await fetchGitHubProjects(undefined, true, true);
 
   return (

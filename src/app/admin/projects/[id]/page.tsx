@@ -1,4 +1,5 @@
 import { fetchGitHubProjects } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 import EditProjectForm from "./EditProjectForm";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -7,6 +8,7 @@ import { ArrowLeft } from "lucide-react";
 export const dynamic = "force-dynamic";
 
 export default async function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
+  await requireAdminPage();
   const resolvedParams = await params;
   const projects = await fetchGitHubProjects(undefined, true, true);
   const project = projects.find((p) => p.id === resolvedParams.id);

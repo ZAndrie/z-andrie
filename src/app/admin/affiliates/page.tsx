@@ -1,9 +1,11 @@
 import { fetchGitHubAffiliates } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 import AffiliateList from "./AffiliateList";
 
 export const dynamic = "force-dynamic";
 
 export default async function AffiliatesAdminPage() {
+  await requireAdminPage();
   const items = await fetchGitHubAffiliates(undefined, true, false);
 
   return (

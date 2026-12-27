@@ -16,9 +16,12 @@ import {
   fetchGitHubAffiliates,
 } from "@/lib/github";
 
+import { requireAdminPage } from "@/lib/adminAuth";
+
 export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
+  await requireAdminPage();
   const [projects, certificates, blogPosts, expertise, affiliates] = await Promise.all([
     fetchGitHubProjects(),
     fetchGitHubCertificates(),

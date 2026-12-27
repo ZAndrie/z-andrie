@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
 import fs from "fs";
 import path from "path";
@@ -85,6 +86,10 @@ export async function createProject(data: {
   order?: number;
   hidden?: boolean;
 }) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;
@@ -219,6 +224,10 @@ export async function updateProject(
     hidden?: boolean;
   }
 ) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;
@@ -382,6 +391,10 @@ export async function toggleProjectVisibility(
   warning?: string;
   error?: string;
 }> {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   // 1. ALWAYS persist locally first so visibility changes take immediate effect
   saveLocalHiddenProjectId(id, hidden);
 

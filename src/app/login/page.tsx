@@ -1,6 +1,6 @@
 "use client";
 
-import { signIn, getProviders } from "next-auth/react";
+import { signIn } from "next-auth/react";
 import { useState, Suspense } from "react";
 import { useSearchParams } from "next/navigation";
 import Link from "next/link";
@@ -14,22 +14,9 @@ function LoginCard() {
   const handleGitHubLogin = async () => {
     setLoading(true);
     try {
-      const providers = await getProviders();
-      if (providers?.github) {
-        await signIn("github", { callbackUrl: "/admin" });
-      } else {
-        const res = await signIn("github-direct", { callbackUrl: "/admin", redirect: false });
-        if (res?.ok) {
-          window.location.href = "/admin";
-        } else {
-          window.location.href = "/admin";
-        }
-      }
+      await signIn("github", { callbackUrl: "/admin" });
     } catch {
-      const res = await signIn("github-direct", { callbackUrl: "/admin", redirect: false });
-      if (res?.ok) {
-        window.location.href = "/admin";
-      }
+      setLoading(false);
     }
   };
 
@@ -52,14 +39,14 @@ function LoginCard() {
         </p>
       </div>
 
-      {error === "OAuthSignin" && (
+      {(error === "OAuthSignin" || error === "Configuration" || error === "OAuthCallback") && (
         <div className="mb-6 p-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[13px] text-[var(--fg)] flex items-start gap-3">
           <AlertCircle size={16} className="text-[var(--fg)] shrink-0 mt-0.5" />
           <div className="leading-relaxed">
-            <strong className="font-medium block mb-0.5">Direct sign-in available</strong>
+            <strong className="font-medium block mb-0.5">Sign-in unavailable</strong>
             <span className="text-[var(--muted)]">
-              Continue below to sign in with your authorized profile (
-              <strong className="text-[var(--fg)]">ZAndrie</strong>).
+              GitHub sign-in could not be completed right now. Verify that OAuth credentials and
+              callback URLs are configured, then try again.
             </span>
           </div>
         </div>
@@ -71,7 +58,7 @@ function LoginCard() {
           <div className="leading-relaxed">
             <strong className="font-medium block mb-0.5">Access restricted</strong>
             <span className="text-[var(--muted)]">
-              Only Z Andrie (<code className="font-mono text-[12px]">zandriebarraba.1305@gmail.com</code>) is authorized to open this workspace.
+              This account is not authorized to open the portfolio workspace.
             </span>
           </div>
         </div>
@@ -102,7 +89,7 @@ function LoginCard() {
 
       <div className="mt-8 pt-5 border-t border-[var(--border)] flex items-center justify-between text-[12px] text-[var(--muted)]">
         <span>Authorized owner only</span>
-        <span className="font-mono text-[11px]">ZAndrie</span>
+        <span className="font-mono text-[11px]">GitHub OAuth</span>
       </div>
     </div>
   );

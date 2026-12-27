@@ -1,6 +1,7 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
 
 function getGitHubHeaders() {
@@ -45,6 +46,10 @@ export async function createExpertiseItem(data: {
   bullets?: string[];
   achievements?: string[];
 }) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;
@@ -137,6 +142,10 @@ export async function createExpertiseItem(data: {
 }
 
 export async function deleteExpertiseItem(id: string) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;
@@ -213,6 +222,10 @@ export async function updateExpertiseItem(id: string, data: {
   bullets?: string[];
   achievements?: string[];
 }) {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
   const username = process.env.GITHUB_USERNAME || "ZAndrie";
   const repoName = getContentRepoName();
   const token = process.env.GITHUB_TOKEN;

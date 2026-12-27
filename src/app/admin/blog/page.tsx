@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { Plus, ExternalLink, FileText } from "lucide-react";
 import { fetchGitHubBlogPosts } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 
 export const dynamic = "force-dynamic";
 
 export default async function BlogAdminPage() {
+  await requireAdminPage();
   const posts = await fetchGitHubBlogPosts();
 
   return (

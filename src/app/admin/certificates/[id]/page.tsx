@@ -1,4 +1,5 @@
 import { fetchGitHubCertificates } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 import EditCertificateForm from "./EditCertificateForm";
 import { notFound } from "next/navigation";
 import Link from "next/link";
@@ -11,6 +12,7 @@ export default async function EditCertificatePage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdminPage();
   const resolvedParams = await params;
   const certificates = await fetchGitHubCertificates(undefined, true);
   const certificate = certificates.find((c) => c.id === resolvedParams.id);

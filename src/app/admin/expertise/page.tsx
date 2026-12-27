@@ -1,9 +1,11 @@
 import { fetchGitHubExpertise } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 import ExpertiseList from "./ExpertiseList";
 
 export const dynamic = "force-dynamic";
 
 export default async function ExpertiseAdminPage() {
+  await requireAdminPage();
   const items = await fetchGitHubExpertise(undefined, true);
 
   return (

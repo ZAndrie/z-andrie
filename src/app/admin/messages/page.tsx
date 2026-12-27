@@ -1,6 +1,10 @@
 import { Mail, ExternalLink, Phone, Inbox, ArrowUpRight } from "lucide-react";
+import { requireAdminPage } from "@/lib/adminAuth";
 
-export default function MessagesAdminPage() {
+export const dynamic = "force-dynamic";
+
+export default async function MessagesAdminPage() {
+  await requireAdminPage();
   return (
     <div className="flex flex-col gap-8 pb-20">
       <div className="pb-6 border-b border-[var(--border)]">

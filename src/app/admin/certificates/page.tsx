@@ -1,9 +1,11 @@
 import { fetchGitHubCertificates } from "@/lib/github";
+import { requireAdminPage } from "@/lib/adminAuth";
 import CertificateList from "./CertificateList";
 
 export const dynamic = "force-dynamic";
 
 export default async function CertificatesAdminPage() {
+  await requireAdminPage();
   const certificates = await fetchGitHubCertificates(undefined, true);
 
   return (
