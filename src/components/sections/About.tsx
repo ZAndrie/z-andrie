@@ -15,23 +15,61 @@ export default function About() {
 
   useGSAP(
     () => {
-      gsap.fromTo(
-        ".gsap-about-item",
-        { opacity: 0, y: 26 },
-        {
-          opacity: 1,
-          y: 0,
-          duration: 0.85,
-          stagger: 0.12,
-          ease: "power3.out",
-          clearProps: "transform,opacity",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top 80%",
-            once: true,
-          },
-        }
-      );
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-about-item",
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+
+        // Architectural hairline drawing across the bottom of the About stage
+        gsap.fromTo(
+          ".gsap-about-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 1.0,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top 82%",
+              once: true,
+            },
+          }
+        );
+
+        // Subtle portrait rise settling flush onto the hairline as section enters center
+        gsap.fromTo(
+          ".gsap-about-portrait",
+          { y: 28, scale: 0.985 },
+          {
+            y: 0,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top bottom",
+              end: "center center",
+              scrub: true,
+            },
+          }
+        );
+      });
     },
     { scope: containerRef }
   );
@@ -42,7 +80,7 @@ export default function About() {
       id="about"
       className="pt-24 md:pt-36 pb-10 md:pb-16 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
-      <div className="max-w-[1160px] mx-auto border-b border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-end">
+      <div className="max-w-[1160px] mx-auto relative grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-end overflow-hidden">
         {/* Left: Calm Large-Scale Human Introduction */}
         <div className="lg:col-span-6 space-y-5 sm:space-y-7 pb-2 lg:pb-16">
           <h2 className="gsap-about-item font-display text-[32px] sm:text-[46px] leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
@@ -63,7 +101,7 @@ export default function About() {
 
         {/* Right: Seamless Borderless Monochrome Editorial Portrait Grounded on Hairline */}
         <div className="gsap-about-item lg:col-span-6 flex justify-center lg:justify-end items-end">
-          <div className="relative w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[480px]">
+          <div className="gsap-about-portrait relative w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[480px] will-change-transform">
             {/* Restrained atmospheric depth wash for crisp silhouette separation in dark mode */}
             <div
               aria-hidden="true"
@@ -80,6 +118,12 @@ export default function About() {
             />
           </div>
         </div>
+
+        {/* Animated Bottom Architectural Hairline */}
+        <div
+          aria-hidden="true"
+          className="gsap-about-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+        />
       </div>
     </section>
   );

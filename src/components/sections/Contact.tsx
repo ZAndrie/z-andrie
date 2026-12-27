@@ -1,6 +1,13 @@
 "use client";
 
 import { useState, useRef } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const OWNER_EMAIL = "zandriebarraba.1305@gmail.com";
 const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(
@@ -13,7 +20,51 @@ export default function Contact() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
+  const sectionRef = useRef<HTMLElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-contact-title",
+          { opacity: 0, y: 40 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.9,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-contact-item",
+          { opacity: 0, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            stagger: 0.08,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef }
+  );
 
   const handleStartProject = () => {
     const isDesktop =
@@ -120,6 +171,7 @@ export default function Contact() {
 
   return (
     <section
+      ref={sectionRef}
       id="contact"
       className="pt-20 sm:pt-28 md:pt-36 pb-16 sm:pb-20 px-5 sm:px-6 md:px-14 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] relative z-10"
     >
@@ -127,16 +179,16 @@ export default function Contact() {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left: Bold Inverted Call to Action & Direct Contacts */}
           <div className="lg:col-span-7">
-            <h2 className="font-display text-[clamp(2.4rem,8vw,5.2rem)] leading-[0.98] tracking-[-0.03em] uppercase text-[var(--footer-fg)]">
+            <h2 className="gsap-contact-title font-display text-[clamp(2.4rem,8vw,5.2rem)] leading-[0.98] tracking-[-0.03em] uppercase text-[var(--footer-fg)]">
               Let&apos;s start!
             </h2>
 
-            <p className="text-[15px] sm:text-[16px] text-[var(--footer-muted)] leading-relaxed mt-4 max-w-[490px]">
+            <p className="gsap-contact-item text-[15px] sm:text-[16px] text-[var(--footer-muted)] leading-relaxed mt-4 max-w-[490px]">
               Have an idea, freelance build, or collaboration in mind? Reach out anytime—I&apos;d
               love to hear from you.
             </p>
 
-            <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-4">
+            <div className="gsap-contact-item mt-8 sm:mt-9 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={handleStartProject}
@@ -175,7 +227,7 @@ export default function Contact() {
                 />
               </div>
 
-              <div>
+              <div className="gsap-contact-item">
                 <input
                   ref={nameInputRef}
                   type="text"
@@ -191,7 +243,7 @@ export default function Contact() {
                 />
               </div>
 
-              <div>
+              <div className="gsap-contact-item">
                 <input
                   type="email"
                   name="email"
@@ -202,7 +254,7 @@ export default function Contact() {
                 />
               </div>
 
-              <div>
+              <div className="gsap-contact-item">
                 <textarea
                   name="message"
                   placeholder="Tell me briefly about your project..."
@@ -213,7 +265,7 @@ export default function Contact() {
                 />
               </div>
 
-              <div className="pt-2 flex items-center justify-between gap-4">
+              <div className="gsap-contact-item pt-2 flex items-center justify-between gap-4">
                 <button
                   type="submit"
                   disabled={isSubmitting}

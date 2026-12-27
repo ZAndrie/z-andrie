@@ -3,8 +3,13 @@
 import { useRef, useEffect, useCallback } from "react";
 import Link from "next/link";
 import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { jumpToSection } from "@/lib/smoothScroll";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const HERO_LINES = [
   { text: "Full-Stack", className: "self-start md:ml-[2%]" },
@@ -16,26 +21,77 @@ export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  // Subtle entrance reveal
+  // Subtle entrance reveal + scroll-linked editorial typography parallax on exit
   useGSAP(
     () => {
-      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
-      tl.from(".gsap-hero-line", {
-        opacity: 0,
-        y: 36,
-        stagger: 0.1,
-        duration: 0.85,
-        clearProps: "transform,opacity",
-      }).from(
-        ".gsap-hero-bottom",
-        {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+        tl.from(".gsap-hero-line", {
           opacity: 0,
-          y: 16,
-          duration: 0.65,
+          y: 36,
+          stagger: 0.1,
+          duration: 0.85,
           clearProps: "transform,opacity",
-        },
-        "-=0.45"
-      );
+        }).from(
+          ".gsap-hero-bottom",
+          {
+            opacity: 0,
+            y: 16,
+            duration: 0.65,
+            clearProps: "transform,opacity",
+          },
+          "-=0.45"
+        );
+
+        // Gentle vertical scroll lift & fade as About rises into view
+        gsap.to(".gsap-hero-stage", {
+          y: -48,
+          opacity: 0.35,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      });
+
+      // Desktop-only subtle opposing horizontal editorial drift per headline line
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.to(".gsap-hero-parallax-0", {
+          x: -36,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+        gsap.to(".gsap-hero-parallax-1", {
+          x: 36,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+        gsap.to(".gsap-hero-parallax-2", {
+          x: -16,
+          ease: "none",
+          scrollTrigger: {
+            trigger: containerRef.current,
+            start: "top top",
+            end: "bottom top",
+            scrub: true,
+          },
+        });
+      });
     },
     { scope: containerRef }
   );
@@ -109,32 +165,37 @@ export default function Hero() {
       <div className="h-4" aria-hidden="true" />
 
       {/* Center Monumental Staggered Times New Roman Display */}
-      <div className="w-full max-w-[960px] mx-auto my-auto py-6 sm:py-8">
+      <div className="gsap-hero-stage w-full max-w-[960px] mx-auto my-auto py-6 sm:py-8 will-change-transform">
         <h1
           ref={headingRef}
           aria-label="Full-Stack & Creative Developer"
           className="font-display text-[clamp(2.65rem,11.2vw,8.6rem)] leading-[1.02] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] flex flex-col gap-1 sm:gap-2 cursor-default"
         >
           {HERO_LINES.map((line, lineIdx) => (
-            <span key={lineIdx} className={`gsap-hero-line block max-w-full ${line.className}`}>
-              {Array.from(line.text).map((char, charIdx) => {
-                if (char === " ") {
+            <span
+              key={lineIdx}
+              className={`gsap-hero-parallax-${lineIdx} block max-w-full will-change-transform ${line.className}`}
+            >
+              <span className="gsap-hero-line block">
+                {Array.from(line.text).map((char, charIdx) => {
+                  if (char === " ") {
+                    return (
+                      <span key={charIdx} className="inline-block w-[0.26em]">
+                        &nbsp;
+                      </span>
+                    );
+                  }
+                  const isAmpersand = line.italicAmpersand && char === "&";
                   return (
-                    <span key={charIdx} className="inline-block w-[0.26em]">
-                      &nbsp;
+                    <span
+                      key={charIdx}
+                      className={`magnetic-char ${isAmpersand ? "italic pr-[0.06em]" : ""}`}
+                    >
+                      {char}
                     </span>
                   );
-                }
-                const isAmpersand = line.italicAmpersand && char === "&";
-                return (
-                  <span
-                    key={charIdx}
-                    className={`magnetic-char ${isAmpersand ? "italic pr-[0.06em]" : ""}`}
-                  >
-                    {char}
-                  </span>
-                );
-              })}
+                })}
+              </span>
             </span>
           ))}
         </h1>

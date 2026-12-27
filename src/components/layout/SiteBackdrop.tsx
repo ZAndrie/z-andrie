@@ -32,9 +32,10 @@ export default function SiteBackdrop() {
           document.documentElement.scrollHeight - window.innerHeight
         );
         const progress = Math.max(0, Math.min(1, window.scrollY / maxScroll));
-        // Gentle vertical drift (-2.5% -> +2.5%) for subtle architectural depth
-        const shiftY = (0.5 - progress) * 32;
-        wrap.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(1.08)`;
+        // Graceful atmospheric drift + slow breathing scale as visitor scrolls down the portfolio
+        const shiftY = (0.5 - progress) * 84;
+        const scale = 1.07 + progress * 0.06;
+        wrap.style.transform = `translate3d(0, ${shiftY.toFixed(1)}px, 0) scale(${scale.toFixed(4)})`;
         ticking = false;
       });
     };
@@ -58,7 +59,7 @@ export default function SiteBackdrop() {
       <div
         ref={imgWrapRef}
         className="absolute inset-0 will-change-transform"
-        style={{ transform: "translate3d(0, 16px, 0) scale(1.08)" }}
+        style={{ transform: "translate3d(0, 42px, 0) scale(1.07)" }}
       >
         <Image
           src="/bg-nature.jpg"

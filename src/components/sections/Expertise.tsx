@@ -1,6 +1,13 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 export type ResumeItem = {
   id: string;
@@ -160,7 +167,200 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
   const [activeSkill, setActiveSkill] = useState(0);
   const [showAllMilestones, setShowAllMilestones] = useState(false);
 
+  const skillsSectionRef = useRef<HTMLElement>(null);
+  const expertiseSectionRef = useRef<HTMLElement>(null);
+
   const visibleMilestones = showAllMilestones ? milestones : milestones.slice(0, 4);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [showAllMilestones]);
+
+  // Scroll animations for Skills ("How I can help")
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-skills-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: skillsSectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-skills-head",
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: skillsSectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-skill-pillar",
+          { opacity: 0, y: 30 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: skillsSectionRef.current,
+              start: "top 86%",
+              once: true,
+            },
+          }
+        );
+      });
+    },
+    { scope: skillsSectionRef }
+  );
+
+  // Cohesive editorial scroll reveals + desktop numeral parallax for Education & Experience
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-exp-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: expertiseSectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-exp-head",
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: expertiseSectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.utils.toArray<HTMLElement>(".gsap-row-reveal").forEach((row) => {
+          gsap.fromTo(
+            row,
+            { opacity: 0, y: 34 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.8,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: row,
+                start: "top 92%",
+                once: true,
+              },
+            }
+          );
+        });
+      });
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".gsap-num-even").forEach((num) => {
+          gsap.fromTo(
+            num,
+            { x: -12 },
+            {
+              x: 10,
+              ease: "none",
+              scrollTrigger: {
+                trigger: num,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        });
+        gsap.utils.toArray<HTMLElement>(".gsap-num-odd").forEach((num) => {
+          gsap.fromTo(
+            num,
+            { x: 12 },
+            {
+              x: -10,
+              ease: "none",
+              scrollTrigger: {
+                trigger: num,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        });
+      });
+    },
+    { scope: expertiseSectionRef, dependencies: [milestones.length] }
+  );
+
+  // Smoothly reveal newly expanded milestone rows without re-fading rows 01–04
+  useGSAP(
+    () => {
+      if (!showAllMilestones) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-row-reveal").slice(4);
+        if (extraRows.length > 0) {
+          gsap.fromTo(
+            extraRows,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+      });
+    },
+    { scope: expertiseSectionRef, dependencies: [showAllMilestones] }
+  );
 
   // Dynamic horizontal accordion grid template (`2fr 1fr 1fr`, `1fr 2fr 1fr`, `1fr 1fr 2fr`)
   const gridCols = pillars
@@ -171,13 +371,18 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     <>
       {/* ── SECTION 1: HORIZONTAL EXPANDING SKILLS ACCORDION ── */}
       <section
+        ref={skillsSectionRef}
         id="skills"
         className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
       >
         <div className="max-w-[1160px] mx-auto">
-          <div className="pb-4 mb-10 sm:mb-12 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
-            <span>How I can help</span>
-            <span className="hidden sm:inline">Hover to explore</span>
+          <div className="relative pb-4 mb-10 sm:mb-12 flex items-center justify-between text-[13px] text-[var(--muted)]">
+            <span className="gsap-skills-head">How I can help</span>
+            <span className="gsap-skills-head hidden sm:inline">Hover to explore</span>
+            <div
+              aria-hidden="true"
+              className="gsap-skills-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+            />
           </div>
 
           <div
@@ -191,7 +396,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   key={pillar.id}
                   onMouseEnter={() => setActiveSkill(idx)}
                   onClick={() => setActiveSkill(idx)}
-                  className={`py-8 md:py-6 transition-opacity duration-300 cursor-pointer flex flex-col justify-between ${
+                  className={`gsap-skill-pillar py-8 md:py-6 transition-opacity duration-300 cursor-pointer flex flex-col justify-between ${
                     idx === 0 ? "md:pr-10" : idx === pillars.length - 1 ? "md:pl-10" : "md:px-10"
                   }`}
                 >
@@ -233,17 +438,22 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
 
       {/* ── SECTION 2: ALTERNATING EDITORIAL ROWS FOR EDUCATION & EXPERIENCE (MATCHING WORKS) ── */}
       <section
+        ref={expertiseSectionRef}
         id="expertise"
         className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
       >
         <div className="max-w-[1160px] mx-auto">
-          {/* Quiet Micro-Label + Hairline */}
-          <div className="pb-4 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
-            <span>Education &amp; experience</span>
-            <span className="tabular-nums">
+          {/* Quiet Micro-Label + Animated Hairline */}
+          <div className="relative pb-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
+            <span className="gsap-exp-head">Education &amp; experience</span>
+            <span className="gsap-exp-head tabular-nums">
               {String(milestones.length).padStart(2, "0")}{" "}
               {milestones.length === 1 ? "record" : "records"}
             </span>
+            <div
+              aria-hidden="true"
+              className="gsap-exp-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+            />
           </div>
 
           {/* Alternating Full-Width Editorial Rows matching Works */}
@@ -270,12 +480,16 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   className="work-row group py-7 sm:py-12 md:py-14 transition-opacity duration-300"
                 >
                   <div
-                    className={`flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
+                    className={`gsap-row-reveal flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
                       isEven ? "sm:flex-row" : "sm:flex-row-reverse"
                     }`}
                   >
                     {/* Giant Hollow Outlined Times New Roman Numeral */}
-                    <span className="num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none">
+                    <span
+                      className={`${
+                        isEven ? "gsap-num-even" : "gsap-num-odd"
+                      } num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none will-change-transform`}
+                    >
                       {num}
                     </span>
 

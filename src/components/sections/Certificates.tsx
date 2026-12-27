@@ -1,9 +1,16 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { certificatesData, Certificate } from "@/data/certificates";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const PER_PAGE = 3;
 
@@ -16,9 +23,94 @@ export default function Certificates({
     certificates && certificates.length > 0 ? certificates : certificatesData;
   const totalPages = Math.max(1, Math.ceil(items.length / PER_PAGE));
 
+  const sectionRef = useRef<HTMLElement>(null);
   const [page, setPage] = useState(0);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [activeModalCert, setActiveModalCert] = useState<Certificate | null>(null);
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-cert-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-cert-head",
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef }
+  );
+
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-cert-card",
+          { opacity: 0, y: 34 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-cert-media",
+          { scale: 1.07 },
+          {
+            scale: 1,
+            duration: 1.0,
+            stagger: 0.12,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 88%",
+              once: true,
+            },
+          }
+        );
+      });
+    },
+    { scope: sectionRef, dependencies: [page] }
+  );
 
   useEffect(() => {
     if (!activeModalCert) return;
@@ -37,21 +129,26 @@ export default function Certificates({
 
   return (
     <section
+      ref={sectionRef}
       id="certificates"
       className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
-        {/* Quiet Micro-Label + Hairline */}
-        <div className="pb-3 mb-10 sm:mb-14 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
-          <span>Verified credentials</span>
+        {/* Quiet Micro-Label + Animated Hairline */}
+        <div className="relative pb-3 mb-10 sm:mb-14 flex items-center justify-between text-[13px] text-[var(--muted)]">
+          <span className="gsap-cert-head">Verified credentials</span>
           <a
             href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
             target="_blank"
-            rel="noreferrer"
-            className="min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
+            rel="noopener noreferrer"
+            className="gsap-cert-head min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
           >
             All {items.length} records ↗
           </a>
+          <div
+            aria-hidden="true"
+            className="gsap-cert-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+          />
         </div>
 
         {/* Clean Unboxed 3-Column Gallery Grid */}
@@ -67,19 +164,21 @@ export default function Certificates({
               <article
                 key={item.id || idx}
                 onClick={() => setActiveModalCert(item)}
-                className="group cursor-pointer flex flex-col"
+                className="gsap-cert-card group cursor-pointer flex flex-col"
               >
                 <div className="relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] mb-5">
-                  <Image
-                    src={imageSrc}
-                    alt={item.title}
-                    fill
-                    unoptimized={isExternal}
-                    onError={() =>
-                      setImageErrors((prev) => ({ ...prev, [item.id]: true }))
-                    }
-                    className="object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-700 ease-out"
-                  />
+                  <div className="gsap-cert-media relative w-full h-full">
+                    <Image
+                      src={imageSrc}
+                      alt={item.title}
+                      fill
+                      unoptimized={isExternal}
+                      onError={() =>
+                        setImageErrors((prev) => ({ ...prev, [item.id]: true }))
+                      }
+                      className="object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-700 ease-out"
+                    />
+                  </div>
                 </div>
 
                 <div className="flex items-baseline justify-between gap-2 text-[12px] text-[var(--muted)] mb-2">

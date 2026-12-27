@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -21,26 +21,133 @@ export default function Affiliates({
 
   const visibleItems = showAll ? initialItems : initialItems.slice(0, 4);
 
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [showAll]);
+
   useGSAP(
     () => {
-      gsap.fromTo(
-        ".gsap-affiliate-row",
-        { y: 18 },
-        {
-          y: 0,
-          duration: 0.65,
-          stagger: 0.06,
-          ease: "power3.out",
-          clearProps: "transform",
-          scrollTrigger: {
-            trigger: sectionRef.current,
-            start: "top 92%",
-            once: true,
-          },
-        }
-      );
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-aff-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-aff-head",
+          { opacity: 0, y: 12 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.65,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: sectionRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.utils.toArray<HTMLElement>(".gsap-row-reveal").forEach((row) => {
+          gsap.fromTo(
+            row,
+            { opacity: 0, y: 34 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.8,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+              scrollTrigger: {
+                trigger: row,
+                start: "top 92%",
+                once: true,
+              },
+            }
+          );
+        });
+      });
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".gsap-num-even").forEach((num) => {
+          gsap.fromTo(
+            num,
+            { x: -12 },
+            {
+              x: 10,
+              ease: "none",
+              scrollTrigger: {
+                trigger: num,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        });
+        gsap.utils.toArray<HTMLElement>(".gsap-num-odd").forEach((num) => {
+          gsap.fromTo(
+            num,
+            { x: 12 },
+            {
+              x: -10,
+              ease: "none",
+              scrollTrigger: {
+                trigger: num,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        });
+      });
     },
     { scope: sectionRef, dependencies: [initialItems.length] }
+  );
+
+  // Smoothly reveal newly expanded affiliation rows without re-fading rows 01–04
+  useGSAP(
+    () => {
+      if (!showAll) return;
+      const mm = gsap.matchMedia();
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-row-reveal").slice(4);
+        if (extraRows.length > 0) {
+          gsap.fromTo(
+            extraRows,
+            { opacity: 0, y: 28 },
+            {
+              opacity: 1,
+              y: 0,
+              duration: 0.7,
+              stagger: 0.08,
+              ease: "power3.out",
+              clearProps: "transform,opacity",
+            }
+          );
+        }
+      });
+    },
+    { scope: sectionRef, dependencies: [showAll] }
   );
 
   if (!initialItems || initialItems.length === 0) {
@@ -54,13 +161,17 @@ export default function Affiliates({
       className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
-        {/* Quiet Micro-Label + Hairline */}
-        <div className="pb-4 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
-          <span>Affiliates &amp; positions</span>
-          <span className="tabular-nums">
+        {/* Quiet Micro-Label + Animated Hairline */}
+        <div className="relative pb-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
+          <span className="gsap-aff-head">Affiliates &amp; positions</span>
+          <span className="gsap-aff-head tabular-nums">
             {String(initialItems.length).padStart(2, "0")}{" "}
             {initialItems.length === 1 ? "affiliation" : "affiliations"}
           </span>
+          <div
+            aria-hidden="true"
+            className="gsap-aff-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+          />
         </div>
 
         {/* Alternating Full-Width Editorial Rows matching Works */}
@@ -72,12 +183,16 @@ export default function Affiliates({
 
             const rowContent = (
               <div
-                className={`flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
+                className={`gsap-row-reveal flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
                   isEven ? "sm:flex-row" : "sm:flex-row-reverse"
                 }`}
               >
                 {/* Giant Hollow Outlined Times New Roman Numeral */}
-                <span className="num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none">
+                <span
+                  className={`${
+                    isEven ? "gsap-num-even" : "gsap-num-odd"
+                  } num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none will-change-transform`}
+                >
                   {num}
                 </span>
 
@@ -123,7 +238,7 @@ export default function Affiliates({
                   key={item.id || idx}
                   href={safeUrl}
                   target="_blank"
-                  rel="noreferrer"
+                  rel="noopener noreferrer"
                   className="gsap-affiliate-row work-row group block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
                 >
                   {rowContent}

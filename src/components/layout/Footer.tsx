@@ -1,8 +1,16 @@
 "use client";
 
+import { useRef } from "react";
 import { usePathname } from "next/navigation";
 import Link from "next/link";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useGSAP } from "@gsap/react";
 import { jumpToSection } from "@/lib/smoothScroll";
+
+if (typeof window !== "undefined") {
+  gsap.registerPlugin(ScrollTrigger);
+}
 
 const NAV_COL = [
   { name: "Home", href: "/" },
@@ -30,7 +38,71 @@ const ARCHIVE_COL = [
 
 export default function Footer() {
   const pathname = usePathname();
-  if (pathname.startsWith("/admin") || pathname.startsWith("/login")) {
+  const footerRef = useRef<HTMLElement>(null);
+  const isDisabled = pathname.startsWith("/admin") || pathname.startsWith("/login");
+
+  useGSAP(
+    () => {
+      if (isDisabled) return;
+      const mm = gsap.matchMedia();
+
+      mm.add("(prefers-reduced-motion: no-preference)", () => {
+        gsap.fromTo(
+          ".gsap-footer-rule",
+          { scaleX: 0 },
+          {
+            scaleX: 1,
+            duration: 0.95,
+            ease: "power3.out",
+            clearProps: "transform",
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: "top 92%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-footer-col",
+          { opacity: 0, y: 22 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.75,
+            stagger: 0.1,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: footerRef.current,
+              start: "top 90%",
+              once: true,
+            },
+          }
+        );
+
+        // Sculptural scrubbed rise on the monumental footer wordmark
+        gsap.fromTo(
+          ".gsap-footer-wordmark",
+          { y: 44, opacity: 0.28 },
+          {
+            y: 0,
+            opacity: 0.9,
+            ease: "none",
+            scrollTrigger: {
+              trigger: ".gsap-footer-wordmark-wrap",
+              start: "top bottom",
+              end: "bottom bottom",
+              scrub: true,
+            },
+          }
+        );
+      });
+    },
+    { scope: footerRef, dependencies: [pathname, isDisabled] }
+  );
+
+  if (isDisabled) {
     return null;
   }
 
@@ -51,12 +123,20 @@ export default function Footer() {
   };
 
   return (
-    <footer className="print:hidden relative z-10 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] px-5 sm:px-6 md:px-14 pb-16 sm:pb-12">
+    <footer
+      ref={footerRef}
+      className="print:hidden relative z-10 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] px-5 sm:px-6 md:px-14 pb-16 sm:pb-12"
+    >
       <div className="max-w-[1160px] mx-auto">
-        {/* Top Hairline Divider */}
-        <div className="border-t border-[var(--footer-border)] pt-12 sm:pt-14 pb-12 sm:pb-16">
+        {/* Top Animated Hairline Divider */}
+        <div className="relative pt-12 sm:pt-14 pb-12 sm:pb-16">
+          <div
+            aria-hidden="true"
+            className="gsap-footer-rule pointer-events-none absolute top-0 inset-x-0 h-px bg-[var(--footer-border)] origin-left"
+          />
+
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-10 max-w-[780px]">
-            <div>
+            <div className="gsap-footer-col">
               <h3 className="font-display text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
                 Website
               </h3>
@@ -75,7 +155,7 @@ export default function Footer() {
               </ul>
             </div>
 
-            <div>
+            <div className="gsap-footer-col">
               <h3 className="font-display text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
                 Socials
               </h3>
@@ -85,7 +165,7 @@ export default function Footer() {
                     <a
                       href={item.href}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="min-h-[44px] sm:min-h-[30px] inline-flex items-center hover:text-[var(--footer-fg)] transition-colors"
                     >
                       {item.name}
@@ -95,7 +175,7 @@ export default function Footer() {
               </ul>
             </div>
 
-            <div className="col-span-2 sm:col-span-1">
+            <div className="gsap-footer-col col-span-2 sm:col-span-1">
               <h3 className="font-display text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
                 Archive
               </h3>
@@ -106,7 +186,7 @@ export default function Footer() {
                       <a
                         href={item.href}
                         target="_blank"
-                        rel="noreferrer"
+                        rel="noopener noreferrer"
                         className="min-h-[44px] sm:min-h-[30px] inline-flex items-center hover:text-[var(--footer-fg)] transition-colors"
                       >
                         {item.name}
@@ -128,8 +208,8 @@ export default function Footer() {
         </div>
 
         {/* Monumental Full-Width Times New Roman Wordmark */}
-        <div className="py-5 sm:py-6 md:py-10 select-none overflow-hidden">
-          <p className="font-display text-[clamp(3rem,15.5vw,13.5rem)] leading-[0.88] tracking-[-0.035em] text-[var(--footer-fg)]/90">
+        <div className="gsap-footer-wordmark-wrap py-5 sm:py-6 md:py-10 select-none overflow-hidden">
+          <p className="gsap-footer-wordmark font-display text-[clamp(3rem,15.5vw,13.5rem)] leading-[0.88] tracking-[-0.035em] text-[var(--footer-fg)]/90 will-change-transform">
             z. andrie.
           </p>
         </div>
