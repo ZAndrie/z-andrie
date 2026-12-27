@@ -40,7 +40,7 @@ export default function Hero() {
             clearProps: "transform,opacity,clipPath",
           }
         ).fromTo(
-          ".gsap-hero-bottom",
+          ".gsap-hero-bottom-inner",
           { opacity: 0, y: 16 },
           {
             opacity: 1,
@@ -51,65 +51,84 @@ export default function Hero() {
           "-=0.4"
         );
 
-        // 1:1 scroll-locked vertical lift & soft scale settle as About rises in
-        gsap.to(".gsap-hero-stage", {
-          y: -92,
-          scale: 0.94,
-          opacity: 0.22,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
+        // 1:1 scroll-locked vertical lift & gentle scale settle (keep full crisp opacity)
+        gsap.fromTo(
+          ".gsap-hero-stage",
+          { y: 0, scale: 1 },
+          {
+            y: -84,
+            scale: 0.96,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
 
-        gsap.to(".gsap-hero-bottom", {
-          y: -28,
-          opacity: 0.15,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "70% top",
-            scrub: true,
-          },
-        });
+        // Separate outer wrapper for gentle vertical lift only — CTA & links stay 100% legible
+        gsap.fromTo(
+          ".gsap-hero-bottom",
+          { y: 0 },
+          {
+            y: -24,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
       });
 
       // Desktop-only 1:1 opposing horizontal kinetic typography drift per headline line
       mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.to(".gsap-hero-parallax-0", {
-          x: -95,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-        gsap.to(".gsap-hero-parallax-1", {
-          x: 95,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
-        gsap.to(".gsap-hero-parallax-2", {
-          x: -44,
-          ease: "none",
-          scrollTrigger: {
-            trigger: containerRef.current,
-            start: "top top",
-            end: "bottom top",
-            scrub: true,
-          },
-        });
+        gsap.fromTo(
+          ".gsap-hero-parallax-0",
+          { x: 0 },
+          {
+            x: -95,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+        gsap.fromTo(
+          ".gsap-hero-parallax-1",
+          { x: 0 },
+          {
+            x: 95,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
+        gsap.fromTo(
+          ".gsap-hero-parallax-2",
+          { x: 0 },
+          {
+            x: -44,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top top",
+              end: "bottom top",
+              scrub: true,
+            },
+          }
+        );
       });
     },
     { scope: containerRef }
@@ -221,25 +240,27 @@ export default function Hero() {
       </div>
 
       {/* Bottom Anchors: Single Matte Pill CTA Left + Quiet Location Right */}
-      <div className="gsap-hero-bottom w-full flex flex-wrap items-center justify-between gap-4">
-        <Link
-          href="/#contact"
-          onClick={(e) => handleJump(e, "contact")}
-          data-magnetic
-          className="pill-cta min-h-[46px] cursor-pointer"
-        >
-          Start a project
-        </Link>
-
-        <div className="flex items-center gap-5 sm:gap-6 text-[13px] text-[var(--muted)]">
+      <div className="gsap-hero-bottom w-full will-change-transform">
+        <div className="gsap-hero-bottom-inner w-full flex flex-wrap items-center justify-between gap-4">
           <Link
-            href="/#works"
-            onClick={(e) => handleJump(e, "works")}
-            className="min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
+            href="/#contact"
+            onClick={(e) => handleJump(e, "contact")}
+            data-magnetic
+            className="pill-cta min-h-[46px] cursor-pointer"
           >
-            Selected works ↓
+            Start a project
           </Link>
-          <span className="hidden sm:inline opacity-60">Digos City, PH</span>
+
+          <div className="flex items-center gap-5 sm:gap-6 text-[13px] text-[var(--muted)]">
+            <Link
+              href="/#works"
+              onClick={(e) => handleJump(e, "works")}
+              className="min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
+            >
+              Selected works ↓
+            </Link>
+            <span className="hidden sm:inline opacity-75">Digos City, PH</span>
+          </div>
         </div>
       </div>
     </section>
