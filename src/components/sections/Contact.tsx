@@ -10,7 +10,6 @@ const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encod
 export default function Contact() {
   const [formOpen, setFormOpen] = useState(false);
   const [formHighlighted, setFormHighlighted] = useState(false);
-  const [copiedEmail, setCopiedEmail] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
@@ -34,28 +33,6 @@ export default function Contact() {
         nameInputRef.current?.focus();
         nameInputRef.current?.scrollIntoView({ behavior: "smooth", block: "center" });
       });
-    }
-  };
-
-  const handleCopyEmail = async () => {
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(OWNER_EMAIL);
-      } else {
-        const temp = document.createElement("textarea");
-        temp.value = OWNER_EMAIL;
-        temp.setAttribute("readonly", "");
-        temp.style.position = "fixed";
-        temp.style.opacity = "0";
-        document.body.appendChild(temp);
-        temp.select();
-        document.execCommand("copy");
-        document.body.removeChild(temp);
-      }
-      setCopiedEmail(true);
-      setTimeout(() => setCopiedEmail(false), 2200);
-    } catch {
-      window.open(GMAIL_COMPOSE_URL, "_blank", "noopener,noreferrer");
     }
   };
 
@@ -180,26 +157,6 @@ export default function Contact() {
               >
                 Email directly ↗
               </a>
-            </div>
-
-            <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-x-8 gap-y-1 text-[14px] text-[var(--footer-fg)]">
-              <a
-                href="tel:+639285893984"
-                className="min-h-[44px] inline-flex items-center hover:opacity-70 transition-opacity"
-              >
-                +63 928 589 3984
-              </a>
-              <button
-                type="button"
-                onClick={handleCopyEmail}
-                title="Copy email address"
-                className="min-h-[44px] inline-flex items-center gap-2 hover:opacity-75 transition-opacity break-all text-left cursor-pointer"
-              >
-                <span>{OWNER_EMAIL}</span>
-                <span className="text-[11px] uppercase tracking-[0.1em] text-[var(--footer-muted)]">
-                  {copiedEmail ? "Copied" : "Copy"}
-                </span>
-              </button>
             </div>
           </div>
 
