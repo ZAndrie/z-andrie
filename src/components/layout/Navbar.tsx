@@ -5,7 +5,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { scrollToTarget } from "@/lib/smoothScroll";
 import {
-  applyTheme,
+  applyThemeWithTransition,
   getStoredTheme,
   THEME_CHANGE_EVENT,
   type ThemeMode,
@@ -47,11 +47,14 @@ export default function Navbar() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
-  const toggleTheme = useCallback(() => {
-    const next: ThemeMode = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    applyTheme(next);
-  }, [theme]);
+  const toggleTheme = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      const next: ThemeMode = theme === "light" ? "dark" : "light";
+      setTheme(next);
+      applyThemeWithTransition(next, e);
+    },
+    [theme]
+  );
 
   const handleNavClick = useCallback(
     (e: React.MouseEvent<HTMLAnchorElement>, link: { id: string; href: string }) => {
@@ -203,9 +206,33 @@ export default function Navbar() {
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="min-h-[44px] inline-flex items-center px-1 opacity-80 hover:opacity-100 underline underline-offset-4 cursor-pointer transition-opacity"
+                aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+                className="group min-h-[44px] inline-flex items-center gap-2 px-1 opacity-85 hover:opacity-100 cursor-pointer transition-opacity"
               >
-                {theme === "light" ? "Dark mode" : "Light mode"}
+                {/* Monochrome Rotating Half-Disc Contrast Glyph */}
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    theme === "dark" ? "rotate-180" : "rotate-0"
+                  }`}
+                >
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
+                    <path d="M8 1.5A6.5 6.5 0 0 1 8 14.5V1.5Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span className="inline-block border-b border-current/55 pb-[1px]">
+                  <span className="relative block overflow-hidden h-[1.3em] leading-[1.3em]">
+                    <span
+                      className={`flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        theme === "dark" ? "-translate-y-1/2" : "translate-y-0"
+                      }`}
+                    >
+                      <span>Dark mode</span>
+                      <span>Light mode</span>
+                    </span>
+                  </span>
+                </span>
               </button>
             </div>
           </nav>

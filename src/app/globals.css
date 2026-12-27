@@ -295,6 +295,31 @@ html.lenis body {
   }
 }
 
+/* Tactile Radial Aperture Theme View Transition (Calm, Non-Dramatic Editorial Sweep) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+
+::view-transition-old(root) {
+  z-index: 1;
+}
+
+::view-transition-new(root) {
+  z-index: 9999;
+}
+
+/* Freeze intermediate CSS color/filter transitions only during the snapshot handoff */
+html.theme-transitioning,
+html.theme-transitioning body,
+html.theme-transitioning .site-backdrop-img,
+html.theme-transitioning .site-backdrop-veil,
+html.theme-transitioning .about-portrait-img,
+html.theme-transitioning .about-portrait-aura {
+  transition: none !important;
+}
+
 /* Clean A4 Monochrome Print Output for /resume */
 @media print {
   @page {

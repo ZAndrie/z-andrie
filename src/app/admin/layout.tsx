@@ -14,13 +14,11 @@ import {
   Mail,
   LogOut,
   ExternalLink,
-  Sun,
-  Moon,
   Menu,
   X,
 } from "lucide-react";
 import {
-  applyTheme,
+  applyThemeWithTransition,
   getStoredTheme,
   THEME_CHANGE_EVENT,
   type ThemeMode,
@@ -73,11 +71,14 @@ export default function AdminLayout({
     setMobileOpen(false);
   }, [pathname]);
 
-  const toggleTheme = useCallback(() => {
-    const next: ThemeMode = theme === "light" ? "dark" : "light";
-    setTheme(next);
-    applyTheme(next);
-  }, [theme]);
+  const toggleTheme = useCallback(
+    (e: React.MouseEvent<HTMLButtonElement>) => {
+      const next: ThemeMode = theme === "light" ? "dark" : "light";
+      setTheme(next);
+      applyThemeWithTransition(next, e);
+    },
+    [theme]
+  );
 
   const sectionLabel = getSectionLabel(pathname);
 
@@ -166,11 +167,31 @@ export default function AdminLayout({
             <button
               type="button"
               onClick={toggleTheme}
-              className="w-full flex items-center justify-between px-3.5 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+              aria-label={theme === "light" ? "Switch to dark mode" : "Switch to light mode"}
+              className="w-full min-h-[40px] flex items-center justify-between px-3.5 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
             >
               <span className="flex items-center gap-2">
-                {theme === "light" ? <Moon size={13} /> : <Sun size={13} />}
-                <span>{theme === "light" ? "Dark mode" : "Light mode"}</span>
+                <span
+                  aria-hidden="true"
+                  className={`inline-flex items-center justify-center transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                    theme === "dark" ? "rotate-180" : "rotate-0"
+                  }`}
+                >
+                  <svg width="13" height="13" viewBox="0 0 16 16" fill="none">
+                    <circle cx="8" cy="8" r="6.5" stroke="currentColor" strokeWidth="1.4" />
+                    <path d="M8 1.5A6.5 6.5 0 0 1 8 14.5V1.5Z" fill="currentColor" />
+                  </svg>
+                </span>
+                <span className="relative inline-block overflow-hidden h-[1.3em] leading-[1.3em]">
+                  <span
+                    className={`flex flex-col transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      theme === "dark" ? "-translate-y-1/2" : "translate-y-0"
+                    }`}
+                  >
+                    <span>Dark mode</span>
+                    <span>Light mode</span>
+                  </span>
+                </span>
               </span>
               <span className="text-[11px] text-[var(--muted)] capitalize">{theme}</span>
             </button>
