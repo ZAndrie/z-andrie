@@ -40,16 +40,16 @@ export default function About() {
     <section
       ref={containerRef}
       id="about"
-      className="pt-24 md:pt-36 pb-12 md:pb-16 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 md:pt-36 pb-10 md:pb-16 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
-      <div className="max-w-[1160px] mx-auto border-b border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-end">
+      <div className="max-w-[1160px] mx-auto border-b border-[var(--border)] grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-end">
         {/* Left: Calm Large-Scale Human Introduction */}
-        <div className="lg:col-span-6 space-y-7 pb-4 lg:pb-16">
-          <h2 className="gsap-about-item font-display text-[36px] sm:text-[46px] leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
+        <div className="lg:col-span-6 space-y-5 sm:space-y-7 pb-2 lg:pb-16">
+          <h2 className="gsap-about-item font-display text-[32px] sm:text-[46px] leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
             Hi, I&apos;m Z Andrie.
           </h2>
 
-          <p className="gsap-about-item text-[21px] sm:text-[25px] md:text-[27px] leading-[1.42] tracking-[-0.015em] text-[var(--fg)] font-normal">
+          <p className="gsap-about-item text-[19px] sm:text-[25px] md:text-[27px] leading-[1.45] sm:leading-[1.42] tracking-[-0.015em] text-[var(--fg)] font-normal">
             I design and develop fast, future-ready web applications for teams and projects
             where usability, clear engineering, and thoughtful design matter equally.
           </p>
@@ -63,7 +63,7 @@ export default function About() {
 
         {/* Right: Seamless Borderless Monochrome Editorial Portrait Grounded on Hairline */}
         <div className="gsap-about-item lg:col-span-6 flex justify-center lg:justify-end items-end">
-          <div className="relative w-full max-w-[430px] lg:max-w-[480px]">
+          <div className="relative w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[480px]">
             {/* Restrained atmospheric depth wash for crisp silhouette separation in dark mode */}
             <div
               aria-hidden="true"

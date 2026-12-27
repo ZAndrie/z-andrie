@@ -9,7 +9,7 @@ import { Loader2 } from "lucide-react";
 const ClassicEditor = dynamic(() => import("@/components/admin/ClassicEditor"), { ssr: false });
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
 const LABEL_CLASS = "block text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium mb-2";
 
 export default function NewPostForm() {

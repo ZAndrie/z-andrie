@@ -48,7 +48,7 @@ export default function Affiliates({
     <section
       ref={sectionRef}
       id="affiliates"
-      className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
         {/* Quiet Micro-Label + Hairline */}
@@ -82,7 +82,7 @@ export default function Affiliates({
 
                 {/* Role & Organization */}
                 <div className="md:col-span-5">
-                  <h3 className="font-display text-[28px] sm:text-[34px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] group-hover:italic transition-all">
+                  <h3 className="font-display text-[26px] sm:text-[34px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] break-words group-hover:italic transition-all">
                     {item.position || item.organization}
                   </h3>
 
@@ -118,7 +118,7 @@ export default function Affiliates({
                       href={safeUrl}
                       target="_blank"
                       rel="noreferrer"
-                      className="inline-flex items-center gap-1 mt-3 text-[13px] text-[var(--fg)]/80 hover:text-[var(--fg)] underline underline-offset-4 transition-colors"
+                      className="min-h-[44px] inline-flex items-center gap-1 mt-1 text-[13px] text-[var(--fg)]/80 hover:text-[var(--fg)] underline underline-offset-4 transition-colors"
                     >
                       <span>Visit organization</span>
                       <span aria-hidden="true">↗</span>

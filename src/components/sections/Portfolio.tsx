@@ -148,7 +148,7 @@ export default function Portfolio({
     <section
       ref={sectionRef}
       id="works"
-      className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       {/* Floating Cursor-Following Project Preview Card (Desktop Hover Only) */}
       <div
@@ -207,24 +207,24 @@ export default function Portfolio({
                 rel={href.startsWith("http") ? "noreferrer" : undefined}
                 onMouseEnter={() => setHoveredItem(item)}
                 onMouseLeave={() => setHoveredItem((curr) => (curr?.id === item.id ? null : curr))}
-                className="gsap-work-row work-row group block py-9 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer"
+                className="gsap-work-row work-row group block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer"
               >
                 <div
-                  className={`flex items-baseline justify-between gap-6 ${
-                    isEven ? "flex-row" : "flex-row-reverse"
+                  className={`flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
+                    isEven ? "sm:flex-row" : "sm:flex-row-reverse"
                   }`}
                 >
                   {/* Giant Hollow Outlined Times New Roman Numeral */}
-                  <span className="num-outline text-[clamp(3rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none">
+                  <span className="num-outline text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em] shrink-0 select-none">
                     {num}
                   </span>
 
                   {/* Giant Solid Times New Roman Project Title */}
-                  <div className={`min-w-0 ${isEven ? "text-right" : "text-left"}`}>
-                    <h3 className="font-display text-[clamp(2.1rem,6vw,5.4rem)] leading-[0.98] tracking-[-0.03em] text-[var(--fg)] truncate group-hover:italic transition-all">
+                  <div className={`min-w-0 flex-1 text-right ${isEven ? "sm:text-right" : "sm:text-left"}`}>
+                    <h3 className="font-display text-[clamp(1.65rem,6.5vw,5.4rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words sm:truncate group-hover:italic transition-all">
                       {item.title}
                     </h3>
-                    <p className="text-[13px] text-[var(--muted)] mt-2 line-clamp-1">
+                    <p className="text-[13px] text-[var(--muted)] mt-2 line-clamp-2 sm:line-clamp-1">
                       {item.category || item.language || "Web Development"}
                       {item.subtitle ? ` — ${item.subtitle}` : ""}
                     </p>

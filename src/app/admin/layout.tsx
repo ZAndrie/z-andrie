@@ -115,7 +115,7 @@ export default function AdminLayout({
                 type="button"
                 onClick={() => setMobileOpen(false)}
                 aria-label="Close sidebar"
-                className="lg:hidden p-1.5 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+                className="lg:hidden w-11 h-11 -mr-2 flex items-center justify-center text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
               >
                 <X size={18} />
               </button>
@@ -138,7 +138,7 @@ export default function AdminLayout({
                   <Link
                     key={link.href}
                     href={link.href}
-                    className={`flex items-center justify-between px-3.5 py-2.5 rounded-full text-[13px] transition-colors ${
+                    className={`min-h-[44px] flex items-center justify-between px-3.5 py-2 rounded-full text-[13px] transition-colors ${
                       isActive
                         ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
                         : "text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)]"
@@ -204,7 +204,7 @@ export default function AdminLayout({
                 type="button"
                 onClick={() => setMobileOpen(true)}
                 aria-label="Open navigation"
-                className="lg:hidden p-1.5 -ml-1.5 text-[var(--fg)] cursor-pointer"
+                className="lg:hidden w-11 h-11 -ml-2.5 flex items-center justify-center text-[var(--fg)] cursor-pointer"
               >
                 <Menu size={18} />
               </button>

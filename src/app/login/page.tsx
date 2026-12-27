@@ -110,10 +110,10 @@ function LoginCard() {
 
 export default function LoginPage() {
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-transparent px-5 py-16 relative text-[var(--fg)]">
+    <div className="min-h-[100dvh] flex flex-col items-center justify-center bg-transparent px-4 sm:px-5 pt-20 pb-12 relative text-[var(--fg)]">
       <Link
         href="/"
-        className="absolute top-7 left-6 md:left-14 inline-flex items-center gap-2 text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors z-20"
+        className="absolute top-4 left-4 sm:top-6 sm:left-6 md:left-14 min-h-[44px] inline-flex items-center gap-2 text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors z-20"
       >
         <ArrowLeft size={14} />
         <span>Back to portfolio</span>

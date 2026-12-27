@@ -37,17 +37,17 @@ export default function Certificates({
   return (
     <section
       id="certificates"
-      className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
         {/* Quiet Micro-Label + Hairline */}
-        <div className="pb-4 mb-14 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
+        <div className="pb-3 mb-10 sm:mb-14 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
           <span>Verified credentials</span>
           <a
             href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
             target="_blank"
             rel="noreferrer"
-            className="hover:text-[var(--fg)] transition-colors"
+            className="min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
           >
             All {items.length} records ↗
           </a>
@@ -139,11 +139,11 @@ export default function Certificates({
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[780px] bg-[var(--bg)] text-[var(--fg)] p-6 sm:p-8 rounded-[20px] shadow-2xl flex flex-col gap-5"
+            className="relative w-full max-w-[780px] max-h-[90dvh] overflow-y-auto bg-[var(--bg)] text-[var(--fg)] p-5 sm:p-8 rounded-[20px] shadow-2xl flex flex-col gap-5"
           >
             <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border)]">
-              <div>
-                <h3 className="font-display text-[28px] sm:text-[34px] leading-[1.08] tracking-[-0.02em]">
+              <div className="min-w-0">
+                <h3 className="font-display text-[24px] sm:text-[34px] leading-[1.08] tracking-[-0.02em] break-words">
                   {activeModalCert.title}
                 </h3>
                 <p className="text-[13px] text-[var(--muted)] mt-1">
@@ -154,7 +154,7 @@ export default function Certificates({
                 type="button"
                 onClick={() => setActiveModalCert(null)}
                 aria-label="Close modal"
-                className="w-10 h-10 rounded-full border border-[var(--border-strong)] flex items-center justify-center text-sm hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors shrink-0 cursor-pointer"
+                className="w-11 h-11 rounded-full border border-[var(--border-strong)] flex items-center justify-center text-sm hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors shrink-0 cursor-pointer"
               >
                 ✕
               </button>
@@ -180,7 +180,7 @@ export default function Certificates({
                   href={activeModalCert.repoUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="text-[13px] text-[var(--fg)] underline underline-offset-4 hover:opacity-70 transition-opacity"
+                  className="min-h-[44px] inline-flex items-center text-[13px] text-[var(--fg)] underline underline-offset-4 hover:opacity-70 transition-opacity"
                 >
                   Open original file on GitHub ↗
                 </a>

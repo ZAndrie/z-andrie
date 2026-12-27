@@ -177,10 +177,10 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       {/* ── SECTION 1: HORIZONTAL EXPANDING SKILLS ACCORDION ── */}
       <section
         id="skills"
-        className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
       >
         <div className="max-w-[1160px] mx-auto">
-          <div className="pb-4 mb-12 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
+          <div className="pb-4 mb-10 sm:mb-12 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
             <span>How I can help</span>
             <span className="hidden sm:inline">Hover to explore</span>
           </div>
@@ -239,10 +239,10 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       {/* ── SECTION 2: EDITORIAL IN-PLACE FADE SLIDER FOR TRAJECTORY ── */}
       <section
         id="expertise"
-        className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
       >
         <div className="max-w-[1160px] mx-auto">
-          <div className="pb-4 mb-14 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
+          <div className="pb-4 mb-10 sm:mb-14 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
             <span>Education &amp; experience</span>
             <span className="tabular-nums">
               {String(activeMilestone + 1).padStart(2, "0")} /{" "}
@@ -273,7 +273,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                       : "opacity-0 pointer-events-none select-none"
                   }`}
                 >
-                  <p className="font-display text-[32px] sm:text-[44px] md:text-[52px] leading-[1.12] tracking-[-0.025em] text-[var(--fg)] max-w-[960px]">
+                  <p className="font-display text-[28px] sm:text-[44px] md:text-[52px] leading-[1.12] tracking-[-0.025em] text-[var(--fg)] max-w-[960px] break-words">
                     {item.title}
                     {item.year && (
                       <span className="italic text-[var(--muted)]"> — {item.year}</span>
@@ -281,7 +281,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                   </p>
 
                   {highlights.length > 0 && (
-                    <p className="text-[18px] sm:text-[22px] leading-[1.55] text-[var(--fg)]/80 mt-6 max-w-[820px]">
+                    <p className="text-[17px] sm:text-[22px] leading-[1.55] text-[var(--fg)]/80 mt-5 sm:mt-6 max-w-[820px]">
                       {highlights[0]}
                     </p>
                   )}
@@ -292,7 +292,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                     </p>
                   )}
 
-                  <div className="mt-10">
+                  <div className="mt-8 sm:mt-10">
                     <p className="text-[15px] font-medium text-[var(--fg)]">
                       {item.subtitle || item.institution || "Cor Jesu College"}
                     </p>
@@ -306,21 +306,25 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
             })}
           </div>
 
-          {/* Bottom Controls: Subtle Milestone Stepper Left + Dual 52px Circular Arrows Right */}
-          <div className="mt-10 pt-6 flex items-center justify-between gap-6">
-            <div className="flex flex-wrap items-center gap-2">
+          {/* Bottom Controls: 44px Touch-Friendly Milestone Stepper Left + Dual 52px Circular Arrows Right */}
+          <div className="mt-8 sm:mt-10 pt-4 sm:pt-6 flex items-center justify-between gap-4 sm:gap-6">
+            <div className="flex flex-wrap items-center">
               {milestones.map((m, idx) => (
                 <button
                   key={m.id || idx}
                   type="button"
                   onClick={() => setActiveMilestone(idx)}
                   aria-label={`View milestone ${idx + 1}: ${m.title}`}
-                  className={`h-1.5 rounded-full transition-all duration-300 cursor-pointer ${
-                    idx === activeMilestone
-                      ? "w-8 bg-[var(--fg)]"
-                      : "w-2 bg-[var(--border-strong)] hover:bg-[var(--muted)]"
-                  }`}
-                />
+                  className="min-h-[44px] px-1.5 flex items-center justify-center cursor-pointer group"
+                >
+                  <span
+                    className={`block h-1.5 rounded-full transition-all duration-300 ${
+                      idx === activeMilestone
+                        ? "w-8 bg-[var(--fg)]"
+                        : "w-2.5 bg-[var(--border-strong)] group-hover:bg-[var(--muted)]"
+                    }`}
+                  />
+                </button>
               ))}
             </div>
 

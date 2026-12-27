@@ -124,25 +124,25 @@ export default async function ResumePage() {
         ];
 
   return (
-    <div className="resume-page relative z-10 min-h-screen pt-28 md:pt-32 pb-24 px-5 sm:px-8 md:px-14 print:p-0 print:min-h-0">
+    <div className="resume-page relative z-10 min-h-screen pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-24 px-4 sm:px-8 md:px-14 print:p-0 print:min-h-0">
       <ResumeActions />
 
-      <article className="resume-sheet max-w-[920px] mx-auto bg-[var(--bg)]/88 backdrop-blur-[2px] border border-[var(--border)] px-7 py-10 sm:px-12 sm:py-14 md:px-16 md:py-16 text-[var(--fg)] print:bg-white print:text-[#111111] print:border-0 print:p-0 print:max-w-none">
+      <article className="resume-sheet max-w-[920px] mx-auto bg-[var(--bg)]/88 backdrop-blur-[2px] border border-[var(--border)] px-5 py-8 sm:px-12 sm:py-14 md:px-16 md:py-16 text-[var(--fg)] print:bg-white print:text-[#111111] print:border-0 print:p-0 print:max-w-none">
         {/* ── MASTHEAD ── */}
         <header className="pb-8 border-b border-[var(--border)] print:border-[#cccccc] flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
             <p className="text-[11px] uppercase tracking-[0.16em] text-[var(--muted)] print:text-[#555555] mb-2">
               Curriculum Vitae
             </p>
-            <h1 className="font-display text-[44px] sm:text-[54px] leading-[0.98] tracking-[-0.03em] text-[var(--fg)] print:text-[#111111]">
+            <h1 className="font-display text-[38px] sm:text-[54px] leading-[0.98] tracking-[-0.03em] text-[var(--fg)] print:text-[#111111]">
               Z Andrie
             </h1>
-            <p className="font-display italic text-[19px] sm:text-[21px] text-[var(--muted)] print:text-[#444444] mt-1.5">
+            <p className="font-display italic text-[18px] sm:text-[21px] text-[var(--muted)] print:text-[#444444] mt-1.5">
               Full-Stack &amp; Creative Developer
             </p>
           </div>
 
-          <address className="not-italic text-[13px] leading-[1.7] text-[var(--muted)] print:text-[#333333] md:text-right space-y-0.5">
+          <address className="not-italic text-[13px] leading-[1.7] text-[var(--muted)] print:text-[#333333] md:text-right space-y-0.5 break-words">
             <p className="text-[var(--fg)] print:text-[#111111] font-medium">
               Digos City, Philippines
             </p>
@@ -162,7 +162,7 @@ export default async function ResumePage() {
                 +63 928 589 3984
               </a>
             </p>
-            <p className="flex flex-wrap md:justify-end gap-x-3 gap-y-0.5 pt-0.5">
+            <p className="flex flex-wrap md:justify-end gap-x-4 gap-y-1 pt-0.5">
               <a
                 href="https://github.com/ZAndrie"
                 target="_blank"
@@ -171,7 +171,7 @@ export default async function ResumePage() {
               >
                 github.com/ZAndrie
               </a>
-              <span aria-hidden="true" className="opacity-40">
+              <span aria-hidden="true" className="hidden sm:inline opacity-40">
                 ·
               </span>
               <a
@@ -182,7 +182,7 @@ export default async function ResumePage() {
               >
                 LinkedIn
               </a>
-              <span aria-hidden="true" className="opacity-40">
+              <span aria-hidden="true" className="hidden sm:inline opacity-40">
                 ·
               </span>
               <a

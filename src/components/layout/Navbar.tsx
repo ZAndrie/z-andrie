@@ -86,12 +86,12 @@ export default function Navbar() {
     <>
       {/* Top-Left Minimal Wordmark (scrolls naturally with page, zero heavy header chrome) */}
       <div className="print:hidden absolute top-0 left-0 right-0 z-[900] pointer-events-none select-none">
-        <div className="w-full px-6 md:px-14 pt-7 md:pt-9 flex items-center justify-between">
+        <div className="w-full px-4 sm:px-6 md:px-14 pt-4 sm:pt-5 md:pt-7 flex items-center justify-between">
           <Link
             href="/#home"
             onClick={(e) => handleNavClick(e, { id: "home", href: "/#home" })}
             data-magnetic
-            className="pointer-events-auto font-display text-[20px] md:text-[22px] tracking-[-0.02em] text-[var(--fg)] hover:opacity-65 transition-opacity"
+            className="pointer-events-auto min-h-[44px] inline-flex items-center font-display text-[18px] sm:text-[20px] md:text-[22px] tracking-[-0.02em] text-[var(--fg)] hover:opacity-65 transition-opacity"
           >
             z. andrie.
           </Link>
@@ -108,13 +108,13 @@ export default function Navbar() {
       />
 
       {/* Top-Right Floating Controls: Resume Pill + Signature Morphing Menu Pill */}
-      <div className="print:hidden fixed top-5 right-5 md:top-7 md:right-10 z-[1050] select-none">
+      <div className="print:hidden fixed top-4 right-4 sm:top-5 sm:right-5 md:top-7 md:right-10 z-[1050] select-none">
         {/* Outlined Monochrome Resume Pill alongside open + */}
         <Link
           href={isResumePage ? "/" : "/resume"}
           data-magnetic
           aria-label={isResumePage ? "Back to portfolio" : "View Resume"}
-          className={`absolute top-0 right-[122px] h-[46px] px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[13px] tracking-[-0.01em] bg-[var(--bg)]/80 backdrop-blur-md text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-all duration-300 cursor-pointer ${
+          className={`absolute top-0 right-[100px] sm:right-[122px] h-[44px] sm:h-[46px] px-3.5 sm:px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-[13px] tracking-[-0.01em] bg-[var(--bg)]/80 backdrop-blur-md text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-all duration-300 cursor-pointer ${
             open
               ? "opacity-0 translate-x-2 pointer-events-none"
               : "opacity-100 translate-x-0 pointer-events-auto"
@@ -130,10 +130,10 @@ export default function Navbar() {
 
         {/* Signature Morphing Pill -> Rounded Navigation Card */}
         <div
-          className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
-              ? "w-[300px] sm:w-[340px] h-[484px] rounded-[28px]"
-              : "w-[112px] h-[46px] rounded-[999px]"
+              ? "w-[min(340px,calc(100vw-2rem))] h-[min(510px,calc(100dvh-2rem))] rounded-[28px] overflow-y-auto"
+              : "w-[92px] sm:w-[112px] h-[44px] sm:h-[46px] rounded-[999px] overflow-hidden"
           }`}
         >
           {/* Toggle Bar inside the Morphing Surface */}
@@ -142,8 +142,8 @@ export default function Navbar() {
             onClick={() => setOpen((prev) => !prev)}
             aria-expanded={open}
             aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-            className={`w-full flex items-center justify-between cursor-pointer text-[13px] tracking-[-0.01em] transition-all duration-300 ${
-              open ? "px-7 pt-6 pb-3" : "h-[46px] px-5"
+            className={`w-full flex items-center justify-between cursor-pointer text-[12px] sm:text-[13px] tracking-[-0.01em] transition-all duration-300 ${
+              open ? "px-6 sm:px-7 pt-5 pb-2.5 min-h-[52px]" : "h-[44px] sm:h-[46px] px-4 sm:px-5"
             }`}
           >
             <span className="relative inline-block overflow-hidden h-[1.25em] leading-[1.25em]">
@@ -170,11 +170,11 @@ export default function Navbar() {
           {/* Expanded Navigation Links */}
           <nav
             aria-label="Primary Navigation"
-            className={`px-7 pt-2 pb-6 flex flex-col justify-between h-[calc(100%-60px)] transition-opacity duration-300 ${
+            className={`px-6 sm:px-7 pt-1 pb-5 flex flex-col justify-between min-h-[calc(100%-56px)] transition-opacity duration-300 ${
               open ? "opacity-100 delay-200 pointer-events-auto" : "opacity-0 pointer-events-none"
             }`}
           >
-            <ul className="flex flex-col gap-1">
+            <ul className="flex flex-col gap-0.5">
               {MENU_LINKS.map((link, idx) => (
                 <li
                   key={link.id}
@@ -186,7 +186,7 @@ export default function Navbar() {
                   <Link
                     href={link.href}
                     onClick={(e) => handleNavClick(e, link)}
-                    className="group flex items-baseline justify-between py-1 font-display text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-all"
+                    className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-all"
                   >
                     <span>{link.name}</span>
                     <span className="font-sans text-[11px] opacity-40 group-hover:opacity-90 transition-opacity">
@@ -198,12 +198,12 @@ export default function Navbar() {
             </ul>
 
             {/* Quiet Theme Switch + Location inside Menu Footer */}
-            <div className="pt-4 mt-2 border-t border-current/15 flex items-center justify-between text-[11px]">
+            <div className="pt-3 mt-2 border-t border-current/15 flex items-center justify-between text-[12px]">
               <span className="opacity-55">Digos City, PH</span>
               <button
                 type="button"
                 onClick={toggleTheme}
-                className="opacity-80 hover:opacity-100 underline underline-offset-4 cursor-pointer transition-opacity"
+                className="min-h-[44px] inline-flex items-center px-1 opacity-80 hover:opacity-100 underline underline-offset-4 cursor-pointer transition-opacity"
               >
                 {theme === "light" ? "Dark mode" : "Light mode"}
               </button>

@@ -107,20 +107,20 @@ export default function Hero() {
     <section
       ref={containerRef}
       id="home"
-      className="relative w-full min-h-[100svh] flex flex-col justify-between bg-transparent text-[var(--fg)] px-6 md:px-14 pt-24 pb-10 md:pb-12 select-none"
+      className="relative w-full min-h-[100svh] flex flex-col justify-between bg-transparent text-[var(--fg)] px-5 sm:px-6 md:px-14 pt-24 pb-8 sm:pb-10 md:pb-12 select-none"
     >
       {/* Top spacer matching minimal wordmark height */}
       <div className="h-4" aria-hidden="true" />
 
       {/* Center Monumental Staggered Times New Roman Display */}
-      <div className="w-full max-w-[960px] mx-auto my-auto py-8">
+      <div className="w-full max-w-[960px] mx-auto my-auto py-6 sm:py-8">
         <h1
           ref={headingRef}
           aria-label="Full-Stack & Creative Developer"
-          className="font-display text-[clamp(3.6rem,9.6vw,8.6rem)] leading-[0.98] tracking-[-0.03em] text-[var(--fg)] flex flex-col gap-1 sm:gap-2 cursor-default"
+          className="font-display text-[clamp(2.65rem,11.2vw,8.6rem)] leading-[1.02] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] flex flex-col gap-1 sm:gap-2 cursor-default"
         >
           {HERO_LINES.map((line, lineIdx) => (
-            <span key={lineIdx} className={`gsap-hero-line block ${line.className}`}>
+            <span key={lineIdx} className={`gsap-hero-line block max-w-full ${line.className}`}>
               {Array.from(line.text).map((char, charIdx) => {
                 if (char === " ") {
                   return (
@@ -145,21 +145,21 @@ export default function Hero() {
       </div>
 
       {/* Bottom Anchors: Single Matte Pill CTA Left + Quiet Location Right */}
-      <div className="gsap-hero-bottom w-full flex flex-col sm:flex-row items-start sm:items-end justify-between gap-4">
+      <div className="gsap-hero-bottom w-full flex flex-wrap items-center justify-between gap-4">
         <Link
           href="/#contact"
           onClick={(e) => handleJump(e, "contact")}
           data-magnetic
-          className="pill-cta cursor-pointer"
+          className="pill-cta min-h-[46px] cursor-pointer"
         >
           Start a project
         </Link>
 
-        <div className="flex items-center gap-6 text-[13px] text-[var(--muted)]">
+        <div className="flex items-center gap-5 sm:gap-6 text-[13px] text-[var(--muted)]">
           <Link
             href="/#works"
             onClick={(e) => handleJump(e, "works")}
-            className="hover:text-[var(--fg)] transition-colors"
+            className="min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
           >
             Selected works ↓
           </Link>

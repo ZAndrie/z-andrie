@@ -18,11 +18,11 @@ export default async function BlogPostPage({
   }
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--fg)] pt-28 pb-28 px-6 md:px-12 relative">
-      <div className="max-w-[900px] mx-auto mb-10 pb-4 border-b border-[var(--border)] flex items-center justify-between font-mono text-[11px] tracking-[0.16em] uppercase">
+    <div className="min-h-screen bg-transparent text-[var(--fg)] pt-24 sm:pt-28 pb-20 sm:pb-28 px-5 sm:px-6 md:px-12 relative">
+      <div className="max-w-[900px] mx-auto mb-8 sm:mb-10 pb-3 border-b border-[var(--border)] flex items-center justify-between font-mono text-[11px] tracking-[0.16em] uppercase">
         <Link
           href="/blog"
-          className="text-[var(--muted)] hover:text-[var(--fg)] transition-colors inline-flex items-center gap-2"
+          className="min-h-[44px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors inline-flex items-center gap-2"
         >
           <span>←</span>
           <span>All Articles</span>
@@ -37,11 +37,11 @@ export default async function BlogPostPage({
       </div>
 
       <article className="max-w-[900px] mx-auto">
-        <header className="mb-12">
-          <h1 className="font-display text-[40px] sm:text-[56px] md:text-[68px] text-[var(--fg)] leading-[0.98] tracking-[-0.02em] mb-6">
+        <header className="mb-10 sm:mb-12">
+          <h1 className="font-display text-[32px] sm:text-[56px] md:text-[68px] text-[var(--fg)] leading-[1.02] sm:leading-[0.98] tracking-[-0.02em] mb-5 sm:mb-6 break-words">
             {post.title}
           </h1>
-          <p className="text-[var(--muted)] text-[17px] sm:text-[19px] leading-relaxed max-w-[680px]">
+          <p className="text-[var(--muted)] text-[16px] sm:text-[19px] leading-relaxed max-w-[680px]">
             {post.excerpt}
           </p>
         </header>
@@ -93,9 +93,15 @@ export default async function BlogPostPage({
         .blog-content h3 { font-size: 1.45em; }
         .blog-content p { margin-bottom: 1.6em; }
         .blog-content a {
-          color: var(--accent);
+          color: var(--fg);
           text-decoration: underline;
           text-underline-offset: 4px;
+        }
+        .blog-content pre,
+        .blog-content table {
+          max-width: 100%;
+          overflow-x: auto;
+          display: block;
         }
         .blog-content ul, .blog-content ol {
           margin-bottom: 1.6em;
@@ -105,7 +111,7 @@ export default async function BlogPostPage({
         .blog-content ol { list-style-type: decimal; }
         .blog-content li { margin-bottom: 0.6em; }
         .blog-content blockquote {
-          border-left: 2px solid var(--accent);
+          border-left: 2px solid var(--border-strong);
           padding-left: 1.4em;
           margin: 2em 0;
           font-style: italic;

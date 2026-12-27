@@ -97,6 +97,7 @@ html {
   background-color: var(--bg);
   color: var(--fg);
   text-rendering: optimizeLegibility;
+  -webkit-text-size-adjust: 100%;
   transition: background-color 0.35s ease, color 0.35s ease;
 }
 
@@ -107,6 +108,30 @@ body {
   line-height: 1.6;
   overflow-x: clip;
   transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+h1,
+h2 {
+  text-wrap: balance;
+}
+
+/* Clean, neutral scrollbar matching monochrome design */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--muted);
 }
 
 ::selection {

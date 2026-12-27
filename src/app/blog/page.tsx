@@ -7,15 +7,15 @@ export default async function BlogPage() {
   const posts = await fetchGitHubBlogPosts();
 
   return (
-    <div className="min-h-screen bg-transparent text-[var(--fg)] pt-28 pb-24 px-6 md:px-12">
+    <div className="min-h-screen bg-transparent text-[var(--fg)] pt-24 sm:pt-28 pb-20 sm:pb-24 px-5 sm:px-6 md:px-12">
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex items-center justify-between pb-5 mb-12 border-b border-[var(--border)] font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">
+        <div className="flex items-center justify-between pb-5 mb-10 sm:mb-12 border-b border-[var(--border)] font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">
           <span>Devlogs &amp; Writing</span>
           <span>{posts.length} Published</span>
         </div>
 
-        <header className="mb-14 max-w-[720px]">
-          <h1 className="font-display text-[44px] sm:text-[60px] md:text-[72px] leading-[0.95] tracking-[-0.02em] text-[var(--fg)]">
+        <header className="mb-10 sm:mb-14 max-w-[720px]">
+          <h1 className="font-display text-[36px] sm:text-[60px] md:text-[72px] leading-[0.98] sm:leading-[0.95] tracking-[-0.02em] text-[var(--fg)] break-words">
             Field notes, architecture &amp;{" "}
             <span className="italic text-[var(--muted)]">build logs.</span>
           </h1>

@@ -78,13 +78,13 @@ export default function Contact() {
   return (
     <section
       id="contact"
-      className="pt-28 md:pt-36 pb-20 px-6 md:px-14 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] relative z-10"
+      className="pt-20 sm:pt-28 md:pt-36 pb-16 sm:pb-20 px-5 sm:px-6 md:px-14 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
           {/* Left: Bold Inverted Call to Action & Direct Contacts */}
           <div className="lg:col-span-7">
-            <h2 className="font-display text-[clamp(2.8rem,6.5vw,5.2rem)] leading-[0.98] tracking-[-0.03em] uppercase text-[var(--footer-fg)]">
+            <h2 className="font-display text-[clamp(2.4rem,8vw,5.2rem)] leading-[0.98] tracking-[-0.03em] uppercase text-[var(--footer-fg)]">
               Let&apos;s start!
             </h2>
 
@@ -93,34 +93,34 @@ export default function Contact() {
               love to hear from you.
             </p>
 
-            <div className="mt-9 flex flex-wrap items-center gap-4">
+            <div className="mt-8 sm:mt-9 flex flex-wrap items-center gap-4">
               <button
                 type="button"
                 onClick={() => setFormOpen((v) => !v)}
                 data-magnetic
-                className="pill-cta-inverted cursor-pointer"
+                className="pill-cta-inverted min-h-[46px] cursor-pointer"
               >
                 {formOpen ? "Hide inquiry form" : "Start a project"}
               </button>
 
               <a
                 href="mailto:zandriebarraba.1305@gmail.com"
-                className="text-[14px] text-[var(--footer-fg)]/80 hover:text-[var(--footer-fg)] underline underline-offset-4 transition-colors px-2 py-2"
+                className="min-h-[44px] inline-flex items-center text-[14px] text-[var(--footer-fg)]/80 hover:text-[var(--footer-fg)] underline underline-offset-4 transition-colors px-2"
               >
                 Email directly ↗
               </a>
             </div>
 
-            <div className="mt-10 flex flex-wrap items-center gap-x-10 gap-y-2 text-[14px] text-[var(--footer-fg)]">
+            <div className="mt-8 sm:mt-10 flex flex-wrap items-center gap-x-8 gap-y-1 text-[14px] text-[var(--footer-fg)]">
               <a
                 href="tel:+639285893984"
-                className="hover:opacity-70 transition-opacity"
+                className="min-h-[44px] inline-flex items-center hover:opacity-70 transition-opacity"
               >
                 +63 928 589 3984
               </a>
               <a
                 href="mailto:zandriebarraba.1305@gmail.com"
-                className="hover:opacity-70 transition-opacity break-all"
+                className="min-h-[44px] inline-flex items-center hover:opacity-70 transition-opacity break-all"
               >
                 zandriebarraba.1305@gmail.com
               </a>
@@ -136,7 +136,7 @@ export default function Contact() {
                   name="name"
                   placeholder="Your name"
                   required
-                  className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
+                  className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
                 />
               </div>
 
@@ -146,7 +146,7 @@ export default function Contact() {
                   name="email"
                   placeholder="Email address"
                   required
-                  className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
+                  className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
                 />
               </div>
 
@@ -156,7 +156,7 @@ export default function Contact() {
                   placeholder="Tell me briefly about your project..."
                   required
                   rows={3}
-                  className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors resize-y min-h-[84px]"
+                  className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors resize-y min-h-[84px]"
                 />
               </div>
 

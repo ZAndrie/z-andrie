@@ -6,14 +6,14 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
   return (
     <section
       id="blog"
-      className="py-24 md:py-36 px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
+      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
-        <div className="pb-4 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
+        <div className="pb-3 border-b border-[var(--border)] flex items-center justify-between text-[13px] text-[var(--muted)]">
           <span>Notes &amp; devlogs</span>
           <Link
             href="/blog"
-            className="hover:text-[var(--fg)] transition-colors"
+            className="min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
           >
             All articles ↗
           </Link>
