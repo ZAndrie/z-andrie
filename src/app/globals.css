@@ -346,11 +346,32 @@ html.lenis body {
   pointer-events: none;
 }
 
+@keyframes availability-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 0.5;
+  }
+  50% {
+    transform: scale(2.15);
+    opacity: 0;
+  }
+}
+
+.availability-pulse {
+  animation: availability-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magnetic-char,
   .services-accordion {
     transition: none !important;
     transform: none !important;
+  }
+
+  .availability-pulse {
+    animation: none !important;
+    opacity: 0 !important;
   }
 }
 

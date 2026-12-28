@@ -134,6 +134,14 @@ export default function About() {
             as an LIRC Student Assistant at Cor Jesu College while shipping full-stack tools,
             interfaces, and quality-tested software.
           </p>
+
+          {/* Restrained Editorial Pull-Quote in Italic Times New Roman */}
+          <blockquote className="gsap-about-curtain pt-5 mt-2 border-t border-[var(--border)] max-w-[490px]">
+            <p className="font-display italic text-[18px] sm:text-[21px] leading-[1.48] tracking-[-0.01em] text-[var(--fg)]/85">
+              &ldquo;Good software shouldn&apos;t feel loud — it should feel effortless,
+              enduring, and quietly dependable.&rdquo;
+            </p>
+          </blockquote>
         </div>
 
         {/* Right: Seamless Borderless Monochrome Editorial Portrait Grounded on Hairline */}

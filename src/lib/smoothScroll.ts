@@ -17,8 +17,25 @@ export const HOME_SECTION_IDS = [
   "affiliates",
   "certificates",
   "blog",
+  "process",
   "contact",
 ] as const;
+
+export const HOME_SECTION_LABELS: Record<string, string> = {
+  home: "Home",
+  about: "About",
+  works: "Works",
+  skills: "Skills",
+  expertise: "Experience",
+  affiliates: "Affiliates",
+  certificates: "Credentials",
+  blog: "Devlogs",
+  process: "Process",
+  contact: "Contact",
+};
+
+export const ACTIVE_SECTION_EVENT = "zandrie:active-section";
+let lastDispatchedSection = "home";
 
 export function setLenis(next: Lenis | null) {
   instance = next;
@@ -49,10 +66,16 @@ export function syncSectionHash(sectionId: string | null) {
   if (typeof window === "undefined") return;
   if (window.location.pathname !== "/") return;
 
-  const targetUrl = !sectionId || sectionId === "home" ? "/" : `/#${sectionId}`;
+  const normalized = !sectionId || sectionId === "home" ? "home" : sectionId;
+  const targetUrl = normalized === "home" ? "/" : `/#${normalized}`;
   const currentUrl = `${window.location.pathname}${window.location.hash}`;
   if (currentUrl !== targetUrl) {
     window.history.replaceState(null, "", targetUrl);
+  }
+
+  if (lastDispatchedSection !== normalized) {
+    lastDispatchedSection = normalized;
+    window.dispatchEvent(new CustomEvent<string>(ACTIVE_SECTION_EVENT, { detail: normalized }));
   }
 }
 

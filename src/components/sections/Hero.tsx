@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useEffect, useCallback } from "react";
+import { useRef, useEffect, useCallback, useState } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -9,6 +9,21 @@ import { jumpToSection } from "@/lib/smoothScroll";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
+}
+
+function formatManilaTime(): string {
+  try {
+    return (
+      new Intl.DateTimeFormat("en-US", {
+        timeZone: "Asia/Manila",
+        hour: "numeric",
+        minute: "2-digit",
+        hour12: true,
+      }).format(new Date()) + " PHT"
+    );
+  } catch {
+    return "";
+  }
 }
 
 const HERO_LINES = [
@@ -20,6 +35,16 @@ const HERO_LINES = [
 export default function Hero() {
   const containerRef = useRef<HTMLElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
+  const [localTime, setLocalTime] = useState<string>("");
+
+  // Live Digos City / Philippine Standard Time clock (client-hydrated to prevent SSR mismatch)
+  useEffect(() => {
+    setLocalTime(formatManilaTime());
+    const interval = window.setInterval(() => {
+      setLocalTime(formatManilaTime());
+    }, 30000);
+    return () => window.clearInterval(interval);
+  }, []);
 
   // Editorial curtain entrance + rich weighted scroll-linked kinetic exit parallax
   useGSAP(
@@ -239,19 +264,35 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Bottom Anchors: Single Matte Pill CTA Left + Quiet Location Right */}
+      {/* Bottom Anchors: Matte Pill CTA + Availability Left, Works & Live Local Clock Right */}
       <div className="gsap-hero-bottom w-full will-change-transform">
-        <div className="gsap-hero-bottom-inner w-full flex flex-wrap items-center justify-between gap-4">
-          <Link
-            href="/#contact"
-            onClick={(e) => handleJump(e, "contact")}
-            data-magnetic
-            className="pill-cta min-h-[46px] cursor-pointer"
-          >
-            Start a project
-          </Link>
+        <div className="gsap-hero-bottom-inner w-full flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+          <div className="flex flex-wrap items-center gap-4 sm:gap-5">
+            <Link
+              href="/#contact"
+              onClick={(e) => handleJump(e, "contact")}
+              data-magnetic
+              className="pill-cta min-h-[46px] cursor-pointer"
+            >
+              Start a project
+            </Link>
 
-          <div className="flex items-center gap-5 sm:gap-6 text-[13px] text-[var(--muted)]">
+            <span
+              className="inline-flex items-center gap-2.5 text-[12px] text-[var(--muted)] tracking-[0.01em]"
+              aria-label="Currently available for freelance and collaborations"
+            >
+              <span className="relative inline-flex h-2 w-2 items-center justify-center">
+                <span
+                  aria-hidden="true"
+                  className="availability-pulse absolute inline-flex h-full w-full rounded-full bg-[var(--fg)]/45"
+                />
+                <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[var(--fg)]" />
+              </span>
+              <span>Available for work</span>
+            </span>
+          </div>
+
+          <div className="flex items-center gap-4 sm:gap-6 text-[13px] text-[var(--muted)]">
             <Link
               href="/#works"
               onClick={(e) => handleJump(e, "works")}
@@ -259,7 +300,22 @@ export default function Hero() {
             >
               Selected works ↓
             </Link>
-            <span className="hidden sm:inline opacity-75">Digos City, PH</span>
+            <span className="hidden sm:inline-flex items-center gap-2 text-[12px] text-[var(--muted)] tabular-nums">
+              <span aria-hidden="true" className="opacity-35">
+                ·
+              </span>
+              <span>Digos City, PH</span>
+              {localTime && (
+                <>
+                  <span aria-hidden="true" className="opacity-35">
+                    |
+                  </span>
+                  <time className="font-mono text-[11px] tracking-[0.02em] opacity-85">
+                    {localTime}
+                  </time>
+                </>
+              )}
+            </span>
           </div>
         </div>
       </div>

@@ -6,6 +6,7 @@ import {
   Affiliates,
   Certificates,
   BlogSection,
+  Process,
   Contact,
 } from "@/components";
 import {
@@ -36,6 +37,7 @@ export default async function Home() {
       <Affiliates initialItems={affiliates} />
       <Certificates certificates={certificates} />
       <BlogSection posts={posts} />
+      <Process />
       <Contact />
     </>
   );
