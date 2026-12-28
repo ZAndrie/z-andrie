@@ -16,7 +16,7 @@ const NAV_COL = [
   { name: "Home", href: "/" },
   { name: "About", href: "/#about" },
   { name: "Works", href: "/#works" },
-  { name: "Skills", href: "/#skills" },
+  { name: "Services", href: "/#skills" },
   { name: "Devlogs", href: "/blog" },
 ];
 

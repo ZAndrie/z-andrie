@@ -25,7 +25,7 @@ export const HOME_SECTION_LABELS: Record<string, string> = {
   home: "Home",
   about: "About",
   works: "Works",
-  skills: "Skills",
+  skills: "Services",
   expertise: "Experience",
   affiliates: "Affiliates",
   certificates: "Credentials",

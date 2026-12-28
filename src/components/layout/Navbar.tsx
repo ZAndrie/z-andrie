@@ -15,7 +15,7 @@ const MENU_LINKS = [
   { id: "home", name: "Home", href: "/" },
   { id: "about", name: "About", href: "/#about" },
   { id: "works", name: "Works", href: "/#works" },
-  { id: "skills", name: "Skills", href: "/#skills" },
+  { id: "skills", name: "Services", href: "/#skills" },
   { id: "affiliates", name: "Affiliates", href: "/#affiliates" },
   { id: "certificates", name: "Credentials", href: "/#certificates" },
   { id: "blog", name: "Devlogs", href: "/#blog" },

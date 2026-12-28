@@ -253,6 +253,16 @@ html[data-theme="dark"] .about-portrait-aura {
   );
 }
 
+/* Harmonize GitHub OpenGraph project preview cards seamlessly across light & dark monochrome themes */
+html[data-theme="light"] .gh-og-img,
+:root .gh-og-img {
+  filter: grayscale(1) contrast(1.05);
+}
+
+html[data-theme="dark"] .gh-og-img {
+  filter: grayscale(1) invert(0.92) contrast(1.06);
+}
+
 /* Signature Pill Button (Patrick Tischendorf gallery rhythm) */
 .pill-cta {
   display: inline-flex;

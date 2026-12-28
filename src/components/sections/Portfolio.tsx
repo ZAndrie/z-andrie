@@ -95,7 +95,7 @@ export default function Portfolio({
     [projects]
   );
 
-  // Derive clean ordered category filters directly from real portfolio items
+  // Derive ordered category filters from real portfolio items
   const categories = useMemo(() => {
     const counts = new Map<string, number>();
     for (const item of allItems) {
@@ -110,14 +110,10 @@ export default function Portfolio({
 
   const [activeCategory, setActiveCategory] = useState<string>("All");
   const [showAll, setShowAll] = useState(showAllByDefault);
-  const [hoveredItem, setHoveredItem] = useState<PortfolioItem | null>(null);
   const [activeModalProject, setActiveModalProject] = useState<PortfolioItem | null>(null);
   const [imgErrorMap, setImgErrorMap] = useState<Record<string, boolean>>({});
 
   const sectionRef = useRef<HTMLElement>(null);
-  const followerRef = useRef<HTMLDivElement>(null);
-  const xToRef = useRef<gsap.QuickToFunc | null>(null);
-  const yToRef = useRef<gsap.QuickToFunc | null>(null);
   const hasInteractedFilterRef = useRef(false);
 
   const filteredItems = useMemo(() => {
@@ -125,26 +121,13 @@ export default function Portfolio({
     return allItems.filter((item) => getItemCategory(item) === activeCategory);
   }, [allItems, activeCategory]);
 
-  const visibleItems = showAll ? filteredItems : filteredItems.slice(0, 4);
-
-  // Smooth GSAP cursor follower for the floating hover preview card
-  useEffect(() => {
-    const follower = followerRef.current;
-    if (!follower || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
-      return;
-    }
-
-    xToRef.current = gsap.quickTo(follower, "x", { duration: 0.38, ease: "power3.out" });
-    yToRef.current = gsap.quickTo(follower, "y", { duration: 0.38, ease: "power3.out" });
-
-    const onMove = (e: MouseEvent) => {
-      xToRef.current?.(e.clientX);
-      yToRef.current?.(e.clientY);
-    };
-
-    window.addEventListener("mousemove", onMove, { passive: true });
-    return () => window.removeEventListener("mousemove", onMove);
-  }, []);
+  // Spotlight the top project in a full-width Flagship Banner when viewing "All"
+  const showFlagship = activeCategory === "All" && filteredItems.length > 0;
+  const flagshipItem = showFlagship ? filteredItems[0] : null;
+  const gridPool = showFlagship ? filteredItems.slice(1) : filteredItems;
+  const initialGridCount = showFlagship ? 6 : 6;
+  const visibleGridItems = showAll ? gridPool : gridPool.slice(0, initialGridCount);
+  const hasMoreItems = gridPool.length > initialGridCount;
 
   // Refresh ScrollTrigger when expanding/collapsing or switching category so downstream sections re-sync
   useEffect(() => {
@@ -219,235 +202,90 @@ export default function Portfolio({
           }
         );
 
-        const rows = gsap.utils.toArray<HTMLElement>(".gsap-work-row");
-        rows.forEach((row) => {
-          const title = row.querySelector<HTMLElement>(".gsap-row-title");
-          const meta = row.querySelector<HTMLElement>(".gsap-row-meta");
-          const num = row.querySelector<HTMLElement>(".gsap-num-reveal");
-          const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
-
-          const tl = gsap.timeline({
+        gsap.fromTo(
+          ".gsap-flagship-card",
+          { opacity: 0.15, y: 28 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.56,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
             scrollTrigger: {
-              trigger: row,
-              start: "top 98%",
+              trigger: sectionRef.current,
+              start: "top 94%",
               once: true,
             },
-          });
-
-          if (num) {
-            tl.fromTo(
-              num,
-              { opacity: 0.2, y: 18, scale: 0.95 },
-              {
-                opacity: 1,
-                y: 0,
-                scale: 1,
-                duration: 0.48,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              },
-              0
-            );
           }
+        );
 
-          if (title) {
-            tl.fromTo(
-              title,
-              { clipPath: "inset(0 0 100% 0)", y: 28, opacity: 0.25 },
-              {
-                clipPath: "inset(0 0 0% 0)",
-                y: 0,
-                opacity: 1,
-                duration: 0.52,
-                ease: "power3.out",
-                clearProps: "transform,opacity,clipPath",
-              },
-              0.02
-            );
+        gsap.fromTo(
+          ".gsap-project-card",
+          { opacity: 0.18, y: 24 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.48,
+            stagger: 0.055,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
+            scrollTrigger: {
+              trigger: ".gsap-projects-grid",
+              start: "top 96%",
+              once: true,
+            },
           }
-
-          if (meta) {
-            tl.fromTo(
-              meta,
-              { opacity: 0, y: 12 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.45,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              },
-              0.06
-            );
-          }
-
-          if (rule) {
-            tl.fromTo(
-              rule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.55,
-                ease: "power3.out",
-                clearProps: "transform",
-              },
-              0.03
-            );
-          }
-        });
+        );
       });
     },
     { scope: sectionRef, dependencies: [allItems.length] }
   );
 
-  // Desktop-only 1:1 scroll-locked opposing horizontal parallax (re-synced when filter/list updates)
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>(".gsap-work-row").forEach((row, idx) => {
-          const isEven = idx % 2 === 0;
-          const numTrack = row.querySelector<HTMLElement>(".gsap-num-track");
-          const titleTrack = row.querySelector<HTMLElement>(".gsap-title-track");
-
-          if (numTrack) {
-            gsap.fromTo(
-              numTrack,
-              { x: isEven ? -24 : 24 },
-              {
-                x: isEven ? 20 : -20,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: row,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              }
-            );
-          }
-
-          if (titleTrack) {
-            gsap.fromTo(
-              titleTrack,
-              { x: isEven ? 18 : -18 },
-              {
-                x: isEven ? -14 : 14,
-                ease: "none",
-                scrollTrigger: {
-                  trigger: row,
-                  start: "top bottom",
-                  end: "bottom top",
-                  scrub: true,
-                },
-              }
-            );
-          }
-        });
-      });
-    },
-    { scope: sectionRef, dependencies: [activeCategory, visibleItems.length] }
-  );
-
-  // Crisp stagger transition when switching categories
+  // Crisp transition when switching categories or expanding grid
   useGSAP(
     () => {
       if (!hasInteractedFilterRef.current) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>(".gsap-work-row").forEach((row, i) => {
-          const inner = row.querySelector<HTMLElement>(".gsap-row-inner");
-          const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
-          if (inner) {
-            gsap.fromTo(
-              inner,
-              { opacity: 0, y: 16 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.38,
-                delay: i * 0.035,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              }
-            );
+        gsap.fromTo(
+          ".gsap-flagship-card, .gsap-project-card",
+          { opacity: 0, y: 16 },
+          {
+            opacity: 1,
+            y: 0,
+            duration: 0.36,
+            stagger: 0.035,
+            ease: "power3.out",
+            clearProps: "transform,opacity",
           }
-          if (rule) {
-            gsap.fromTo(
-              rule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.45,
-                delay: i * 0.035,
-                ease: "power3.out",
-                clearProps: "transform",
-              }
-            );
-          }
-        });
+        );
       });
     },
-    { scope: sectionRef, dependencies: [activeCategory] }
-  );
-
-  // Smoothly reveal newly expanded rows (05+) without re-fading rows 01–04
-  useGSAP(
-    () => {
-      if (!showAll) return;
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-work-row").slice(4);
-        extraRows.forEach((row, i) => {
-          const inner = row.querySelector<HTMLElement>(".gsap-row-inner");
-          const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
-          if (inner) {
-            gsap.fromTo(
-              inner,
-              { opacity: 0, y: 20 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.45,
-                delay: i * 0.04,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              }
-            );
-          }
-          if (rule) {
-            gsap.fromTo(
-              rule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.5,
-                delay: i * 0.04,
-                ease: "power3.out",
-                clearProps: "transform",
-              }
-            );
-          }
-        });
-      });
-    },
-    { scope: sectionRef, dependencies: [showAll] }
+    { scope: sectionRef, dependencies: [activeCategory, showAll] }
   );
 
   const handleCategoryChange = (category: string) => {
     if (category === activeCategory) return;
     hasInteractedFilterRef.current = true;
-    setHoveredItem(null);
     setActiveCategory(category);
     setShowAll(showAllByDefault);
   };
 
-  const activePreview = activeModalProject ? null : hoveredItem;
-  const activeHasImage = Boolean(activePreview?.imageUrl) && !imgErrorMap[activePreview?.id || ""];
-  const isGitHubOg = Boolean(activePreview?.imageUrl?.includes("opengraph.githubassets.com"));
+  const handleToggleShowAll = () => {
+    hasInteractedFilterRef.current = true;
+    setShowAll((prev) => !prev);
+  };
 
-  // Safe external links for the open modal
+  // Safe external links for Flagship Banner & open modal
+  const flagshipLiveUrl = flagshipItem ? toSafeExternalUrl(flagshipItem.projectUrl) : null;
+  const flagshipGithubUrl = flagshipItem ? toSafeExternalUrl(flagshipItem.githubUrl) : null;
+  const flagshipHasDistinctLive = Boolean(flagshipLiveUrl && flagshipLiveUrl !== flagshipGithubUrl);
+  const flagshipHasImage =
+    Boolean(flagshipItem?.imageUrl) && !imgErrorMap[flagshipItem?.id || ""];
+  const flagshipIsGitHubOg = Boolean(
+    flagshipItem?.imageUrl?.includes("opengraph.githubassets.com")
+  );
+
   const modalLiveUrl = activeModalProject ? toSafeExternalUrl(activeModalProject.projectUrl) : null;
   const modalGithubUrl = activeModalProject ? toSafeExternalUrl(activeModalProject.githubUrl) : null;
   const hasDistinctLiveUrl = Boolean(modalLiveUrl && modalLiveUrl !== modalGithubUrl);
@@ -461,42 +299,8 @@ export default function Portfolio({
     <section
       ref={sectionRef}
       id="works"
-      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
+      className="pt-20 pb-16 sm:py-24 md:py-32 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
     >
-      {/* Floating Cursor-Following Project Preview Card (Desktop Hover Only) */}
-      <div
-        ref={followerRef}
-        aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[920] -translate-x-1/2 -translate-y-1/2 hidden lg:block w-[320px] xl:w-[360px] aspect-[16/11] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.22)] bg-[var(--bg-elevated)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-          activePreview ? "opacity-100 scale-100" : "opacity-0 scale-0"
-        }`}
-      >
-        {activePreview && activeHasImage ? (
-          <Image
-            key={activePreview.id}
-            src={activePreview.imageUrl || "/download/Webdesign.jpg"}
-            alt={activePreview.title}
-            fill
-            unoptimized={Boolean(activePreview.imageUrl?.startsWith("http"))}
-            className={`${isGitHubOg ? "object-contain bg-white" : "object-cover"} transition-transform duration-500`}
-            onError={() =>
-              setImgErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
-            }
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-display text-3xl px-6 text-center">
-            {activePreview?.title}
-          </div>
-        )}
-
-        {/* Frosted Center Pill Label */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="px-5 py-2 rounded-full bg-white/80 backdrop-blur-md text-[#111111] text-[12px] tracking-[-0.01em] shadow-sm">
-            Inspect build
-          </span>
-        </div>
-      </div>
-
       <div className="max-w-[1160px] mx-auto">
         {/* Quiet Micro-Label + Animated Hairline */}
         <div className="relative pb-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
@@ -511,105 +315,276 @@ export default function Portfolio({
           />
         </div>
 
-        {/* Minimal Monochrome Category Filter Bar */}
-        {categories.length > 0 && (
-          <div
-            role="tablist"
-            aria-label="Filter projects by category"
-            className="gsap-section-head pt-5 pb-2 flex flex-wrap items-center gap-2"
-          >
-            {categories.map((cat) => {
-              const isActive = activeCategory === cat;
-              return (
-                <button
-                  key={cat}
-                  type="button"
-                  role="tab"
-                  aria-selected={isActive}
-                  onClick={() => handleCategoryChange(cat)}
-                  className={`min-h-[36px] px-4 rounded-full text-[12px] tracking-[0.01em] border transition-colors duration-250 cursor-pointer ${
-                    isActive
-                      ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border-[var(--inverse-bg)]"
-                      : "bg-transparent text-[var(--muted)] border-[var(--border)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
-                  }`}
-                >
-                  {cat}
-                </button>
-              );
-            })}
-          </div>
-        )}
+        {/* Section Heading + Minimal Monochrome Category Filter Bar */}
+        <div className="pt-8 sm:pt-10 pb-8 sm:pb-10 flex flex-col md:flex-row md:items-end justify-between gap-6">
+          <h2 className="gsap-section-head font-display text-[clamp(2.1rem,5vw,3.6rem)] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
+            Selected works.
+          </h2>
 
-        {/* Alternating Full-Width Editorial Rows */}
-        <div className="work-list">
-          {visibleItems.map((item, idx) => {
-            const num = String(idx + 1).padStart(2, "0");
-            const isEven = idx % 2 === 0;
-
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => {
-                  setHoveredItem(null);
-                  setActiveModalProject(item);
-                }}
-                onMouseEnter={() => setHoveredItem(item)}
-                onMouseLeave={() => setHoveredItem((curr) => (curr?.id === item.id ? null : curr))}
-                aria-label={`Inspect project: ${item.title}`}
-                className="gsap-work-row work-row group relative block w-full text-left py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
-              >
-                <div
-                  className={`gsap-row-inner flex items-baseline justify-between gap-4 sm:gap-6 flex-row ${
-                    isEven ? "sm:flex-row" : "sm:flex-row-reverse"
-                  }`}
-                >
-                  {/* Giant Hollow Outlined Times New Roman Numeral */}
-                  <span className="gsap-num-track shrink-0 select-none will-change-transform">
-                    <span className="gsap-num-reveal num-outline block text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em]">
-                      {num}
-                    </span>
-                  </span>
-
-                  {/* Giant Solid Times New Roman Project Title */}
-                  <div
-                    className={`gsap-title-track min-w-0 flex-1 text-right will-change-transform ${
-                      isEven ? "sm:text-right" : "sm:text-left"
+          {categories.length > 0 && (
+            <div
+              role="tablist"
+              aria-label="Filter projects by category"
+              className="gsap-section-head flex flex-wrap items-center gap-2"
+            >
+              {categories.map((cat) => {
+                const isActive = activeCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => handleCategoryChange(cat)}
+                    className={`min-h-[36px] px-4 rounded-full text-[12px] tracking-[0.01em] border transition-colors duration-250 cursor-pointer ${
+                      isActive
+                        ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border-[var(--inverse-bg)]"
+                        : "bg-[var(--bg)]/55 backdrop-blur-xs text-[var(--muted)] border-[var(--border)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
                     }`}
                   >
-                    <h3 className="gsap-row-title font-display text-[clamp(1.65rem,6.5vw,5.4rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words sm:truncate group-hover:italic transition-all">
-                      {item.title}
-                    </h3>
-                    <p className="gsap-row-meta text-[13px] text-[var(--muted)] mt-2 line-clamp-2 sm:line-clamp-1">
-                      {getItemCategory(item)}
-                      {item.subtitle ? ` — ${item.subtitle}` : ""}
-                    </p>
-                  </div>
-                </div>
+                    {cat}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+        </div>
 
-                {/* Drawing Row Hairline */}
+        {/* TIER 1: Featured Flagship Project Banner */}
+        {flagshipItem && (
+          <article className="gsap-flagship-card group mb-10 sm:mb-12 border border-[var(--border)] hover:border-[var(--fg)]/60 bg-[var(--bg)]/70 backdrop-blur-[3px] transition-colors overflow-hidden">
+            {/* Architectural Specimen Top Plate (zero collision with preview artwork) */}
+            <div className="px-5 sm:px-6 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-4 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              <span className="inline-flex items-center gap-2 text-[var(--fg)]">
+                <span className="tabular-nums">01</span>
+                <span aria-hidden="true" className="opacity-40">
+                  ·
+                </span>
+                <span>Featured Build</span>
+              </span>
+              <span>{getItemCategory(flagshipItem)}</span>
+            </div>
+
+            <div className="grid grid-cols-1 lg:grid-cols-12 items-stretch">
+              {/* Wide Monochrome Showcase Frame */}
+              <button
+                type="button"
+                onClick={() => setActiveModalProject(flagshipItem)}
+                aria-label={`Inspect featured build: ${flagshipItem.title}`}
+                className="relative lg:col-span-7 aspect-[16/10] lg:aspect-auto lg:min-h-[340px] bg-[var(--bg-elevated)] border-b lg:border-b-0 lg:border-r border-[var(--border)] overflow-hidden text-left cursor-pointer"
+              >
+                {/* Fallback Monochrome Typographic Poster */}
                 <div
                   aria-hidden="true"
-                  className="gsap-row-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
-                />
+                  className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[var(--bg-elevated)] text-[var(--fg)] px-8 text-center"
+                >
+                  <span className="font-mono text-[10px] uppercase tracking-[0.18em] text-[var(--muted)]">
+                    {getItemCategory(flagshipItem)}
+                  </span>
+                  <span className="font-display text-[clamp(1.8rem,4vw,2.8rem)] leading-[1.06]">
+                    {flagshipItem.title}
+                  </span>
+                </div>
+
+                {flagshipHasImage && (
+                  <Image
+                    src={flagshipItem.imageUrl || "/download/Webdesign.jpg"}
+                    alt={flagshipItem.title}
+                    fill
+                    unoptimized={Boolean(flagshipItem.imageUrl?.startsWith("http"))}
+                    className={`relative z-10 transition-all duration-700 ease-out ${
+                      flagshipIsGitHubOg
+                        ? "gh-og-img object-contain group-hover:scale-[1.02]"
+                        : "object-cover grayscale contrast-[1.05] group-hover:grayscale-0 group-hover:scale-[1.03]"
+                    }`}
+                    onError={() =>
+                      setImgErrorMap((prev) => ({ ...prev, [flagshipItem.id]: true }))
+                    }
+                  />
+                )}
               </button>
+
+              {/* Editorial Flagship Narrative */}
+              <div className="lg:col-span-5 p-6 sm:p-8 md:p-10 flex flex-col justify-between gap-6">
+                <div>
+                  <span className="block font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)] mb-3">
+                    {getItemCategory(flagshipItem)}
+                    {flagshipItem.language &&
+                    flagshipItem.language.toLowerCase() !==
+                      getItemCategory(flagshipItem).toLowerCase()
+                      ? ` · ${flagshipItem.language}`
+                      : ""}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={() => setActiveModalProject(flagshipItem)}
+                    className="text-left cursor-pointer group/title"
+                  >
+                    <h3 className="font-display text-[clamp(2rem,3.8vw,3.1rem)] leading-[1.04] tracking-[-0.025em] text-[var(--fg)] group-hover/title:italic transition-all">
+                      {flagshipItem.title}
+                    </h3>
+                  </button>
+
+                  {flagshipItem.subtitle && (
+                    <p className="text-[14px] sm:text-[15px] leading-[1.72] text-[var(--muted)] mt-4">
+                      {flagshipItem.subtitle}
+                    </p>
+                  )}
+
+                  {flagshipItem.topics && flagshipItem.topics.length > 0 && (
+                    <div className="flex flex-wrap gap-1.5 mt-5">
+                      {flagshipItem.topics.slice(0, 4).map((topic) => (
+                        <span
+                          key={topic}
+                          className="px-2.5 py-0.5 rounded-full border border-[var(--border)] font-mono text-[10px] text-[var(--muted)]"
+                        >
+                          {topic}
+                        </span>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                <div className="pt-5 border-t border-[var(--border)] flex flex-wrap items-center gap-4">
+                  <button
+                    type="button"
+                    onClick={() => setActiveModalProject(flagshipItem)}
+                    data-magnetic
+                    className="pill-cta min-h-[44px] py-2.5 px-5 text-[13px] cursor-pointer"
+                  >
+                    View case study ↗
+                  </button>
+
+                  {flagshipHasDistinctLive && flagshipLiveUrl && (
+                    <a
+                      href={flagshipLiveUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="min-h-[44px] inline-flex items-center text-[13px] text-[var(--fg)] underline underline-offset-4 hover:opacity-70 transition-opacity"
+                    >
+                      Live site ↗
+                    </a>
+                  )}
+                </div>
+              </div>
+            </div>
+          </article>
+        )}
+
+        {/* TIER 2: 3-Column Monochrome Visual Project Cards */}
+        <div className="gsap-projects-grid grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-7 sm:gap-8">
+          {visibleGridItems.map((item, idx) => {
+            const displayNum = String(showFlagship ? idx + 2 : idx + 1).padStart(2, "0");
+            const hasImage = Boolean(item.imageUrl) && !imgErrorMap[item.id];
+            const isGitHubOg = Boolean(item.imageUrl?.includes("opengraph.githubassets.com"));
+
+            return (
+              <article
+                key={item.id}
+                className="gsap-project-card group flex flex-col border border-[var(--border)] hover:border-[var(--fg)]/60 bg-[var(--bg)]/65 backdrop-blur-[2px] transition-colors overflow-hidden"
+              >
+                <button
+                  type="button"
+                  onClick={() => setActiveModalProject(item)}
+                  aria-label={`Inspect project: ${item.title}`}
+                  className="flex flex-col flex-1 text-left cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
+                >
+                  {/* Architectural Specimen Label Plate */}
+                  <div className="w-full px-4 py-2.5 border-b border-[var(--border)] flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                    <span className="inline-flex items-center gap-1.5 min-w-0">
+                      <span className="tabular-nums text-[var(--fg)]">{displayNum}</span>
+                      <span aria-hidden="true" className="opacity-40">
+                        ·
+                      </span>
+                      <span className="truncate">{getItemCategory(item)}</span>
+                    </span>
+                    <span
+                      aria-hidden="true"
+                      className="text-[12px] text-[var(--muted)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0"
+                    >
+                      ↗
+                    </span>
+                  </div>
+
+                  {/* 16:10 Monochrome Preview Frame */}
+                  <div className="relative w-full aspect-[16/10] bg-[var(--bg-elevated)] border-b border-[var(--border)] overflow-hidden">
+                    {/* Crisp Typographic Poster Fallback (visible immediately while network images load) */}
+                    <div
+                      aria-hidden="true"
+                      className="absolute inset-0 flex flex-col items-center justify-center gap-1.5 bg-[var(--bg-elevated)] text-[var(--fg)] px-5 text-center"
+                    >
+                      <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">
+                        {getItemCategory(item)}
+                      </span>
+                      <span className="font-display text-[22px] leading-[1.1] line-clamp-2">
+                        {item.title}
+                      </span>
+                    </div>
+
+                    {hasImage && (
+                      <Image
+                        src={item.imageUrl || "/download/Webdesign.jpg"}
+                        alt={item.title}
+                        fill
+                        unoptimized={Boolean(item.imageUrl?.startsWith("http"))}
+                        className={`relative z-10 transition-all duration-700 ease-out ${
+                          isGitHubOg
+                            ? "gh-og-img object-contain group-hover:scale-[1.03]"
+                            : "object-cover grayscale contrast-[1.05] group-hover:grayscale-0 group-hover:scale-[1.04]"
+                        }`}
+                        onError={() =>
+                          setImgErrorMap((prev) => ({ ...prev, [item.id]: true }))
+                        }
+                      />
+                    )}
+                  </div>
+
+                  {/* Card Copy */}
+                  <div className="p-5 sm:p-6 flex flex-col flex-1 justify-between gap-3">
+                    <div>
+                      <h3 className="font-display text-[23px] sm:text-[25px] leading-[1.12] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all line-clamp-2">
+                        {item.title}
+                      </h3>
+
+                      {item.subtitle && (
+                        <p className="text-[13px] leading-[1.65] text-[var(--muted)] mt-2 line-clamp-2">
+                          {item.subtitle}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </button>
+              </article>
             );
           })}
         </div>
 
-        {/* Centered Matte Dark Pill CTA */}
-        {filteredItems.length > 4 && (
-          <div className="pt-14 flex justify-center">
+        {/* Bottom Controls: Expand All Projects + Direct GitHub Archive Link */}
+        <div className="pt-12 flex flex-wrap items-center justify-between gap-4">
+          {hasMoreItems ? (
             <button
               type="button"
-              onClick={() => setShowAll((prev) => !prev)}
+              onClick={handleToggleShowAll}
               data-magnetic
               className="pill-cta min-h-[46px] cursor-pointer"
             >
-              {showAll ? "Show fewer projects" : `All projects (${filteredItems.length})`}
+              {showAll ? "Show fewer projects" : `Show all projects (${filteredItems.length})`}
             </button>
-          </div>
-        )}
+          ) : (
+            <div />
+          )}
+
+          <a
+            href="https://github.com/ZAndrie"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="min-h-[44px] inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] hover:text-[var(--fg)] border-b border-[var(--border)] hover:border-[var(--fg)] pb-0.5 transition-colors"
+          >
+            <span>GitHub / ZAndrie</span>
+            <span aria-hidden="true">↗</span>
+          </a>
+        </div>
       </div>
 
       {/* Editorial Project Case-Study Modal (Portaled to body so backdrop dims floating navbar & edge chrome) */}
@@ -672,9 +647,7 @@ export default function Portfolio({
                     fill
                     unoptimized={Boolean(activeModalProject.imageUrl?.startsWith("http"))}
                     className={`relative z-10 ${
-                      modalIsGitHubOg
-                        ? "object-contain bg-[#f7f7f7] grayscale contrast-[1.04]"
-                        : "object-cover"
+                      modalIsGitHubOg ? "gh-og-img object-contain" : "object-cover"
                     }`}
                     onError={() =>
                       setImgErrorMap((prev) => ({ ...prev, [activeModalProject.id]: true }))

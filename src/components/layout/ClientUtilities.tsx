@@ -214,17 +214,17 @@ export function SectionIndex() {
     <aside
       aria-live="polite"
       aria-label={`Current section: ${label}`}
-      className="print:hidden pointer-events-none select-none fixed bottom-10 left-4 z-[950] hidden xl:flex items-center mix-blend-difference text-white/75"
+      className="print:hidden pointer-events-none select-none fixed bottom-12 left-3.5 z-[950] hidden xl:flex items-center mix-blend-difference text-white/90"
     >
       <div
-        className="flex items-center gap-2.5 font-mono text-[10px] uppercase tracking-[0.18em] leading-none"
+        className="flex items-center gap-2.5 font-mono text-[10.5px] uppercase tracking-[0.18em] leading-none"
         style={{ writingMode: "vertical-rl", transform: "rotate(180deg)" }}
       >
-        <span className="tabular-nums text-white">
+        <span className="tabular-nums text-white font-medium">
           {currentNum} / {totalNum}
         </span>
-        <span aria-hidden="true" className="w-px h-4 bg-white/40 inline-block" />
-        <span className="font-display italic normal-case tracking-[0.04em] text-[12px] text-white/90">
+        <span aria-hidden="true" className="w-px h-5 bg-white/55 inline-block" />
+        <span className="font-display italic normal-case tracking-[0.04em] text-[13px] text-white">
           {label}
         </span>
       </div>

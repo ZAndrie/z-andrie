@@ -30,8 +30,15 @@ export default async function Home() {
 
   return (
     <>
-      <Hero />
-      <About />
+      <Hero
+        projectCount={projects.length}
+        certificateCount={certificates.length}
+        affiliateCount={affiliates.length}
+      />
+      <About
+        certificateCount={certificates.length}
+        projectCount={projects.length}
+      />
       <Portfolio projects={projects} />
       <Expertise initialItems={expertise} />
       <Affiliates initialItems={affiliates} />
