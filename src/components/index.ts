@@ -6,7 +6,6 @@ export { default as Expertise } from "./sections/Expertise";
 export { default as Affiliates } from "./sections/Affiliates";
 export { default as Certificates } from "./sections/Certificates";
 export { default as BlogSection } from "./sections/BlogSection";
-export { default as Process } from "./sections/Process";
 export { default as Contact } from "./sections/Contact";
 
 // ── LAYOUT & PERSISTENT CHROME ──
@@ -17,7 +16,7 @@ export { default as CustomScrollbar } from "./layout/CustomScrollbar";
 export { default as SmoothScroll } from "./layout/SmoothScroll";
 export { default as SitePreloader } from "./layout/SitePreloader";
 export { default as SiteBackdrop } from "./layout/SiteBackdrop";
-export { ScrollProgress, BackToTop, SectionIndex } from "./layout/ClientUtilities";
+export { ScrollProgress, BackToTop } from "./layout/ClientUtilities";
 
 // ── 3D HERO & BACKGROUND SCENES ──
 export { default as Global3DScene } from "./hero/Global3DScene";

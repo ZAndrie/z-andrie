@@ -253,16 +253,6 @@ html[data-theme="dark"] .about-portrait-aura {
   );
 }
 
-/* Harmonize GitHub OpenGraph project preview cards seamlessly across light & dark monochrome themes */
-html[data-theme="light"] .gh-og-img,
-:root .gh-og-img {
-  filter: grayscale(1) contrast(1.05);
-}
-
-html[data-theme="dark"] .gh-og-img {
-  filter: grayscale(1) invert(0.92) contrast(1.06);
-}
-
 /* Signature Pill Button (Patrick Tischendorf gallery rhythm) */
 .pill-cta {
   display: inline-flex;
@@ -356,32 +346,11 @@ html.lenis body {
   pointer-events: none;
 }
 
-@keyframes availability-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    opacity: 0.5;
-  }
-  50% {
-    transform: scale(2.15);
-    opacity: 0;
-  }
-}
-
-.availability-pulse {
-  animation: availability-pulse 2.8s cubic-bezier(0.22, 1, 0.36, 1) infinite;
-}
-
 @media (prefers-reduced-motion: reduce) {
   .magnetic-char,
   .services-accordion {
     transition: none !important;
     transform: none !important;
-  }
-
-  .availability-pulse {
-    animation: none !important;
-    opacity: 0 !important;
   }
 }
 

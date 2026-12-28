@@ -4,7 +4,6 @@ import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { jumpToSection } from "@/lib/smoothScroll";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -28,93 +27,31 @@ export type ResumeItem = {
   order?: number;
 };
 
-interface ServiceItem {
+interface SkillPillar {
   id: string;
-  num: string;
   title: string;
-  summary: string;
-  deliverables: string[];
-  tools: string[];
+  desc: string;
+  tools: string;
 }
 
-const CORE_SERVICES: ServiceItem[] = [
+const FALLBACK_SKILLS: SkillPillar[] = [
   {
-    id: "svc-fullstack",
-    num: "01",
-    title: "Custom full-stack web applications",
-    summary:
-      "End-to-end web platforms built for speed, reliability, and clean maintainability — from structured database models and secure APIs to responsive frontends.",
-    deliverables: [
-      "Production-ready Next.js, React, or Laravel application",
-      "Clean authentication, role-based access, and admin workflows",
-      "Responsive layout verified across desktop, tablet, and mobile",
-    ],
-    tools: ["Next.js", "React", "TypeScript", "Laravel", "PHP", "MySQL"],
+    id: "skill-ui",
+    title: "UI/UX Design",
+    desc: "Clear visual hierarchies, responsive layouts, and thoughtful Figma prototypes shaped around real usability rather than visual clutter.",
+    tools: "Figma · Design Systems · Typography · Prototyping",
   },
   {
-    id: "svc-uiux",
-    num: "02",
-    title: "UI / UX & editorial interface design",
-    summary:
-      "Calm, human-centered digital interfaces shaped around clear typography, deliberate spacing, and effortless navigation — never bloated templates.",
-    deliverables: [
-      "Figma wireframes, interactive prototypes, and component specs",
-      "Cohesive light & dark monochrome or brand-aligned design system",
-      "Accessibility-checked contrast, hierarchy, and touch targets",
-    ],
-    tools: ["Figma", "Design Systems", "Typography", "Responsive UX"],
+    id: "skill-dev",
+    title: "Full-Stack Development",
+    desc: "Fast, maintainable web applications from relational databases and server APIs to smooth client-side motion.",
+    tools: "React · Next.js · TypeScript · Laravel · PostgreSQL",
   },
   {
-    id: "svc-motion",
-    num: "03",
-    title: "Interactive motion & frontend engineering",
-    summary:
-      "Tactile, frame-locked scroll choreography and micro-interactions that give web pages real presence without slowing them down or distracting from content.",
-    deliverables: [
-      "1:1 scroll-linked animations and smooth section transitions",
-      "Zero-jank GPU transforms with full reduced-motion fallbacks",
-      "Performance-tuned assets and clean semantic markup",
-    ],
-    tools: ["GSAP", "ScrollTrigger", "Lenis", "Tailwind CSS"],
-  },
-  {
-    id: "svc-backend",
-    num: "04",
-    title: "Database design & backend architecture",
-    summary:
-      "Well-normalized relational schemas, resilient API endpoints, and practical Git-backed or database-driven content pipelines tailored to real operational needs.",
-    deliverables: [
-      "Relational schema design for booking, inventory, or CMS workflows",
-      "Validated REST / Server Action endpoints with rate & input guards",
-      "Clear documentation for handover and future expansion",
-    ],
-    tools: ["PostgreSQL", "MySQL", "Node.js", "REST APIs", "Git"],
-  },
-  {
-    id: "svc-qa",
-    num: "05",
-    title: "Quality assurance & functional testing",
-    summary:
-      "Structured testing across critical user flows, edge cases, and viewports so releases feel dependable from day one.",
-    deliverables: [
-      "Structured test matrices covering core flows and failure states",
-      "Cross-browser & mobile responsiveness verification reports",
-      "Pre-launch regression checks and bug reproduction documentation",
-    ],
-    tools: ["Manual QA", "Test Matrices", "Regression Audits", "DevTools"],
-  },
-  {
-    id: "svc-consult",
-    num: "06",
-    title: "System redesign, security & consultation",
-    summary:
-      "Focused audits and thoughtful upgrades for existing sites — tightening security posture, cleaning up layout issues, and modernizing legacy interfaces.",
-    deliverables: [
-      "Codebase & security hygiene review (auth, headers, sanitization)",
-      "UI modernization preserving existing content and data pipelines",
-      "Practical roadmap for performance and long-term maintainability",
-    ],
-    tools: ["Security Hardening", "Refactoring", "Vercel", "Performance"],
+    id: "skill-qa",
+    title: "Quality Assurance",
+    desc: "Structured functional testing, test matrices, and cross-browser audits that keep every release dependable in everyday use.",
+    tools: "Manual QA · Test Matrices · Regression Audits",
   },
 ];
 
@@ -165,14 +102,69 @@ const DEFAULT_MILESTONES: ResumeItem[] = [
   },
 ];
 
+function enrichSkillDescription(item: ResumeItem): SkillPillar {
+  const title = item.title || "Practice";
+  const lower = title.toLowerCase();
+
+  let desc = item.desc || item.subtitle || "";
+  if (!desc) {
+    if (lower.includes("qa") || lower.includes("quality") || lower.includes("test")) {
+      desc =
+        "Structured functional, responsive, and cross-browser testing to catch edge cases before release and keep builds reliable.";
+    } else if (lower.includes("ui") || lower.includes("ux") || lower.includes("design")) {
+      desc =
+        "Individual interfaces with clear concepts, deliberate typography, and calm interaction systems designed in Figma.";
+    } else {
+      desc =
+        "End-to-end engineering across modern frontend frameworks, clean APIs, and structured relational databases.";
+    }
+  }
+
+  let tools =
+    item.tags && item.tags.length > 0
+      ? item.tags.join(" · ")
+      : item.subtitle && item.subtitle.includes(",")
+      ? item.subtitle
+          .split(",")
+          .map((s) => s.trim())
+          .join(" · ")
+      : "";
+
+  if (!tools) {
+    if (lower.includes("qa") || lower.includes("quality") || lower.includes("test")) {
+      tools = "Manual QA · Test Matrices · Cross-Browser Audits";
+    } else if (lower.includes("ui") || lower.includes("ux") || lower.includes("design")) {
+      tools = "Figma · Design Systems · Interaction Flows";
+    } else {
+      tools = "React · Next.js · TypeScript · Laravel";
+    }
+  }
+
+  return { id: item.id || title, title, desc, tools };
+}
+
 export default function Expertise({ initialItems = [] }: { initialItems?: ResumeItem[] }) {
+  const rawSkills = initialItems.filter((i) => !i.category || i.category === "skills");
   const rawEdu = initialItems.filter((i) => i.category === "education");
   const rawExp = initialItems.filter((i) => i.category === "experience");
+
+  // Build 3 balanced columns for the horizontal expanding accordion
+  const mappedSkills: SkillPillar[] = rawSkills.map(enrichSkillDescription);
+  if (mappedSkills.length < 3) {
+    for (const fallback of FALLBACK_SKILLS) {
+      if (mappedSkills.length >= 3) break;
+      const exists = mappedSkills.some((s) =>
+        s.title.toLowerCase().includes(fallback.title.toLowerCase().split(" ")[0])
+      );
+      if (!exists) mappedSkills.push(fallback);
+    }
+  }
+  const pillars = mappedSkills.slice(0, 3);
 
   const milestones: ResumeItem[] =
     rawEdu.length + rawExp.length > 0 ? [...rawEdu, ...rawExp] : DEFAULT_MILESTONES;
 
-  const [openServiceId, setOpenServiceId] = useState<string | null>(CORE_SERVICES[0].id);
+  const [activeSkill, setActiveSkill] = useState(0);
   const [showAllMilestones, setShowAllMilestones] = useState(false);
 
   const skillsSectionRef = useRef<HTMLElement>(null);
@@ -185,9 +177,9 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       ScrollTrigger.refresh();
     });
     return () => window.cancelAnimationFrame(id);
-  }, [showAllMilestones, openServiceId]);
+  }, [showAllMilestones]);
 
-  // Scroll choreography for Services ("What I do" 01–06 accordion)
+  // Scroll choreography for Skills ("How I can help")
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -227,28 +219,70 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
         );
 
         gsap.fromTo(
-          ".gsap-service-row",
-          { opacity: 0.2, y: 20 },
+          ".gsap-skill-title",
+          { clipPath: "inset(0 0 100% 0)", y: 24, opacity: 0.25 },
+          {
+            clipPath: "inset(0 0 0% 0)",
+            y: 0,
+            opacity: 1,
+            duration: 0.52,
+            stagger: 0.06,
+            ease: "power3.out",
+            clearProps: "transform,opacity,clipPath",
+            scrollTrigger: {
+              trigger: skillsSectionRef.current,
+              start: "top 96%",
+              once: true,
+            },
+          }
+        );
+
+        gsap.fromTo(
+          ".gsap-skill-pillar",
+          { opacity: 0.2, y: 24 },
           {
             opacity: 1,
             y: 0,
-            duration: 0.46,
-            stagger: 0.05,
+            duration: 0.5,
+            stagger: 0.06,
             ease: "power3.out",
             clearProps: "transform,opacity",
             scrollTrigger: {
-              trigger: ".gsap-services-list",
+              trigger: skillsSectionRef.current,
               start: "top 96%",
               once: true,
             },
           }
         );
       });
+
+      // Desktop-only 1:1 scroll-locked stepped vertical cascade across the 3 skill columns
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        const tracks = gsap.utils.toArray<HTMLElement>(".gsap-skill-track");
+        tracks.forEach((track, i) => {
+          const fromY = 14 + i * 18;
+          const toY = -(10 + i * 12);
+          gsap.fromTo(
+            track,
+            { y: fromY },
+            {
+              y: toY,
+              ease: "none",
+              scrollTrigger: {
+                trigger: skillsSectionRef.current,
+                start: "top bottom",
+                end: "bottom top",
+                scrub: true,
+              },
+            }
+          );
+        });
+      });
     },
     { scope: skillsSectionRef }
   );
 
-  // Sculptural curtain reveals + 1:1 opposing parallax for Education & Experience
+  // Sculptural curtain reveals + damped opposing parallax for Education & Experience
   useGSAP(
     () => {
       const mm = gsap.matchMedia();
@@ -452,126 +486,73 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     { scope: expertiseSectionRef, dependencies: [showAllMilestones] }
   );
 
+  // Dynamic horizontal accordion grid template (`2fr 1fr 1fr`, `1fr 2fr 1fr`, `1fr 1fr 2fr`)
+  const gridCols = pillars
+    .map((_, idx) => (idx === activeSkill ? "2fr" : "1fr"))
+    .join(" ");
+
   return (
     <>
-      {/* ── SECTION 1: EXPANDABLE "WHAT I DO / SERVICES" NUMBERED ACCORDION (01–06) ── */}
+      {/* ── SECTION 1: HORIZONTAL EXPANDING SKILLS ACCORDION ── */}
       <section
         ref={skillsSectionRef}
         id="skills"
-        className="pt-20 pb-16 sm:py-24 md:py-32 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
+        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
       >
         <div className="max-w-[1160px] mx-auto">
-          <div className="relative pb-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
-            <span className="gsap-skills-head">What I do</span>
-            <span className="gsap-skills-head tabular-nums">06 services</span>
+          <div className="relative pb-4 mb-10 sm:mb-12 flex items-center justify-between text-[13px] text-[var(--muted)]">
+            <span className="gsap-skills-head">How I can help</span>
+            <span className="gsap-skills-head hidden sm:inline">Hover to explore</span>
             <div
               aria-hidden="true"
               className="gsap-skills-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
             />
           </div>
 
-          <div className="pt-8 sm:pt-10 pb-8 sm:pb-12 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <h2 className="gsap-skills-head font-display text-[clamp(2.1rem,5vw,3.6rem)] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
-              Services &amp; craft.
-            </h2>
-            <p className="gsap-skills-head text-[13px] text-[var(--muted)] max-w-[340px]">
-              Select any capability to review deliverables and technical scope.
-            </p>
-          </div>
-
-          {/* 01–06 Hairline Interactive Accordion */}
-          <div className="gsap-services-list border-t border-[var(--border)] divide-y divide-[var(--border)]">
-            {CORE_SERVICES.map((svc) => {
-              const isOpen = openServiceId === svc.id;
+          <div
+            className="services-accordion flex flex-col md:grid divide-y md:divide-y-0 md:divide-x divide-[var(--border)] md:min-h-[360px]"
+            style={{ gridTemplateColumns: gridCols }}
+          >
+            {pillars.map((pillar, idx) => {
+              const isActive = idx === activeSkill;
               return (
-                <div key={svc.id} className="gsap-service-row">
-                  <button
-                    type="button"
-                    aria-expanded={isOpen}
-                    onClick={() => setOpenServiceId((curr) => (curr === svc.id ? null : svc.id))}
-                    className="group w-full py-6 sm:py-7 flex items-center justify-between gap-4 sm:gap-8 text-left cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
-                  >
-                    <div className="flex items-baseline gap-5 sm:gap-10 min-w-0">
-                      <span className="font-mono text-[12px] text-[var(--muted)] tabular-nums shrink-0">
-                        {svc.num}
+                <div
+                  key={pillar.id}
+                  onMouseEnter={() => setActiveSkill(idx)}
+                  onClick={() => setActiveSkill(idx)}
+                  className={`gsap-skill-track py-8 md:py-6 cursor-pointer will-change-transform ${
+                    idx === 0 ? "md:pr-10" : idx === pillars.length - 1 ? "md:pl-10" : "md:px-10"
+                  }`}
+                >
+                  <div className="gsap-skill-pillar h-full flex flex-col justify-between transition-opacity duration-300">
+                    <div>
+                      <span className="block text-[13px] text-[var(--muted)] mb-10 md:mb-14">
+                        0{idx + 1}
                       </span>
-                      <h3
-                        className={`font-display text-[clamp(1.45rem,3.4vw,2.45rem)] leading-[1.12] tracking-[-0.02em] text-[var(--fg)] transition-all ${
-                          isOpen ? "italic" : "group-hover:italic"
+
+                      <h3 className="gsap-skill-title font-display text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] mb-6">
+                        {pillar.title}
+                      </h3>
+
+                      <div
+                        className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                          isActive
+                            ? "opacity-100 translate-y-0 max-h-[260px]"
+                            : "opacity-100 md:opacity-0 md:translate-y-2 md:max-h-0 md:overflow-hidden"
                         }`}
                       >
-                        {svc.title}
-                      </h3>
+                        <p className="text-[15px] sm:text-[16px] leading-[1.68] text-[var(--fg)]/85 max-w-[420px]">
+                          {pillar.desc}
+                        </p>
+                      </div>
                     </div>
 
-                    <span
-                      aria-hidden="true"
-                      className={`w-10 h-10 rounded-full border flex items-center justify-center text-[18px] font-light leading-none shrink-0 transition-all duration-300 ${
-                        isOpen
-                          ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border-[var(--inverse-bg)] rotate-45"
-                          : "border-[var(--border-strong)] text-[var(--fg)] group-hover:border-[var(--fg)] rotate-0"
+                    <div
+                      className={`pt-6 text-[12px] text-[var(--muted)] transition-opacity duration-500 ${
+                        isActive ? "opacity-100" : "opacity-80 md:opacity-0"
                       }`}
                     >
-                      +
-                    </span>
-                  </button>
-
-                  {/* Smooth CSS Grid Accordion Panel */}
-                  <div
-                    className={`grid transition-[grid-template-rows,opacity] duration-400 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      isOpen ? "grid-rows-[1fr] opacity-100" : "grid-rows-[0fr] opacity-0"
-                    }`}
-                  >
-                    <div className="overflow-hidden">
-                      <div className="pb-8 pt-1 pl-0 sm:pl-[calc(2.5rem+24px)] grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10">
-                        <div className="lg:col-span-6 space-y-4">
-                          <p className="text-[14px] sm:text-[15px] leading-[1.75] text-[var(--fg)]/85">
-                            {svc.summary}
-                          </p>
-                          <div className="flex flex-wrap gap-2 pt-1">
-                            {svc.tools.map((tool) => (
-                              <span
-                                key={tool}
-                                className="px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--bg)]/55 font-mono text-[11px] text-[var(--muted)]"
-                              >
-                                {tool}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="lg:col-span-6 flex flex-col justify-between gap-5">
-                          <div>
-                            <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-2.5">
-                              What you get
-                            </span>
-                            <ul className="space-y-2 text-[13px] sm:text-[14px] text-[var(--muted)]">
-                              {svc.deliverables.map((line) => (
-                                <li key={line} className="flex items-start gap-2.5">
-                                  <span aria-hidden="true" className="text-[var(--fg)] mt-0.5">
-                                    —
-                                  </span>
-                                  <span>{line}</span>
-                                </li>
-                              ))}
-                            </ul>
-                          </div>
-
-                          <div>
-                            <a
-                              href="/#contact"
-                              onClick={(e) => {
-                                e.preventDefault();
-                                jumpToSection("contact", 0.85);
-                              }}
-                              className="min-h-[40px] inline-flex items-center gap-1.5 text-[13px] text-[var(--fg)] border-b border-[var(--border-strong)] pb-0.5 hover:opacity-65 transition-opacity"
-                            >
-                              <span>Request this service</span>
-                              <span aria-hidden="true">↗</span>
-                            </a>
-                          </div>
-                        </div>
-                      </div>
+                      {pillar.tools}
                     </div>
                   </div>
                 </div>
@@ -581,11 +562,11 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
         </div>
       </section>
 
-      {/* ── SECTION 2: ALTERNATING EDITORIAL ROWS FOR EDUCATION & EXPERIENCE ── */}
+      {/* ── SECTION 2: ALTERNATING EDITORIAL ROWS FOR EDUCATION & EXPERIENCE (MATCHING WORKS) ── */}
       <section
         ref={expertiseSectionRef}
         id="expertise"
-        className="pt-20 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
+        className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
       >
         <div className="max-w-[1160px] mx-auto">
           {/* Quiet Micro-Label + Animated Hairline */}
@@ -601,7 +582,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
             />
           </div>
 
-          {/* Alternating Full-Width Editorial Rows */}
+          {/* Alternating Full-Width Editorial Rows matching Works */}
           <div className="work-list">
             {visibleMilestones.map((item, idx) => {
               const num = String(idx + 1).padStart(2, "0");

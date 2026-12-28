@@ -9,7 +9,6 @@ import {
   SmoothScroll,
   ScrollProgress,
   BackToTop,
-  SectionIndex,
   SiteBackdrop,
 } from "@/components";
 import { preloaderInitScript } from "@/lib/preloader";
@@ -152,7 +151,6 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
-        <SectionIndex />
         <BackToTop />
       </body>
     </html>

@@ -1,29 +1,16 @@
 "use client";
 
 import { useRef } from "react";
-import Link from "next/link";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { jumpToSection } from "@/lib/smoothScroll";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
-const CORE_FOCUS = [
-  { label: "Frontend & UI", detail: "React · Next.js · TypeScript · GSAP · Tailwind CSS" },
-  { label: "Backend & Data", detail: "PHP · Laravel · Node.js · MySQL · PostgreSQL" },
-  { label: "Design & QA", detail: "Figma · Responsive Systems · Manual & Regression Testing" },
-];
-
-export default function About({
-  certificateCount = 9,
-  projectCount = 10,
-}: {
-  certificateCount?: number;
-  projectCount?: number;
-}) {
+export default function About() {
   const containerRef = useRef<HTMLElement>(null);
 
   useGSAP(
@@ -31,43 +18,10 @@ export default function About({
       const mm = gsap.matchMedia();
 
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".gsap-about-top-rule",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.55,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 98%",
-              once: true,
-            },
-          }
-        );
-
-        gsap.fromTo(
-          ".gsap-about-head",
-          { opacity: 0, y: 10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.42,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: containerRef.current,
-              start: "top 98%",
-              once: true,
-            },
-          }
-        );
-
         // Snappy baseline curtain mask reveal starting as soon as About enters viewport
         gsap.fromTo(
           ".gsap-about-curtain",
-          { clipPath: "inset(0 0 100% 0)", y: 26, opacity: 0.25 },
+          { clipPath: "inset(0 0 100% 0)", y: 28, opacity: 0.25 },
           {
             clipPath: "inset(0 0 0% 0)",
             y: 0,
@@ -84,19 +38,18 @@ export default function About({
           }
         );
 
+        // Portrait entrance fade
         gsap.fromTo(
-          ".gsap-about-ledger",
-          { opacity: 0.2, y: 20 },
+          ".gsap-about-portrait-wrap",
+          { opacity: 0.2 },
           {
             opacity: 1,
-            y: 0,
             duration: 0.48,
-            stagger: 0.06,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
+            ease: "power2.out",
+            clearProps: "opacity",
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 94%",
+              start: "top 96%",
               once: true,
             },
           }
@@ -113,20 +66,37 @@ export default function About({
             clearProps: "transform",
             scrollTrigger: {
               trigger: containerRef.current,
-              start: "top 90%",
+              start: "top 92%",
               once: true,
+            },
+          }
+        );
+
+        // 1:1 scroll-locked portrait rise emerging cleanly out of the bottom hairline
+        gsap.fromTo(
+          ".gsap-about-portrait",
+          { y: 60, scale: 0.965 },
+          {
+            y: 0,
+            scale: 1,
+            ease: "none",
+            scrollTrigger: {
+              trigger: containerRef.current,
+              start: "top bottom",
+              end: "center 55%",
+              scrub: true,
             },
           }
         );
       });
 
-      // Desktop-only 1:1 multi-plane vertical depth between bio and identity ledger
+      // Desktop-only 1:1 multi-plane vertical depth between text column and portrait
       mm.add("(min-width: 1024px) and (prefers-reduced-motion: no-preference)", () => {
         gsap.fromTo(
           ".gsap-about-copy-plane",
-          { y: 24 },
+          { y: 36 },
           {
-            y: -16,
+            y: -24,
             ease: "none",
             scrollTrigger: {
               trigger: containerRef.current,
@@ -145,112 +115,52 @@ export default function About({
     <section
       ref={containerRef}
       id="about"
-      className="pt-20 md:pt-28 pb-14 md:pb-20 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
+      className="pt-24 md:pt-36 pb-10 md:pb-16 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
     >
-      <div className="max-w-[1160px] mx-auto">
-        {/* Quiet Section Header + Drawing Hairline */}
-        <div className="relative pb-4 mb-12 sm:mb-16 flex items-center justify-between text-[13px] text-[var(--muted)]">
-          <span className="gsap-about-head">About me</span>
-          <span className="gsap-about-head">Digos City, Philippines</span>
-          <div
-            aria-hidden="true"
-            className="gsap-about-top-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
-          />
+      <div className="max-w-[1160px] mx-auto relative grid grid-cols-1 lg:grid-cols-12 gap-8 sm:gap-10 lg:gap-12 items-end overflow-hidden">
+        {/* Left: Calm Large-Scale Human Introduction */}
+        <div className="gsap-about-copy-plane lg:col-span-6 space-y-5 sm:space-y-7 pb-2 lg:pb-16 will-change-transform">
+          <h2 className="gsap-about-curtain font-display text-[32px] sm:text-[46px] leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
+            Hi, I&apos;m Z Andrie.
+          </h2>
+
+          <p className="gsap-about-curtain text-[19px] sm:text-[25px] md:text-[27px] leading-[1.45] sm:leading-[1.42] tracking-[-0.015em] text-[var(--fg)] font-normal">
+            I design and develop fast, future-ready web applications for teams and projects
+            where usability, clear engineering, and thoughtful design matter equally.
+          </p>
+
+          <p className="gsap-about-curtain text-[14px] sm:text-[15px] leading-[1.75] text-[var(--muted)] max-w-[490px]">
+            Based in Digos City, Philippines — studying BS Information Technology and serving
+            as an LIRC Student Assistant at Cor Jesu College while shipping full-stack tools,
+            interfaces, and quality-tested software.
+          </p>
         </div>
 
-        <div className="relative grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start pb-14 sm:pb-16">
-          {/* Left: Editorial Bio + Italic Pull-Quote */}
-          <div className="gsap-about-copy-plane lg:col-span-7 space-y-6 will-change-transform">
-            <h2 className="gsap-about-curtain font-display text-[clamp(2.1rem,5vw,3.6rem)] leading-[1.04] tracking-[-0.025em] text-[var(--fg)]">
-              Turning clear ideas into enduring software.
-            </h2>
-
-            <p className="gsap-about-curtain text-[18px] sm:text-[22px] leading-[1.5] tracking-[-0.012em] text-[var(--fg)]/90 font-normal max-w-[600px]">
-              I design and develop fast, future-ready web applications for teams and projects
-              where usability, clear engineering, and thoughtful design matter equally.
-            </p>
-
-            <p className="gsap-about-curtain text-[14px] sm:text-[15px] leading-[1.78] text-[var(--muted)] max-w-[560px]">
-              Currently pursuing a BS in Information Technology and serving as an LIRC Student
-              Assistant at Cor Jesu College in Digos City — shipping full-stack platforms,
-              editorial interfaces, and carefully tested tools across {projectCount}+ published
-              builds.
-            </p>
-
-            {/* Restrained Editorial Pull-Quote in Italic Times New Roman */}
-            <blockquote className="gsap-about-curtain pt-6 mt-2 border-t border-[var(--border)] max-w-[540px]">
-              <p className="font-display italic text-[19px] sm:text-[22px] leading-[1.48] tracking-[-0.01em] text-[var(--fg)]/85">
-                &ldquo;Good software shouldn&apos;t feel loud — it should feel effortless,
-                enduring, and quietly dependable.&rdquo;
-              </p>
-            </blockquote>
+        {/* Right: Seamless Borderless Monochrome Editorial Portrait Grounded on Hairline */}
+        <div className="gsap-about-portrait-wrap lg:col-span-6 flex justify-center lg:justify-end items-end">
+          <div className="gsap-about-portrait relative w-full max-w-[320px] sm:max-w-[420px] lg:max-w-[480px] will-change-transform">
+            {/* Restrained atmospheric depth wash for crisp silhouette separation in dark mode */}
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-x-0 bottom-0 top-[8%] about-portrait-aura"
+            />
+            <Image
+              src="/profile-editorial.png"
+              alt="Z Andrie"
+              width={840}
+              height={930}
+              priority
+              sizes="(max-width: 1024px) 92vw, 480px"
+              className="relative z-10 block w-full h-auto select-none pointer-events-none about-portrait-img"
+            />
           </div>
-
-          {/* Right: Architectural Identity, Verified Credential Highlight & Focus Ledger */}
-          <div className="lg:col-span-5 flex flex-col gap-6">
-            {/* Academic & Role Anchor Card */}
-            <div className="gsap-about-ledger border border-[var(--border)] bg-[var(--bg)]/65 backdrop-blur-[2px] p-5 sm:p-6">
-              <span className="block font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-2">
-                Current Focus
-              </span>
-              <h3 className="font-display text-[24px] leading-[1.15] text-[var(--fg)]">
-                B.S. Information Technology
-              </h3>
-              <p className="text-[13px] text-[var(--muted)] mt-1.5">
-                Cor Jesu College · LIRC Student Assistant (2023 — 2027)
-              </p>
-            </div>
-
-            {/* Verified Credentials Highlight Callout */}
-            <Link
-              href="/#certificates"
-              onClick={(e) => {
-                e.preventDefault();
-                jumpToSection("certificates", 0.8);
-              }}
-              className="gsap-about-ledger group border border-[var(--border)] hover:border-[var(--fg)] bg-[var(--bg)]/65 backdrop-blur-[2px] p-5 sm:p-6 flex items-start justify-between gap-4 transition-colors"
-            >
-              <div>
-                <span className="inline-flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-2">
-                  <span aria-hidden="true" className="text-[var(--fg)]">
-                    ✓
-                  </span>
-                  <span>Verified Record</span>
-                </span>
-                <p className="font-display text-[22px] leading-[1.15] text-[var(--fg)] group-hover:italic transition-all">
-                  Cisco Security &amp; Technical Certified
-                </p>
-                <p className="text-[12px] text-[var(--muted)] mt-1.5 tabular-nums">
-                  {String(certificateCount)} verified credentials across Cybersecurity, Rust &amp; Web
-                </p>
-              </div>
-              <span
-                aria-hidden="true"
-                className="text-[14px] text-[var(--muted)] group-hover:text-[var(--fg)] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all shrink-0 mt-1"
-              >
-                ↗
-              </span>
-            </Link>
-
-            {/* Hairline Core Stack Summary */}
-            <div className="gsap-about-ledger divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
-              {CORE_FOCUS.map((row) => (
-                <div key={row.label} className="py-3.5 flex flex-col gap-1">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg)]">
-                    {row.label}
-                  </span>
-                  <span className="text-[13px] text-[var(--muted)]">{row.detail}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Animated Bottom Architectural Hairline */}
-          <div
-            aria-hidden="true"
-            className="gsap-about-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
-          />
         </div>
+
+        {/* Animated Bottom Architectural Hairline */}
+        <div
+          aria-hidden="true"
+          className="gsap-about-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+        />
       </div>
     </section>
   );

@@ -6,7 +6,6 @@ import {
   Affiliates,
   Certificates,
   BlogSection,
-  Process,
   Contact,
 } from "@/components";
 import {
@@ -30,21 +29,13 @@ export default async function Home() {
 
   return (
     <>
-      <Hero
-        projectCount={projects.length}
-        certificateCount={certificates.length}
-        affiliateCount={affiliates.length}
-      />
-      <About
-        certificateCount={certificates.length}
-        projectCount={projects.length}
-      />
+      <Hero />
+      <About />
       <Portfolio projects={projects} />
       <Expertise initialItems={expertise} />
       <Affiliates initialItems={affiliates} />
       <Certificates certificates={certificates} />
       <BlogSection posts={posts} />
-      <Process />
       <Contact />
     </>
   );

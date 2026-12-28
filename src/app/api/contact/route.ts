@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
 const MAX_NAME_LEN = 120;
 const MAX_EMAIL_LEN = 254;
-const MAX_META_LEN = 80;
 const MAX_MESSAGE_LEN = 4000;
 
 // In-memory sliding-window rate limiter per client IP (5 requests / 10 minutes)
@@ -82,9 +81,6 @@ export async function POST(req: Request) {
 
     const rawName = typeof body?.name === "string" ? body.name.trim() : "";
     const rawEmail = typeof body?.email === "string" ? body.email.trim() : "";
-    const rawProjectType =
-      typeof body?.projectType === "string" ? body.projectType.trim() : "";
-    const rawTimeline = typeof body?.timeline === "string" ? body.timeline.trim() : "";
     const rawMessage = typeof body?.message === "string" ? body.message.trim() : "";
 
     if (!rawName || !rawEmail || !rawMessage) {
@@ -97,8 +93,6 @@ export async function POST(req: Request) {
     if (
       rawName.length > MAX_NAME_LEN ||
       rawEmail.length > MAX_EMAIL_LEN ||
-      rawProjectType.length > MAX_META_LEN ||
-      rawTimeline.length > MAX_META_LEN ||
       rawMessage.length > MAX_MESSAGE_LEN
     ) {
       return NextResponse.json(
@@ -107,15 +101,10 @@ export async function POST(req: Request) {
       );
     }
 
-    // Block CR/LF header injection in subject/reply-to/metadata fields
-    if (
-      /[\r\n]/.test(rawName) ||
-      /[\r\n]/.test(rawEmail) ||
-      /[\r\n]/.test(rawProjectType) ||
-      /[\r\n]/.test(rawTimeline)
-    ) {
+    // Block CR/LF header injection in subject/reply-to fields
+    if (/[\r\n]/.test(rawName) || /[\r\n]/.test(rawEmail)) {
       return NextResponse.json(
-        { success: false, error: "Invalid characters in form fields." },
+        { success: false, error: "Invalid characters in name or email." },
         { status: 400 }
       );
     }
@@ -129,19 +118,10 @@ export async function POST(req: Request) {
 
     const name = rawName;
     const email = rawEmail;
-    const projectType = rawProjectType;
-    const timeline = rawTimeline;
     const message = rawMessage;
     const safeNameHtml = escapeHtml(name);
     const safeEmailHtml = escapeHtml(email);
-    const safeProjectTypeHtml = projectType ? escapeHtml(projectType) : "";
-    const safeTimelineHtml = timeline ? escapeHtml(timeline) : "";
     const safeMessageHtml = escapeHtml(message);
-
-    const scopeLines: string[] = [];
-    if (projectType) scopeLines.push(`Project Type: ${projectType}`);
-    if (timeline) scopeLines.push(`Timeline: ${timeline}`);
-    const scopeBlock = scopeLines.length > 0 ? `${scopeLines.join("\n")}\n` : "";
 
     const targetEmail =
       process.env.CONTACT_EMAIL || process.env.GMAIL_USER || "zandriebarraba.1305@gmail.com";
@@ -161,8 +141,6 @@ export async function POST(req: Request) {
           body: JSON.stringify({
             name,
             email,
-            ...(projectType ? { project_type: projectType } : {}),
-            ...(timeline ? { timeline } : {}),
             message,
             _replyto: email,
             _subject: `New Portfolio Message from ${name}`,
@@ -195,7 +173,7 @@ export async function POST(req: Request) {
           to: targetEmail,
           replyTo: email,
           subject: `New Portfolio Message from ${name}`,
-          text: `Name: ${name}\nEmail: ${email}\n${scopeBlock}\nMessage:\n${message}`,
+          text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
           html: `
             <div style="font-family: Arial, sans-serif; background-color: #f7f7f7; padding: 25px; color: #161616;">
               <div style="max-width: 600px; margin: 0 auto; background-color: #ffffff; border: 1px solid #d4d4d4; overflow: hidden;">
@@ -216,22 +194,6 @@ export async function POST(req: Request) {
                         <a href="mailto:${safeEmailHtml}" style="color: #161616; text-decoration: underline;">${safeEmailHtml}</a>
                       </td>
                     </tr>
-                    ${
-                      safeProjectTypeHtml
-                        ? `<tr>
-                      <td style="padding: 8px 0; color: #666666; font-size: 12px; text-transform: uppercase;">Project Type</td>
-                      <td style="padding: 8px 0; color: #161616; font-size: 14px;">${safeProjectTypeHtml}</td>
-                    </tr>`
-                        : ""
-                    }
-                    ${
-                      safeTimelineHtml
-                        ? `<tr>
-                      <td style="padding: 8px 0; color: #666666; font-size: 12px; text-transform: uppercase;">Timeline</td>
-                      <td style="padding: 8px 0; color: #161616; font-size: 14px;">${safeTimelineHtml}</td>
-                    </tr>`
-                        : ""
-                    }
                     <tr>
                       <td style="padding: 8px 0; color: #666666; font-size: 12px; text-transform: uppercase;">Sent At</td>
                       <td style="padding: 8px 0; color: #4b4b4b; font-size: 13px;">${escapeHtml(
@@ -273,7 +235,7 @@ export async function POST(req: Request) {
             to: [targetEmail],
             reply_to: email,
             subject: `New Portfolio Message from ${name}`,
-            text: `Name: ${name}\nEmail: ${email}\n${scopeBlock}\nMessage:\n${message}`,
+            text: `Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`,
           }),
         });
 
@@ -300,8 +262,6 @@ export async function POST(req: Request) {
             access_key: web3Key,
             name,
             email,
-            ...(projectType ? { project_type: projectType } : {}),
-            ...(timeline ? { timeline } : {}),
             message,
             subject: `New Portfolio Message from ${name}`,
             from_name: name,

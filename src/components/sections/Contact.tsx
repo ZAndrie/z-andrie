@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
@@ -14,140 +14,14 @@ const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encod
   OWNER_EMAIL
 )}&su=${encodeURIComponent("Project Inquiry")}`;
 
-const PROJECT_TYPE_OPTIONS = [
-  "Web App / Full-Stack",
-  "Portfolio / Landing Page",
-  "UI / UX Redesign",
-  "Maintenance / Consultation",
-  "Collaboration / Other",
-] as const;
-
-const TIMELINE_OPTIONS = [
-  "Flexible / No rush",
-  "Within 2–4 weeks",
-  "1–2 months",
-  "3+ months",
-] as const;
-
-function MinimalSelectField({
-  name,
-  placeholder,
-  value,
-  options,
-  open,
-  onToggle,
-  onSelect,
-}: {
-  name: string;
-  placeholder: string;
-  value: string;
-  options: readonly string[];
-  open: boolean;
-  onToggle: () => void;
-  onSelect: (next: string) => void;
-}) {
-  return (
-    <div className="relative">
-      <input type="hidden" name={name} value={value} />
-      <button
-        type="button"
-        role="combobox"
-        aria-expanded={open}
-        aria-haspopup="listbox"
-        aria-label={placeholder}
-        onClick={onToggle}
-        className={`w-full py-3 pr-6 bg-transparent border-b text-left text-[16px] sm:text-[14px] flex items-center justify-between gap-2 focus:outline-none transition-colors cursor-pointer ${
-          open ? "border-[var(--footer-fg)]" : "border-[var(--footer-border)]"
-        } ${value ? "text-[var(--footer-fg)]" : "text-[var(--footer-muted)]"}`}
-      >
-        <span className="truncate">{value || placeholder}</span>
-        <span
-          aria-hidden="true"
-          className={`shrink-0 text-[11px] text-[var(--footer-muted)] transition-transform duration-250 ${
-            open ? "rotate-180" : "rotate-0"
-          }`}
-        >
-          ↓
-        </span>
-      </button>
-
-      {open && (
-        <ul
-          role="listbox"
-          aria-label={placeholder}
-          data-lenis-prevent
-          className="absolute left-0 right-0 top-[calc(100%+6px)] z-30 rounded-[14px] bg-[var(--footer-bg)] border border-[var(--footer-border)] shadow-[0_18px_40px_rgba(0,0,0,0.45)] py-1.5 max-h-[220px] overflow-y-auto overscroll-contain"
-        >
-          {value && (
-            <li role="option" aria-selected={false}>
-              <button
-                type="button"
-                onClick={() => onSelect("")}
-                className="w-full px-4 py-2 text-left text-[12px] text-[var(--footer-muted)] hover:text-[var(--footer-fg)] hover:bg-white/5 transition-colors cursor-pointer"
-              >
-                Clear selection
-              </button>
-            </li>
-          )}
-          {options.map((opt) => {
-            const isSelected = value === opt;
-            return (
-              <li key={opt} role="option" aria-selected={isSelected}>
-                <button
-                  type="button"
-                  onClick={() => onSelect(opt)}
-                  className={`w-full px-4 py-2.5 text-left text-[13px] transition-colors cursor-pointer flex items-center justify-between gap-2 ${
-                    isSelected
-                      ? "bg-white/10 text-[var(--footer-fg)]"
-                      : "text-[var(--footer-fg)]/80 hover:text-[var(--footer-fg)] hover:bg-white/5"
-                  }`}
-                >
-                  <span className="truncate">{opt}</span>
-                  {isSelected && (
-                    <span aria-hidden="true" className="text-[11px] opacity-80">
-                      ✓
-                    </span>
-                  )}
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
-    </div>
-  );
-}
-
 export default function Contact() {
   const [formOpen, setFormOpen] = useState(false);
   const [formHighlighted, setFormHighlighted] = useState(false);
-  const [projectTypeVal, setProjectTypeVal] = useState("");
-  const [timelineVal, setTimelineVal] = useState("");
-  const [openPicker, setOpenPicker] = useState<"projectType" | "timeline" | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<"idle" | "success" | "error">("idle");
   const [errorMessage, setErrorMessage] = useState("");
   const sectionRef = useRef<HTMLElement>(null);
-  const pickersRef = useRef<HTMLDivElement>(null);
   const nameInputRef = useRef<HTMLInputElement>(null);
-
-  useEffect(() => {
-    if (!openPicker) return;
-    const onPointerDown = (e: MouseEvent) => {
-      if (pickersRef.current && !pickersRef.current.contains(e.target as Node)) {
-        setOpenPicker(null);
-      }
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpenPicker(null);
-    };
-    document.addEventListener("mousedown", onPointerDown);
-    window.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onPointerDown);
-      window.removeEventListener("keydown", onKey);
-    };
-  }, [openPicker]);
 
   useGSAP(
     () => {
@@ -245,8 +119,6 @@ export default function Contact() {
       const formData = new FormData(form);
       const name = String(formData.get("name") || "").trim();
       const email = String(formData.get("email") || "").trim();
-      const projectType = String(formData.get("projectType") || "").trim();
-      const timeline = String(formData.get("timeline") || "").trim();
       const message = String(formData.get("message") || "").trim();
       const website = String(formData.get("website") || "");
 
@@ -258,7 +130,7 @@ export default function Contact() {
         const res = await fetch("/api/contact", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ name, email, projectType, timeline, message, website }),
+          body: JSON.stringify({ name, email, message, website }),
         });
         if (res.ok) {
           success = true;
@@ -290,8 +162,6 @@ export default function Contact() {
               body: JSON.stringify({
                 name,
                 email,
-                ...(projectType ? { project_type: projectType } : {}),
-                ...(timeline ? { timeline } : {}),
                 message,
                 _subject: `New Portfolio Message from ${name}`,
                 _template: "table",
@@ -306,8 +176,6 @@ export default function Contact() {
 
       if (success) {
         setSubmitStatus("success");
-        setProjectTypeVal("");
-        setTimelineVal("");
         form.reset();
       } else {
         setSubmitStatus("error");
@@ -404,41 +272,6 @@ export default function Contact() {
                   maxLength={254}
                   required
                   className="w-full py-3 bg-transparent border-b border-[var(--footer-border)] text-[16px] sm:text-[14px] text-[var(--footer-fg)] placeholder:text-[var(--footer-muted)] focus:outline-none focus:border-[var(--footer-fg)] transition-colors"
-                />
-              </div>
-
-              <div
-                ref={pickersRef}
-                className="gsap-contact-item grid grid-cols-1 sm:grid-cols-2 gap-6"
-              >
-                <MinimalSelectField
-                  name="projectType"
-                  placeholder="Project type (optional)"
-                  value={projectTypeVal}
-                  options={PROJECT_TYPE_OPTIONS}
-                  open={openPicker === "projectType"}
-                  onToggle={() =>
-                    setOpenPicker((curr) => (curr === "projectType" ? null : "projectType"))
-                  }
-                  onSelect={(next) => {
-                    setProjectTypeVal(next);
-                    setOpenPicker(null);
-                  }}
-                />
-
-                <MinimalSelectField
-                  name="timeline"
-                  placeholder="Timeline (optional)"
-                  value={timelineVal}
-                  options={TIMELINE_OPTIONS}
-                  open={openPicker === "timeline"}
-                  onToggle={() =>
-                    setOpenPicker((curr) => (curr === "timeline" ? null : "timeline"))
-                  }
-                  onSelect={(next) => {
-                    setTimelineVal(next);
-                    setOpenPicker(null);
-                  }}
                 />
               </div>
 
