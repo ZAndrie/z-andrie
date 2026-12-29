@@ -187,6 +187,24 @@ export default async function BlogPostPage({
           margin: 2.5em auto;
           border: 1px solid var(--border);
         }
+        .blog-content .ql-align-left {
+          text-align: left;
+        }
+        .blog-content .ql-align-center {
+          text-align: center;
+        }
+        .blog-content .ql-align-right {
+          text-align: right;
+        }
+        .blog-content .ql-align-justify {
+          text-align: justify;
+          text-justify: inter-word;
+          hyphens: auto;
+        }
+        .blog-content .ql-indent-1 { padding-left: 2em; }
+        .blog-content .ql-indent-2 { padding-left: 4em; }
+        .blog-content .ql-indent-3 { padding-left: 6em; }
+        .blog-content .ql-indent-4 { padding-left: 8em; }
       `,
         }}
       />

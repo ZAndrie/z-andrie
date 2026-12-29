@@ -159,7 +159,7 @@ function buildBlogMarkdown(fields: {
   const safeTitle = sanitizeYamlString(fields.title, 200);
   const safeDate = sanitizeYamlString(fields.date, 40);
   const safeCategory = sanitizeYamlString(fields.category || "Web Development", 80);
-  const safeExcerpt = sanitizeYamlString(fields.excerpt, 400);
+  const safeExcerpt = sanitizeYamlString(fields.excerpt, 600);
   const safeCover = fields.coverImage
     ? sanitizeYamlString(toSafeImageUrl(fields.coverImage) || "", 600)
     : "";

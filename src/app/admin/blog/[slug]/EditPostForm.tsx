@@ -189,7 +189,8 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
             required
             value={excerpt}
             onChange={(e) => setExcerpt(e.target.value)}
-            className={`${INPUT_CLASS} h-24 resize-none`}
+            rows={4}
+            className={`${INPUT_CLASS} min-h-[104px] max-h-[260px] resize-y overflow-y-auto`}
           />
         </div>
 
@@ -261,7 +262,7 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
 
       <div className="bg-[var(--bg-elevated)] p-6 md:p-8 border border-[var(--border)]">
         <label className={LABEL_CLASS}>Article Body</label>
-        <div className="min-h-[400px] bg-white text-black border border-[var(--border)]">
+        <div className="bg-white text-black border border-[var(--border)] overflow-hidden">
           <ClassicEditor value={content} onChange={setContent} />
         </div>
       </div>

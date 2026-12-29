@@ -2,7 +2,7 @@
 
 import ReactQuill from "react-quill-new";
 import "react-quill-new/dist/quill.snow.css";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useMemo } from "react";
 
 interface ClassicEditorProps {
   value: string;
@@ -16,28 +16,36 @@ export default function ClassicEditor({ value, onChange }: ClassicEditorProps) {
     setMounted(true);
   }, []);
 
+  const modules = useMemo(
+    () => ({
+      toolbar: [
+        [{ header: [1, 2, 3, 4, false] }],
+        ["bold", "italic", "underline", "strike"],
+        [{ align: "" }, { align: "center" }, { align: "right" }, { align: "justify" }],
+        [{ list: "ordered" }, { list: "bullet" }, "blockquote"],
+        ["link", "image", "video"],
+        ["clean"],
+      ],
+    }),
+    []
+  );
+
   if (!mounted) {
-    return <div className="h-[400px] bg-gray-50 border border-gray-200 rounded animate-pulse"></div>;
+    return (
+      <div className="h-[480px] bg-neutral-50 border border-neutral-200 animate-pulse" />
+    );
   }
 
-  const modules = {
-    toolbar: [
-      [{ header: [1, 2, 3, 4, 5, 6, false] }],
-      ["bold", "italic", "underline", "strike"],
-      [{ list: "ordered" }, { list: "bullet" }],
-      ["link", "image", "video"],
-      ["clean"],
-    ],
-  };
-
   return (
-    <div className="bg-white text-black quill-dark-text">
+    <div
+      data-lenis-prevent
+      className="bg-white text-black quill-dark-text quill-editorial-shell"
+    >
       <ReactQuill
         theme="snow"
         value={value}
         onChange={onChange}
         modules={modules}
-        className="h-[400px] mb-12"
       />
     </div>
   );

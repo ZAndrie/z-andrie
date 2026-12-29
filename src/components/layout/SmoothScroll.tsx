@@ -72,9 +72,15 @@ function getActiveHomeSection(): string {
 export default function SmoothScroll() {
   const pathname = usePathname();
   const hasHandledInitialLoad = useRef(false);
+  const isDisabledRoute = pathname.startsWith("/admin") || pathname.startsWith("/login");
 
-  // 1. Lenis smooth scroll engine (disabled for prefers-reduced-motion users)
+  // 1. Lenis smooth scroll engine (disabled on /admin, /login, and for prefers-reduced-motion users)
   useEffect(() => {
+    if (isDisabledRoute) {
+      setLenis(null);
+      return;
+    }
+
     if (typeof window !== "undefined" && "scrollRestoration" in window.history) {
       window.history.scrollRestoration = "manual";
     }
@@ -91,6 +97,25 @@ export default function SmoothScroll() {
       wheelMultiplier: 1.05,
       touchMultiplier: 1.2,
       syncTouch: false,
+      prevent: (node) => {
+        if (!(node instanceof Element)) return false;
+        if (
+          node.closest(
+            "textarea, input, select, [contenteditable='true'], .ql-editor, .ql-container, [data-lenis-prevent]"
+          )
+        ) {
+          return true;
+        }
+        const style = window.getComputedStyle(node);
+        const overflowY = style.overflowY;
+        if (
+          (overflowY === "auto" || overflowY === "scroll") &&
+          node.scrollHeight > node.clientHeight + 1
+        ) {
+          return true;
+        }
+        return false;
+      },
     });
     setLenis(lenis);
 
@@ -154,7 +179,7 @@ export default function SmoothScroll() {
       lenis.destroy();
       setLenis(null);
     };
-  }, []);
+  }, [isDisabledRoute]);
 
   // 2. Route-change, reload reset, and deep-link scroll alignment
   useEffect(() => {

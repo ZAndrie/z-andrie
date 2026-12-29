@@ -122,8 +122,8 @@ html[data-theme="dark"] {
   border-bottom: 1px solid var(--border);
 }
 
-/* Magazine-grade book drop cap for longform article openings */
-.editorial-article-body > p:first-of-type::first-letter {
+/* Magazine-grade book drop cap for longform article openings (skip when centered or right-aligned) */
+.editorial-article-body > p:first-of-type:not(.ql-align-center):not(.ql-align-right)::first-letter {
   font-family: var(--font-editorial), "Times New Roman", Times, Georgia, serif;
   font-optical-sizing: auto;
   font-weight: 400;
@@ -134,6 +134,12 @@ html[data-theme="dark"] {
   padding-right: 0.11em;
   padding-bottom: 0;
   color: var(--fg);
+}
+
+/* Ensure every multi-line text field scrolls natively without outer scroll bleed */
+textarea {
+  overflow-y: auto;
+  overscroll-behavior: contain;
 }
 
 /* Clear breathing room below fixed top-right floating pills on direct anchor scroll */
@@ -356,16 +362,61 @@ html[data-theme="dark"] .about-portrait-aura {
   }
 }
 
-/* Quill Editor overrides (Admin Panel) */
-.quill-dark-text .ql-editor,
-.quill-dark-text .ql-editor * {
-  color: #000000 !important;
+/* Quill Editor overrides (Admin Panel — clean flex scrollbox & crisp dark-on-white scrollbar) */
+.quill-editorial-shell .quill {
+  display: flex;
+  flex-direction: column;
+  height: 480px;
+}
+.quill-editorial-shell .ql-toolbar.ql-snow {
+  flex-shrink: 0;
+  border: 0;
+  border-bottom: 1px solid #d4d3ce;
+  background-color: #faf9f6;
+}
+.quill-editorial-shell .ql-container.ql-snow {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto !important;
+  border: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
 .quill-dark-text .ql-editor {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+  overflow-y: auto !important;
+  overscroll-behavior: contain;
   font-size: 15px;
+  line-height: 1.72;
+  padding: 18px 20px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(20, 20, 19, 0.35) #f6f5f2;
+}
+.quill-dark-text .ql-editor,
+.quill-dark-text .ql-editor * {
+  color: #141413 !important;
+}
+.quill-dark-text .ql-editor::-webkit-scrollbar {
+  width: 10px;
+}
+.quill-dark-text .ql-editor::-webkit-scrollbar-track {
+  background: #f6f5f2;
+  border-left: 1px solid #e4e2dc;
+}
+.quill-dark-text .ql-editor::-webkit-scrollbar-thumb {
+  background-color: rgba(20, 20, 19, 0.36);
+  border: 2px solid transparent;
+  background-clip: content-box;
+  border-radius: 9999px;
+}
+.quill-dark-text .ql-editor::-webkit-scrollbar-thumb:hover {
+  background-color: #141413;
 }
 .quill-dark-text .ql-editor.ql-blank::before {
-  color: #999999 !important;
+  color: #8a8882 !important;
   font-style: italic;
 }
 
