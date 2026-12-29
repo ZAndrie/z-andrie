@@ -24,11 +24,13 @@ import { GitHubProject } from "@/lib/github";
 import { toggleProjectVisibility, deleteProject } from "./actions";
 import ProjectForm from "./ProjectForm";
 import Pagination from "@/components/ui/Pagination";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ITEMS_PER_PAGE = 8;
 
 export default function ProjectList({ projects: initialProjects }: { projects: GitHubProject[] }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [projects, setProjects] = useState<GitHubProject[]>(initialProjects);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
@@ -95,17 +97,15 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
 
     if (res.success) {
       if (res.syncedToGitHub) {
-        setFeedbackMessage({
-          type: "success",
-          text: `"${project.title}" is now ${nextHidden ? "hidden from" : "visible on"} your portfolio.`,
-        });
+        const msg = `"${project.title}" is now ${nextHidden ? "hidden from" : "visible on"} your portfolio.`;
+        setFeedbackMessage({ type: "success", text: msg });
+        toast.success("Visibility updated", msg);
       } else {
-        setFeedbackMessage({
-          type: "info",
-          text:
-            res.warning ||
-            `"${project.title}" is now ${nextHidden ? "hidden" : "visible"}.`,
-        });
+        const msg =
+          res.warning ||
+          `"${project.title}" is now ${nextHidden ? "hidden" : "visible"}.`;
+        setFeedbackMessage({ type: "info", text: msg });
+        toast.info("Visibility updated", msg);
       }
       router.refresh();
       setTimeout(() => setFeedbackMessage(null), 6000);
@@ -113,10 +113,9 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
       setProjects((prev) =>
         prev.map((p) => (p.id === project.id ? { ...p, hidden: !nextHidden } : p))
       );
-      setFeedbackMessage({
-        type: "error",
-        text: res.error || "Failed to update project visibility.",
-      });
+      const errorText = res.error || "Failed to update project visibility.";
+      setFeedbackMessage({ type: "error", text: errorText });
+      toast.error("Update failed", errorText);
     }
   };
 
@@ -142,16 +141,14 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
       } else {
         setProjects((prev) => prev.filter((p) => p.id !== project.id));
       }
-      setFeedbackMessage({
-        type: "success",
-        text: res.message || `Deleted "${project.title}".`,
-      });
+      const msg = res.message || `Deleted "${project.title}".`;
+      setFeedbackMessage({ type: "success", text: msg });
+      toast.success(isSynced ? "Removed from portfolio" : "Project deleted", msg);
       router.refresh();
     } else {
-      setFeedbackMessage({
-        type: "error",
-        text: res.error || "Failed to delete project.",
-      });
+      const errorText = res.error || "Failed to delete project.";
+      setFeedbackMessage({ type: "error", text: errorText });
+      toast.error("Delete failed", errorText);
     }
   };
 

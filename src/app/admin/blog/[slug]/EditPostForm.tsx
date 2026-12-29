@@ -7,6 +7,7 @@ import dynamic from "next/dynamic";
 import { UploadButton } from "@/utils/uploadthing";
 import { Loader2, UploadCloud, Trash2, CheckCircle2, AlertCircle } from "lucide-react";
 import type { GitHubBlogPost } from "@/lib/github";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ClassicEditor = dynamic(() => import("@/components/admin/ClassicEditor"), { ssr: false });
 
@@ -17,6 +18,7 @@ const LABEL_CLASS =
 
 export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [title, setTitle] = useState(post.title);
   const [category, setCategory] = useState(post.category || "Web Development");
   const [excerpt, setExcerpt] = useState(post.excerpt || "");
@@ -96,12 +98,17 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
         setCoverFile(null);
         setCoverPreview(null);
         setFeedback({ type: "success", text: "Article changes saved." });
+        toast.success("Article saved", `Changes to "${title}" have been saved.`);
         router.refresh();
       } else {
-        setFeedback({ type: "error", text: data.message || "Could not update article." });
+        const errorText = data.message || "Could not update article.";
+        setFeedback({ type: "error", text: errorText });
+        toast.error("Save failed", errorText);
       }
     } catch {
-      setFeedback({ type: "error", text: "Network error while saving article." });
+      const errorText = "Network error while saving article.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Save failed", errorText);
     } finally {
       setIsSaving(false);
     }
@@ -125,14 +132,19 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
       });
 
       if (res.ok) {
+        toast.success("Article deleted", `Deleted "${title}".`);
         router.push("/admin/blog");
         router.refresh();
       } else {
         const err = await res.json().catch(() => ({}));
-        setFeedback({ type: "error", text: err.message || "Could not delete article." });
+        const errorText = err.message || "Could not delete article.";
+        setFeedback({ type: "error", text: errorText });
+        toast.error("Delete failed", errorText);
       }
     } catch {
-      setFeedback({ type: "error", text: "Network error while deleting article." });
+      const errorText = "Network error while deleting article.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Delete failed", errorText);
     } finally {
       setIsDeleting(false);
     }
@@ -241,7 +253,9 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
                       }
                     }}
                     onUploadError={(error: Error) => {
-                      setFeedback({ type: "error", text: `Upload error: ${error.message}` });
+                      const errorText = `Upload error: ${error.message}`;
+                      setFeedback({ type: "error", text: errorText });
+                      toast.error("Cover upload failed", error.message);
                     }}
                   />
                   <span className="text-[11px] text-[var(--muted)]">Or upload via UploadThing</span>

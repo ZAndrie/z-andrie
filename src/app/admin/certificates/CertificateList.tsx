@@ -19,11 +19,13 @@ import {
 } from "lucide-react";
 import NewCertificateForm from "./NewCertificateForm";
 import Pagination from "@/components/ui/Pagination";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ITEMS_PER_PAGE = 8;
 
 export default function CertificateList({ certificates }: { certificates: any[] }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [page, setPage] = useState(1);
@@ -48,15 +50,20 @@ export default function CertificateList({ certificates }: { certificates: any[] 
     safePage * ITEMS_PER_PAGE
   );
 
-  const handleDelete = async (id: string) => {
-    if (!confirm("Delete this certificate?")) return;
+  const handleDelete = async (id: string, title?: string) => {
+    if (!confirm(`Delete ${title ? `"${title}"` : "this certificate"}?`)) return;
     setDeletingId(id);
     const res = await deleteCertificateFromGitHub(id);
-    if (!res.success) {
-      alert(res.error || "Could not delete this certificate.");
-    }
     setDeletingId(null);
-    router.refresh();
+    if (res.success) {
+      toast.success(
+        "Credential deleted",
+        title ? `Deleted "${title}".` : "The credential has been removed."
+      );
+      router.refresh();
+    } else {
+      toast.error("Delete failed", res.error || "Could not delete this certificate.");
+    }
   };
 
   return (
@@ -203,7 +210,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
                         <button
                           type="button"
                           disabled={deletingId === c.id}
-                          onClick={() => handleDelete(c.id)}
+                          onClick={() => handleDelete(c.id, c.title)}
                           className="p-2 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
                           title="Delete credential"
                         >
@@ -273,7 +280,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
                   <button
                     type="button"
                     disabled={deletingId === c.id}
-                    onClick={() => handleDelete(c.id)}
+                    onClick={() => handleDelete(c.id, c.title)}
                     className="p-1.5 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
                     title="Delete"
                   >

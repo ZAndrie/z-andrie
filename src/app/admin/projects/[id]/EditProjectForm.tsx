@@ -6,6 +6,7 @@ import { UploadCloud, CheckCircle2, AlertCircle, Loader2, Trash2 } from "lucide-
 import Link from "next/link";
 import { updateProject, deleteProject } from "../actions";
 import { GitHubProject } from "@/lib/github";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -13,6 +14,7 @@ const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]
 
 export default function EditProjectForm({ project }: { project: GitHubProject }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [imageUrlInput, setImageUrlInput] = useState<string>(project.imageUrl || "");
@@ -38,13 +40,19 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
     setDeleting(false);
 
     if (res.success) {
+      toast.success(
+        isSynced ? "Removed from portfolio" : "Project deleted",
+        res.message || `"${project.title}" has been removed.`
+      );
       router.push("/admin/projects");
       router.refresh();
     } else {
+      const errorText = res.error || "Could not delete project.";
       setStatusMessage({
         type: "error",
-        text: res.error || "Could not delete project.",
+        text: errorText,
       });
+      toast.error("Could not remove project", errorText);
     }
   };
 
@@ -113,20 +121,25 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
           type: "success",
           text: "Project changes saved.",
         });
+        toast.success("Project saved", `Changes to "${title}" have been saved.`);
         setFile(null);
         setPreviewUrl("");
         router.refresh();
       } else {
+        const errorText = res.error || "Could not save changes.";
         setStatusMessage({
           type: "error",
-          text: res.error || "Could not save changes.",
+          text: errorText,
         });
+        toast.error("Save failed", errorText);
       }
     } catch (err: any) {
+      const errorText = err.message || "An unexpected error occurred.";
       setStatusMessage({
         type: "error",
-        text: err.message || "An unexpected error occurred.",
+        text: errorText,
       });
+      toast.error("Save failed", errorText);
     } finally {
       setLoading(false);
     }

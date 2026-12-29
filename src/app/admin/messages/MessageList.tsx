@@ -19,6 +19,7 @@ import {
 import type { GitHubMessageItem } from "@/lib/github";
 import { createMessageEntry, updateMessageEntry, deleteMessageEntry } from "./actions";
 import Pagination from "@/components/ui/Pagination";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -39,6 +40,7 @@ export default function MessageList({
   initialMessages: GitHubMessageItem[];
 }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [messages, setMessages] = useState<GitHubMessageItem[]>(initialMessages);
   const [statusFilter, setStatusFilter] = useState<
     "all" | GitHubMessageItem["status"]
@@ -109,10 +111,14 @@ export default function MessageList({
       setMessages((prev) => [res.item!, ...prev]);
       setShowCreateForm(false);
       setPage(1);
-      setFeedback({ type: "success", text: `Logged inquiry from ${res.item.name}.` });
+      const msg = `Logged inquiry from ${res.item.name}.`;
+      setFeedback({ type: "success", text: msg });
+      toast.success("Inquiry logged", msg);
       router.refresh();
     } else {
-      setFeedback({ type: "error", text: res.error || "Could not log inquiry." });
+      const errorText = res.error || "Could not log inquiry.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Save failed", errorText);
     }
   };
 
@@ -133,16 +139,17 @@ export default function MessageList({
     setUpdatingId(null);
 
     if (res.success) {
-      setFeedback({
-        type: "success",
-        text: `Marked inquiry from ${item.name} as ${STATUS_LABELS[nextStatus]}.`,
-      });
+      const msg = `Marked inquiry from ${item.name} as ${STATUS_LABELS[nextStatus]}.`;
+      setFeedback({ type: "success", text: msg });
+      toast.success("Status updated", msg);
       router.refresh();
     } else {
       setMessages((prev) =>
         prev.map((m) => (m.id === item.id ? { ...m, status: previous } : m))
       );
-      setFeedback({ type: "error", text: res.error || "Failed to update status." });
+      const errorText = res.error || "Failed to update status.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Update failed", errorText);
     }
   };
 
@@ -167,9 +174,12 @@ export default function MessageList({
       setMessages((prev) => prev.map((m) => (m.id === editingItem.id ? res.item! : m)));
       setEditingItem(null);
       setFeedback({ type: "success", text: "Message entry updated." });
+      toast.success("Inquiry saved", `Updated entry from ${res.item.name}.`);
       router.refresh();
     } else {
-      setFeedback({ type: "error", text: res.error || "Failed to update message." });
+      const errorText = res.error || "Failed to update message.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Save failed", errorText);
     }
   };
 
@@ -183,10 +193,14 @@ export default function MessageList({
 
     if (res.success) {
       setMessages((prev) => prev.filter((m) => m.id !== item.id));
-      setFeedback({ type: "success", text: `Deleted message from ${item.name}.` });
+      const msg = `Deleted message from ${item.name}.`;
+      setFeedback({ type: "success", text: msg });
+      toast.success("Inquiry deleted", msg);
       router.refresh();
     } else {
-      setFeedback({ type: "error", text: res.error || "Failed to delete message." });
+      const errorText = res.error || "Failed to delete message.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Delete failed", errorText);
     }
   };
 

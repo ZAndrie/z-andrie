@@ -19,11 +19,13 @@ import {
 import type { GitHubBlogPost } from "@/lib/github";
 import { toSafeImageUrl } from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ITEMS_PER_PAGE = 8;
 
 export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPost[] }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [posts, setPosts] = useState<GitHubBlogPost[]>(initialPosts);
   const [searchQuery, setSearchQuery] = useState("");
   const [statusFilter, setStatusFilter] = useState<"all" | "published" | "draft">("all");
@@ -82,10 +84,9 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
       });
 
       if (res.ok) {
-        setFeedback({
-          type: "success",
-          text: `"${post.title}" is now ${nextPublished ? "published" : "saved as a draft"}.`,
-        });
+        const msg = `"${post.title}" is now ${nextPublished ? "published" : "saved as a draft"}.`;
+        setFeedback({ type: "success", text: msg });
+        toast.success(nextPublished ? "Article published" : "Moved to drafts", msg);
         router.refresh();
       } else {
         const err = await res.json().catch(() => ({}));
@@ -94,10 +95,9 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
             item.slug === post.slug ? { ...item, published: !nextPublished } : item
           )
         );
-        setFeedback({
-          type: "error",
-          text: err.message || "Could not update article status.",
-        });
+        const errorText = err.message || "Could not update article status.";
+        setFeedback({ type: "error", text: errorText });
+        toast.error("Update failed", errorText);
       }
     } catch {
       setPosts((prev) =>
@@ -105,7 +105,9 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
           item.slug === post.slug ? { ...item, published: !nextPublished } : item
         )
       );
-      setFeedback({ type: "error", text: "Network error while updating article status." });
+      const errorText = "Network error while updating article status.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Update failed", errorText);
     } finally {
       setTogglingSlug(null);
     }
@@ -131,14 +133,20 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
 
       if (res.ok) {
         setPosts((prev) => prev.filter((item) => item.slug !== post.slug));
-        setFeedback({ type: "success", text: `Deleted "${post.title}".` });
+        const msg = `Deleted "${post.title}".`;
+        setFeedback({ type: "success", text: msg });
+        toast.success("Article deleted", msg);
         router.refresh();
       } else {
         const err = await res.json().catch(() => ({}));
-        setFeedback({ type: "error", text: err.message || "Could not delete article." });
+        const errorText = err.message || "Could not delete article.";
+        setFeedback({ type: "error", text: errorText });
+        toast.error("Delete failed", errorText);
       }
     } catch {
-      setFeedback({ type: "error", text: "Network error while deleting article." });
+      const errorText = "Network error while deleting article.";
+      setFeedback({ type: "error", text: errorText });
+      toast.error("Delete failed", errorText);
     } finally {
       setDeletingSlug(null);
     }

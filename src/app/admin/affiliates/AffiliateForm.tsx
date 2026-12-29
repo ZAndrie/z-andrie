@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createAffiliateItem } from "./actions";
 import { CheckCircle2, AlertCircle, Loader2, X } from "lucide-react";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -17,6 +18,7 @@ export default function AffiliateForm({
   onSuccess?: () => void;
 }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
@@ -56,14 +58,17 @@ export default function AffiliateForm({
         type: "success",
         text: `Saved "${position} — ${organization}".`,
       });
+      toast.success("Affiliation added", `Saved "${position} — ${organization}".`);
       form.reset();
       router.refresh();
       onSuccess?.();
     } else {
+      const errorText = res.error || "Could not save this affiliation.";
       setStatusMessage({
         type: "error",
-        text: res.error || "Could not save this affiliation.",
+        text: errorText,
       });
+      toast.error("Save failed", errorText);
     }
   };
 

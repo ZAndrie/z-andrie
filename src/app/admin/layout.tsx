@@ -23,6 +23,7 @@ import {
   THEME_CHANGE_EVENT,
   type ThemeMode,
 } from "@/lib/theme";
+import { AdminToastProvider } from "@/components/admin/AdminToast";
 
 const NAV_LINKS = [
   { href: "/admin", label: "Overview", num: "01", icon: LayoutDashboard },
@@ -86,7 +87,8 @@ export default function AdminLayout({
 
   return (
     <SessionProvider>
-      <div className="flex min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] antialiased font-sans relative">
+      <AdminToastProvider>
+        <div className="flex min-h-screen w-full bg-[var(--bg)] text-[var(--fg)] antialiased font-sans relative">
         {/* Mobile Drawer Backdrop */}
         {mobileOpen && (
           <div
@@ -251,6 +253,7 @@ export default function AdminLayout({
           </div>
         </div>
       </div>
+      </AdminToastProvider>
     </SessionProvider>
   );
 }

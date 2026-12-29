@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud, CheckCircle2, AlertCircle, Loader2, X, EyeOff } from "lucide-react";
 import { createProject } from "./actions";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -17,6 +18,7 @@ export default function ProjectForm({
   onClose?: () => void;
 }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [imageUrlInput, setImageUrlInput] = useState<string>("");
@@ -91,6 +93,7 @@ export default function ProjectForm({
           type: "success",
           text: "Project saved.",
         });
+        toast.success("Project added", `"${title}" has been saved to your portfolio.`);
         setFile(null);
         setPreviewUrl("");
         setImageUrlInput("");
@@ -98,16 +101,20 @@ export default function ProjectForm({
         router.refresh();
         onSuccess?.();
       } else {
+        const errorText = res.error || "Could not save this project.";
         setStatusMessage({
           type: "error",
-          text: res.error || "Could not save this project.",
+          text: errorText,
         });
+        toast.error("Save failed", errorText);
       }
     } catch (err: any) {
+      const errorText = err.message || "An unexpected error occurred.";
       setStatusMessage({
         type: "error",
-        text: err.message || "An unexpected error occurred.",
+        text: errorText,
       });
+      toast.error("Save failed", errorText);
     } finally {
       setLoading(false);
     }

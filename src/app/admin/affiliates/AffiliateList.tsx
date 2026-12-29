@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import AffiliateForm from "./AffiliateForm";
 import Pagination from "@/components/ui/Pagination";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -26,6 +27,7 @@ const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]
 
 export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateItem[] }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [filter, setFilter] = useState<"all" | "active" | "former">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -38,9 +40,14 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
   const handleDelete = async (id: string, label: string) => {
     if (!confirm(`Delete "${label}"?`)) return;
     setDeletingId(id);
-    await deleteAffiliateItem(id);
+    const res = await deleteAffiliateItem(id);
     setDeletingId(null);
-    router.refresh();
+    if (res?.success) {
+      toast.success("Affiliation deleted", `Deleted "${label}".`);
+      router.refresh();
+    } else {
+      toast.error("Delete failed", res?.error || "Could not delete this affiliation.");
+    }
   };
 
   const handleSaveEdit = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -51,9 +58,11 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     setEditStatus(null);
 
     const formData = new FormData(e.currentTarget);
+    const position = (formData.get("position") as string).trim();
+    const organization = (formData.get("organization") as string).trim();
     const res = await updateAffiliateItem(editingItem.id, {
-      position: (formData.get("position") as string).trim(),
-      organization: (formData.get("organization") as string).trim(),
+      position,
+      organization,
       period: (formData.get("period") as string).trim(),
       status: (formData.get("status") as string)?.trim() || "Active",
       location: (formData.get("location") as string)?.trim() || "",
@@ -64,14 +73,14 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     setSavingEdit(false);
 
     if (res.success) {
-      setEditStatus("Saved changes.");
-      setTimeout(() => {
-        setEditingItem(null);
-        setEditStatus(null);
-        router.refresh();
-      }, 500);
+      toast.success("Affiliation saved", `Updated "${position} — ${organization}".`);
+      setEditingItem(null);
+      setEditStatus(null);
+      router.refresh();
     } else {
-      setEditStatus(res.error || "Failed to update affiliation.");
+      const errorText = res.error || "Failed to update affiliation.";
+      setEditStatus(errorText);
+      toast.error("Save failed", errorText);
     }
   };
 

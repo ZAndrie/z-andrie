@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createExpertiseItem } from "./actions";
 import { CheckCircle2, AlertCircle, Loader2, X, Plus, Trash2 } from "lucide-react";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -17,6 +18,7 @@ export default function ExpertiseForm({
   onSuccess?: () => void;
 }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [loading, setLoading] = useState(false);
   const [category, setCategory] = useState<string>("education");
   const [statusMessage, setStatusMessage] = useState<{
@@ -91,16 +93,19 @@ export default function ExpertiseForm({
         type: "success",
         text: `Saved "${title}".`,
       });
+      toast.success("Entry added", `"${title}" has been saved.`);
       form.reset();
       setAchievements([]);
       setAchievementInput("");
       router.refresh();
       onSuccess?.();
     } else {
+      const errorText = res.error || "Could not save this entry.";
       setStatusMessage({
         type: "error",
-        text: res.error || "Could not save this entry.",
+        text: errorText,
       });
+      toast.error("Save failed", errorText);
     }
   };
 

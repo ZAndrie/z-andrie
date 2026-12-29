@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import ExpertiseForm from "./ExpertiseForm";
 import Pagination from "@/components/ui/Pagination";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ITEMS_PER_PAGE = 8;
 
@@ -26,6 +27,7 @@ const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]
 
 export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [activeTab, setActiveTab] = useState<"all" | "skills" | "education" | "experience">("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [page, setPage] = useState(1);
@@ -42,9 +44,14 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete "${title}"?`)) return;
     setDeletingId(id);
-    await deleteExpertiseItem(id);
+    const res = await deleteExpertiseItem(id);
     setDeletingId(null);
-    router.refresh();
+    if (res?.success) {
+      toast.success("Entry deleted", `Deleted "${title}".`);
+      router.refresh();
+    } else {
+      toast.error("Delete failed", res?.error || "Could not delete this entry.");
+    }
   };
 
   const handleStartEdit = (item: any) => {
@@ -128,14 +135,14 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
     setSavingEdit(false);
 
     if (res.success) {
-      setEditStatus("Updated successfully.");
-      setTimeout(() => {
-        setEditingItem(null);
-        setEditStatus(null);
-        router.refresh();
-      }, 500);
+      toast.success("Entry saved", `Changes to "${title}" have been saved.`);
+      setEditingItem(null);
+      setEditStatus(null);
+      router.refresh();
     } else {
-      setEditStatus(res.error || "Failed to update item on GitHub.");
+      const errorText = res.error || "Failed to update item on GitHub.";
+      setEditStatus(errorText);
+      toast.error("Save failed", errorText);
     }
   };
 

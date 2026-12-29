@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import dynamic from "next/dynamic";
 import { UploadButton } from "@/utils/uploadthing";
 import { Loader2, UploadCloud, AlertCircle } from "lucide-react";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const ClassicEditor = dynamic(() => import("@/components/admin/ClassicEditor"), { ssr: false });
 
@@ -15,6 +16,7 @@ const LABEL_CLASS =
 
 export default function NewPostForm() {
   const router = useRouter();
+  const toast = useAdminToast();
   const [title, setTitle] = useState("");
   const [category, setCategory] = useState("Web Development");
   const [excerpt, setExcerpt] = useState("");
@@ -81,14 +83,22 @@ export default function NewPostForm() {
       });
 
       if (response.ok) {
+        toast.success(
+          published ? "Article published" : "Draft saved",
+          `"${title}" has been saved.`
+        );
         router.push("/admin/blog");
         router.refresh();
       } else {
         const error = await response.json().catch(() => ({}));
-        setErrorMsg(error.message || "Could not save article.");
+        const errorText = error.message || "Could not save article.";
+        setErrorMsg(errorText);
+        toast.error("Save failed", errorText);
       }
     } catch {
-      setErrorMsg("Network error while publishing article.");
+      const errorText = "Network error while publishing article.";
+      setErrorMsg(errorText);
+      toast.error("Save failed", errorText);
     } finally {
       setIsSubmitting(false);
     }
@@ -191,6 +201,7 @@ export default function NewPostForm() {
                     }}
                     onUploadError={(error: Error) => {
                       setErrorMsg(`Upload error: ${error.message}`);
+                      toast.error("Cover upload failed", error.message);
                     }}
                   />
                   <span className="text-[11px] text-[var(--muted)]">Or upload via UploadThing</span>

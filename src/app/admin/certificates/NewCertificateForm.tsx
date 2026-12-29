@@ -4,6 +4,7 @@ import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { UploadCloud, CheckCircle2, AlertCircle, Loader2, X } from "lucide-react";
 import { uploadCertificateToGitHub } from "./actions";
+import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -17,6 +18,7 @@ export default function NewCertificateForm({
   onSuccess?: () => void;
 }) {
   const router = useRouter();
+  const toast = useAdminToast();
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [loading, setLoading] = useState(false);
@@ -78,21 +80,26 @@ export default function NewCertificateForm({
           type: "success",
           text: `Saved "${title}".`,
         });
+        toast.success("Credential added", `"${title}" has been saved.`);
         handleRemoveFile();
         form.reset();
         router.refresh();
         onSuccess?.();
       } else {
+        const errorText = res.error || "Could not save this certificate.";
         setStatusMessage({
           type: "error",
-          text: res.error || "Could not save this certificate.",
+          text: errorText,
         });
+        toast.error("Save failed", errorText);
       }
     } catch (err: any) {
+      const errorText = err.message || "An unexpected error occurred during upload.";
       setStatusMessage({
         type: "error",
-        text: err.message || "An unexpected error occurred during upload.",
+        text: errorText,
       });
+      toast.error("Upload failed", errorText);
     } finally {
       setLoading(false);
     }
