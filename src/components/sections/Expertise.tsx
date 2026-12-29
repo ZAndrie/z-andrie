@@ -550,12 +550,14 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
         className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
       >
         <div className="max-w-[1160px] mx-auto">
-          <div className="relative pb-4 mb-10 sm:mb-12 flex items-center justify-between text-[13px] text-[var(--muted)]">
-            <span className="gsap-skills-head">How I can help</span>
-            <span className="gsap-skills-head hidden sm:inline">Hover to explore</span>
+          <div className="relative pb-3.5 mb-10 sm:mb-12 flex items-baseline justify-between gap-4 text-[var(--muted)]">
+            <span className="gsap-skills-head editorial-kicker">03 · Practice</span>
+            <span className="gsap-skills-head font-display italic text-[15px] hidden sm:inline">
+              How I can help
+            </span>
             <div
               aria-hidden="true"
-              className="gsap-skills-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+              className="gsap-skills-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
             />
           </div>
 
@@ -576,8 +578,8 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                 >
                   <div className="gsap-skill-pillar h-full flex flex-col justify-between transition-opacity duration-300">
                     <div>
-                      <span className="block text-[13px] text-[var(--muted)] mb-10 md:mb-14">
-                        0{idx + 1}
+                      <span className="block font-display italic text-[22px] text-[var(--muted)] mb-8 md:mb-12 tabular-nums">
+                        0{idx + 1}.
                       </span>
 
                       <h3 className="gsap-skill-title font-display text-[32px] sm:text-[38px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] mb-6">
@@ -591,14 +593,14 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                             : "opacity-100 md:opacity-0 md:translate-y-2 md:max-h-0 md:overflow-hidden"
                         }`}
                       >
-                        <p className="text-[15px] sm:text-[16px] leading-[1.68] text-[var(--fg)]/85 max-w-[420px]">
+                        <p className="text-[15px] sm:text-[16px] leading-[1.72] text-[var(--fg)]/85 max-w-[420px]">
                           {pillar.desc}
                         </p>
                       </div>
                     </div>
 
                     <div
-                      className={`pt-6 text-[12px] text-[var(--muted)] transition-opacity duration-500 ${
+                      className={`pt-5 mt-6 border-t border-[var(--border)]/70 editorial-kicker text-[10px] text-[var(--muted)] transition-opacity duration-500 ${
                         isActive ? "opacity-100" : "opacity-80 md:opacity-0"
                       }`}
                     >
@@ -619,16 +621,18 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
         className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
       >
         <div className="max-w-[1160px] mx-auto">
-          {/* Quiet Micro-Label + Animated Hairline */}
-          <div className="relative pb-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
-            <span className="gsap-exp-head">Education &amp; experience</span>
-            <span className="gsap-exp-head tabular-nums">
+          {/* Editorial Chapter Folio Header */}
+          <div className="relative pb-3.5 flex items-baseline justify-between gap-4 text-[var(--muted)]">
+            <span className="gsap-exp-head editorial-kicker">
+              04 · Education &amp; Experience
+            </span>
+            <span className="gsap-exp-head editorial-kicker">
               {String(milestones.length).padStart(2, "0")}{" "}
               {milestones.length === 1 ? "record" : "records"}
             </span>
             <div
               aria-hidden="true"
-              className="gsap-exp-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+              className="gsap-exp-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
             />
           </div>
 
@@ -681,14 +685,20 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                       <div className="gsap-row-meta">
                         <p className="text-[13px] sm:text-[14px] text-[var(--muted)] mt-2.5 text-pretty">
                           {institution && (
-                            <span className="text-[var(--fg)]/80 font-medium">{institution}</span>
+                            <span className="text-[var(--fg)]/85 font-medium">{institution}</span>
                           )}
                           {institution && item.year && " — "}
                           {item.year && (
-                            <span className="tabular-nums whitespace-nowrap">{item.year}</span>
+                            <span className="font-mono text-[11px] uppercase tracking-[0.1em] tabular-nums whitespace-nowrap">
+                              {item.year}
+                            </span>
                           )}
                           {(institution || item.year) && roleLabel && " · "}
-                          {roleLabel && <span>{roleLabel}</span>}
+                          {roleLabel && (
+                            <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--subtle)]">
+                              {roleLabel}
+                            </span>
+                          )}
                         </p>
 
                         {highlights.length > 0 && (

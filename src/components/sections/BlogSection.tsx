@@ -136,17 +136,17 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
       className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
     >
       <div className="max-w-[1160px] mx-auto">
-        <div className="relative pb-3 flex items-center justify-between text-[13px] text-[var(--muted)]">
-          <span className="gsap-blog-head">Notes &amp; devlogs</span>
+        <div className="relative pb-3 flex items-center justify-between gap-4 text-[var(--muted)]">
+          <span className="gsap-blog-head editorial-kicker">07 · Notes &amp; Devlogs</span>
           <Link
             href="/blog"
-            className="gsap-blog-head min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
+            className="gsap-blog-head editorial-kicker min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
           >
             All articles ↗
           </Link>
           <div
             aria-hidden="true"
-            className="gsap-blog-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+            className="gsap-blog-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
           />
         </div>
 
@@ -166,42 +166,56 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
           </div>
         ) : (
           <div>
-            {visiblePosts.map((post) => (
-              <Link
-                key={post.id}
-                href={`/blog/${post.slug}`}
-                className="gsap-blog-row relative group py-8 flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-8 transition-opacity hover:opacity-75"
-              >
-                <div className="min-w-0 flex-1">
-                  <h3 className="gsap-blog-title font-display text-[30px] sm:text-[38px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] group-hover:italic">
-                    {post.title}
-                  </h3>
-                  {post.excerpt && (
-                    <p className="gsap-blog-meta text-[14px] text-[var(--muted)] mt-2 line-clamp-2 max-w-[680px]">
-                      {post.excerpt}
-                    </p>
-                  )}
-                </div>
+            {visiblePosts.map((post, idx) => {
+              const globalNum = String(startIdx + idx + 1).padStart(2, "0");
+              return (
+                <Link
+                  key={post.id}
+                  href={`/blog/${post.slug}`}
+                  className="gsap-blog-row relative group py-8 sm:py-9 flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-8 transition-opacity hover:opacity-80"
+                >
+                  <div className="min-w-0 flex-1">
+                    <div className="gsap-blog-meta editorial-kicker text-[10px] text-[var(--subtle)] mb-2 flex items-center gap-2.5">
+                      <span>No. {globalNum}</span>
+                      {post.category && (
+                        <>
+                          <span aria-hidden="true" className="opacity-40">
+                            ·
+                          </span>
+                          <span>{post.category}</span>
+                        </>
+                      )}
+                    </div>
+                    <h3 className="gsap-blog-title font-display text-[30px] sm:text-[40px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] group-hover:italic transition-all">
+                      {post.title}
+                    </h3>
+                    {post.excerpt && (
+                      <p className="gsap-blog-meta text-[14px] text-[var(--muted)] mt-2.5 leading-[1.68] line-clamp-2 max-w-[680px]">
+                        {post.excerpt}
+                      </p>
+                    )}
+                  </div>
 
-                <div className="gsap-blog-meta flex items-center gap-6 shrink-0 text-[13px] text-[var(--muted)]">
-                  <span>
-                    {new Date(post.createdAt).toLocaleDateString("en-US", {
-                      year: "numeric",
-                      month: "short",
-                      day: "numeric",
-                    })}
-                  </span>
-                  <span className="text-[var(--fg)] inline-block group-hover:translate-x-1 transition-transform duration-300">
-                    Read ↗
-                  </span>
-                </div>
+                  <div className="gsap-blog-meta flex items-center gap-6 shrink-0 editorial-kicker text-[var(--muted)]">
+                    <span>
+                      {new Date(post.createdAt).toLocaleDateString("en-US", {
+                        year: "numeric",
+                        month: "short",
+                        day: "numeric",
+                      })}
+                    </span>
+                    <span className="text-[var(--fg)] inline-block group-hover:translate-x-1 transition-transform duration-300">
+                      Read ↗
+                    </span>
+                  </div>
 
-                <div
-                  aria-hidden="true"
-                  className="gsap-blog-row-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
-                />
-              </Link>
-            ))}
+                  <div
+                    aria-hidden="true"
+                    className="gsap-blog-row-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+                  />
+                </Link>
+              );
+            })}
 
             <Pagination
               currentPage={safePage}

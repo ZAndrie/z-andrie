@@ -54,9 +54,9 @@ export default function Pagination({
         compact ? "pt-5 mt-2" : "mt-12 sm:mt-14 pt-6"
       } border-t border-[var(--border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${className}`}
     >
-      <div className="text-[12px] sm:text-[13px] text-[var(--muted)] tabular-nums flex items-center gap-2">
+      <div className="editorial-kicker text-[var(--muted)] flex items-center gap-2">
         <span>
-          Page {String(safePage).padStart(2, "0")} of {String(totalPages).padStart(2, "0")}
+          Page {String(safePage).padStart(2, "0")} / {String(totalPages).padStart(2, "0")}
         </span>
         {typeof totalItems === "number" && itemLabel && (
           <>

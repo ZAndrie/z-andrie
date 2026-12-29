@@ -9,9 +9,13 @@ export default async function BlogPage() {
   return (
     <div className="min-h-screen bg-transparent text-[var(--fg)] pt-24 sm:pt-28 pb-20 sm:pb-24 px-5 sm:px-6 md:px-12">
       <div className="max-w-[1440px] mx-auto">
-        <div className="flex items-center justify-between pb-5 mb-10 sm:mb-12 border-b border-[var(--border)] font-mono text-[11px] tracking-[0.16em] uppercase text-[var(--muted)]">
+        <div className="relative flex items-center justify-between pb-4 mb-10 sm:mb-12 editorial-kicker text-[var(--muted)]">
           <span>Devlogs &amp; Writing</span>
           <span>{posts.length} Published</span>
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double"
+          />
         </div>
 
         <header className="mb-10 sm:mb-14 max-w-[720px]">

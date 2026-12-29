@@ -170,28 +170,35 @@ export default function Navbar() {
               open ? "opacity-100 delay-200 pointer-events-auto" : "opacity-0 pointer-events-none"
             }`}
           >
-            <ul className="flex flex-col gap-0.5">
-              {MENU_LINKS.map((link, idx) => (
-                <li
-                  key={link.id}
-                  style={{ transitionDelay: open ? `${140 + idx * 35}ms` : "0ms" }}
-                  className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                    open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
-                  }`}
-                >
-                  <Link
-                    href={link.href}
-                    onClick={(e) => handleNavClick(e, link)}
-                    className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-all"
+            <div>
+              <div className="pb-2.5 mb-2 border-b border-current/15 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] opacity-50">
+                <span>Contents</span>
+                <span>Ed. 2026</span>
+              </div>
+
+              <ul className="flex flex-col gap-0.5">
+                {MENU_LINKS.map((link, idx) => (
+                  <li
+                    key={link.id}
+                    style={{ transitionDelay: open ? `${140 + idx * 35}ms` : "0ms" }}
+                    className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                      open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+                    }`}
                   >
-                    <span>{link.name}</span>
-                    <span className="font-sans text-[11px] opacity-40 group-hover:opacity-90 transition-opacity">
-                      0{idx + 1}
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
+                    <Link
+                      href={link.href}
+                      onClick={(e) => handleNavClick(e, link)}
+                      className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-all"
+                    >
+                      <span>{link.name}</span>
+                      <span className="font-mono tabular-nums text-[11px] opacity-40 group-hover:opacity-90 transition-opacity">
+                        0{idx + 1}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
             {/* Quiet Theme Switch + Location inside Menu Footer */}
             <div className="pt-3 mt-2 border-t border-current/15 flex items-center justify-between text-[12px]">

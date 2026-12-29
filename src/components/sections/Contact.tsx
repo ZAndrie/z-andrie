@@ -197,11 +197,19 @@ export default function Contact() {
       className="pt-20 sm:pt-28 md:pt-36 pb-16 sm:pb-20 px-5 sm:px-6 md:px-14 bg-[var(--footer-bg)]/90 backdrop-blur-[1px] text-[var(--footer-fg)] relative z-10"
     >
       <div className="max-w-[1160px] mx-auto">
+        {/* Inverted Editorial Folio Header */}
+        <div className="pb-3.5 mb-12 sm:mb-16 border-b border-[var(--footer-border)] flex items-baseline justify-between gap-4 text-[var(--footer-muted)]">
+          <span className="gsap-contact-item editorial-kicker">08 · Inquiries</span>
+          <span className="gsap-contact-item font-display italic text-[15px] hidden sm:inline">
+            Open for select collaborations
+          </span>
+        </div>
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-14 items-start">
-          {/* Left: Bold Inverted Call to Action & Direct Contacts */}
+          {/* Left: Bold Inverted Editorial Call to Action */}
           <div className="gsap-contact-cta-plane lg:col-span-7 will-change-transform">
-            <h2 className="gsap-contact-title font-display text-[clamp(2.4rem,8vw,5.2rem)] leading-[0.98] tracking-[-0.03em] uppercase text-[var(--footer-fg)]">
-              Let&apos;s start!
+            <h2 className="gsap-contact-title font-display text-[clamp(2.8rem,8.4vw,5.8rem)] leading-[0.96] tracking-[-0.03em] text-[var(--footer-fg)]">
+              Let&apos;s <span className="italic">start.</span>
             </h2>
 
             <p className="gsap-contact-item text-[15px] sm:text-[16px] text-[var(--footer-muted)] leading-relaxed mt-4 max-w-[490px]">

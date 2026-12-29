@@ -12,7 +12,7 @@ export const MAX_UPLOAD_BYTES = 5 * 1024 * 1024; // 5 MB
 export function sanitizeBlogHtml(dirtyHtml: string): string {
   if (!dirtyHtml || typeof dirtyHtml !== "string") return "";
 
-  return sanitizeHtml(dirtyHtml, {
+  const cleaned = sanitizeHtml(dirtyHtml, {
     allowedTags: [
       "h1",
       "h2",
@@ -64,6 +64,11 @@ export function sanitizeBlogHtml(dirtyHtml: string): string {
       },
     },
   });
+
+  // Normalize Quill non-breaking spaces (&nbsp; / \u00A0) to regular spaces so prose wraps naturally at word boundaries
+  return cleaned
+    .replace(/&nbsp;/gi, " ")
+    .replace(/\u00a0/g, " ");
 }
 
 /**

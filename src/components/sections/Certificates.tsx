@@ -175,24 +175,24 @@ export default function Certificates({
       className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
     >
       <div className="max-w-[1160px] mx-auto">
-        {/* Quiet Micro-Label + Animated Hairline */}
-        <div className="relative pb-3 mb-10 sm:mb-14 flex items-center justify-between text-[13px] text-[var(--muted)]">
-          <span className="gsap-cert-head">Verified credentials</span>
+        {/* Editorial Chapter Folio Header */}
+        <div className="relative pb-3 mb-10 sm:mb-14 flex items-center justify-between gap-4 text-[var(--muted)]">
+          <span className="gsap-cert-head editorial-kicker">06 · Verified Credentials</span>
           <a
             href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
             target="_blank"
             rel="noopener noreferrer"
-            className="gsap-cert-head min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
+            className="gsap-cert-head editorial-kicker min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
           >
             All {items.length} records ↗
           </a>
           <div
             aria-hidden="true"
-            className="gsap-cert-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+            className="gsap-cert-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
           />
         </div>
 
-        {/* Clean Unboxed 3-Column Gallery Grid */}
+        {/* Clean Unboxed 3-Column Editorial Exhibition Grid */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-10">
           {visibleCerts.map((item, idx) => {
             const globalIndex = start + idx + 1;
@@ -207,7 +207,7 @@ export default function Certificates({
                 onClick={() => setActiveModalCert(item)}
                 className="gsap-cert-track group cursor-pointer flex flex-col will-change-transform"
               >
-                <div className="gsap-cert-frame relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] mb-5">
+                <div className="gsap-cert-frame relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border)] mb-5">
                   <div className="gsap-cert-parallax relative w-full h-full scale-[1.14] will-change-transform">
                     <Image
                       src={imageSrc}
@@ -223,12 +223,12 @@ export default function Certificates({
                 </div>
 
                 <div className="gsap-cert-copy">
-                  <div className="flex items-baseline justify-between gap-2 text-[12px] text-[var(--muted)] mb-2">
-                    <span>{String(globalIndex).padStart(2, "0")}</span>
+                  <div className="flex items-baseline justify-between gap-2 editorial-kicker text-[10px] text-[var(--subtle)] mb-2.5">
+                    <span>Plate {String(globalIndex).padStart(2, "0")}</span>
                     <span>{item.date || "Verified"}</span>
                   </div>
 
-                  <h3 className="font-display text-[25px] leading-[1.12] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all line-clamp-2">
+                  <h3 className="font-display text-[25px] leading-[1.14] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all line-clamp-2">
                     {item.title}
                   </h3>
 

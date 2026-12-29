@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, IBM_Plex_Mono } from "next/font/google";
+import { Inter, IBM_Plex_Mono, Newsreader } from "next/font/google";
 import "./globals.css";
 import {
   Navbar,
@@ -19,6 +19,14 @@ const scrollbarInitScript = `try{var p=location.pathname||"";if(p.indexOf("/admi
 const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
+  display: "swap",
+});
+
+const newsreader = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  axes: ["opsz"],
+  variable: "--font-editorial",
   display: "swap",
 });
 
@@ -127,7 +135,7 @@ export default function RootLayout({
       lang="en"
       data-theme="light"
       suppressHydrationWarning
-      className={`${inter.variable} ${ibmPlexMono.variable}`}
+      className={`${inter.variable} ${newsreader.variable} ${ibmPlexMono.variable}`}
     >
       <head>
         <script

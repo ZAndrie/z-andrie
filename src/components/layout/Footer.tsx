@@ -138,7 +138,7 @@ export default function Footer() {
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-10 max-w-[780px]">
             <div className="gsap-footer-col">
-              <h3 className="font-display text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
+              <h3 className="font-display italic text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
                 Website
               </h3>
               <ul className="space-y-0 sm:space-y-1 text-[14px] text-[var(--footer-muted)]">
@@ -157,7 +157,7 @@ export default function Footer() {
             </div>
 
             <div className="gsap-footer-col">
-              <h3 className="font-display text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
+              <h3 className="font-display italic text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
                 Socials
               </h3>
               <ul className="space-y-0 sm:space-y-1 text-[14px] text-[var(--footer-muted)]">
@@ -177,7 +177,7 @@ export default function Footer() {
             </div>
 
             <div className="gsap-footer-col col-span-2 sm:col-span-1">
-              <h3 className="font-display text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
+              <h3 className="font-display italic text-[22px] sm:text-[24px] text-[var(--footer-fg)] mb-3 sm:mb-4">
                 Archive
               </h3>
               <ul className="space-y-0 sm:space-y-1 text-[14px] text-[var(--footer-muted)]">
@@ -215,11 +215,14 @@ export default function Footer() {
           </p>
         </div>
 
-        {/* Bottom Hairline Legal & Copyright Bar */}
+        {/* Bottom Hairline Legal & Editorial Colophon Bar */}
         <div className="border-t border-[var(--footer-border)] pt-5 sm:pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 text-[12px] text-[var(--footer-muted)] pr-14 sm:pr-16">
           <p>&copy; {new Date().getFullYear()} Z Andrie. All rights reserved.</p>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
+            <span className="hidden md:inline font-display italic text-[13px] opacity-80">
+              Set in Newsreader &amp; Inter
+            </span>
             <span>Digos City, Philippines</span>
             <Link
               href="/admin"

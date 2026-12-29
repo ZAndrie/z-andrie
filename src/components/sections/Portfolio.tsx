@@ -430,13 +430,15 @@ export default function Portfolio({
       </div>
 
       <div className="max-w-[1160px] mx-auto">
-        {/* Quiet Micro-Label + Animated Hairline */}
-        <div className="relative pb-4 flex items-center justify-between text-[13px] text-[var(--muted)]">
-          <span className="gsap-section-head">Selected projects</span>
-          <span className="gsap-section-head">{String(allItems.length).padStart(2, "0")} builds</span>
+        {/* Editorial Chapter Folio Header */}
+        <div className="relative pb-3.5 flex items-baseline justify-between gap-4 text-[var(--muted)]">
+          <span className="gsap-section-head editorial-kicker">02 · Selected Works</span>
+          <span className="gsap-section-head editorial-kicker">
+            {String(allItems.length).padStart(2, "0")} builds
+          </span>
           <div
             aria-hidden="true"
-            className="gsap-section-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
+            className="gsap-section-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
           />
         </div>
 
@@ -465,14 +467,14 @@ export default function Portfolio({
                     isEven ? "sm:flex-row" : "sm:flex-row-reverse"
                   }`}
                 >
-                  {/* Giant Hollow Outlined Times New Roman Numeral */}
+                  {/* Giant Hollow Outlined Optical Serif Numeral */}
                   <span className="gsap-num-track shrink-0 select-none will-change-transform">
                     <span className="gsap-num-reveal num-outline block text-[clamp(2.25rem,8.5vw,7.4rem)] leading-[0.88] tracking-[-0.03em]">
                       {num}
                     </span>
                   </span>
 
-                  {/* Giant Solid Times New Roman Project Title */}
+                  {/* Giant Solid Optical Serif Project Title */}
                   <div
                     className={`gsap-title-track min-w-0 flex-1 text-right will-change-transform ${
                       isEven ? "sm:text-right" : "sm:text-left"
@@ -481,8 +483,10 @@ export default function Portfolio({
                     <h3 className="gsap-row-title font-display text-[clamp(1.65rem,6.5vw,5.4rem)] leading-[1.04] sm:leading-[0.98] tracking-[-0.03em] text-[var(--fg)] break-words sm:truncate group-hover:italic transition-all">
                       {item.title}
                     </h3>
-                    <p className="gsap-row-meta text-[13px] text-[var(--muted)] mt-2 line-clamp-2 sm:line-clamp-1">
-                      {item.category || item.language || "Web Development"}
+                    <p className="gsap-row-meta text-[13px] text-[var(--muted)] mt-2.5 line-clamp-2 sm:line-clamp-1">
+                      <span className="font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--subtle)]">
+                        {item.category || item.language || "Web Development"}
+                      </span>
                       {item.subtitle ? ` — ${item.subtitle}` : ""}
                     </p>
                   </div>

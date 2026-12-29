@@ -12,9 +12,9 @@ if (typeof window !== "undefined") {
 }
 
 const HERO_LINES = [
-  { text: "Full-Stack", className: "self-start md:ml-[2%]" },
-  { text: "& Creative", className: "self-end md:mr-[2%]", italicAmpersand: true },
-  { text: "Developer", className: "self-center" },
+  { text: "Full-Stack", className: "self-start md:ml-[2%]", italicLine: false },
+  { text: "& Creative", className: "self-end md:mr-[2%]", italicLine: true },
+  { text: "Developer", className: "self-center", italicLine: false },
 ];
 
 export default function Hero() {
@@ -223,11 +223,13 @@ export default function Hero() {
                       </span>
                     );
                   }
-                  const isAmpersand = line.italicAmpersand && char === "&";
+                  const isAmpersand = line.italicLine && char === "&";
                   return (
                     <span
                       key={charIdx}
-                      className={`magnetic-char ${isAmpersand ? "italic pr-[0.06em]" : ""}`}
+                      className={`magnetic-char ${
+                        line.italicLine ? "italic" : ""
+                      } ${isAmpersand ? "font-light pr-[0.06em]" : ""}`}
                     >
                       {char}
                     </span>
@@ -239,9 +241,9 @@ export default function Hero() {
         </h1>
       </div>
 
-      {/* Bottom Anchors: Single Matte Pill CTA Left + Quiet Location Right */}
+      {/* Bottom Anchors: Single Matte Pill CTA Left + Editorial Edition Center + Quiet Location Right */}
       <div className="gsap-hero-bottom w-full will-change-transform">
-        <div className="gsap-hero-bottom-inner w-full flex flex-wrap items-center justify-between gap-4">
+        <div className="gsap-hero-bottom-inner w-full pt-4 border-t border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/#contact"
             onClick={(e) => handleJump(e, "contact")}
@@ -251,6 +253,10 @@ export default function Hero() {
             Start a project
           </Link>
 
+          <span className="hidden lg:inline editorial-kicker text-[var(--muted)]/85">
+            Portfolio · Edition 2026
+          </span>
+
           <div className="flex items-center gap-5 sm:gap-6 text-[13px] text-[var(--muted)]">
             <Link
               href="/#works"
@@ -259,7 +265,9 @@ export default function Hero() {
             >
               Selected works ↓
             </Link>
-            <span className="hidden sm:inline opacity-75">Digos City, PH</span>
+            <span className="hidden sm:inline editorial-kicker text-[var(--muted)]/80">
+              Digos City, PH
+            </span>
           </div>
         </div>
       </div>
