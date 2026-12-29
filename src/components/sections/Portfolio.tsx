@@ -100,8 +100,13 @@ export default function Portfolio({
   const perPage = showAllByDefault ? 6 : 4;
   const totalPages = Math.max(1, Math.ceil(allItems.length / perPage));
   const [page, setPage] = useState(1);
-  const [hoveredItem, setHoveredItem] = useState<PortfolioItem | null>(null);
-  const [lastPreviewItem, setLastPreviewItem] = useState<PortfolioItem | null>(null);
+  const [hoveredEntry, setHoveredEntry] = useState<{ item: PortfolioItem; num: string } | null>(
+    null
+  );
+  const [lastPreviewEntry, setLastPreviewEntry] = useState<{
+    item: PortfolioItem;
+    num: string;
+  } | null>(null);
   const [imgErrorMap, setImgErrorMap] = useState<Record<string, boolean>>({});
   const [liveErrorMap, setLiveErrorMap] = useState<Record<string, boolean>>({});
   const [livePreviewHeightMap, setLivePreviewHeightMap] = useState<Record<string, number>>({});
@@ -111,6 +116,7 @@ export default function Portfolio({
   const followerRef = useRef<HTMLDivElement>(null);
   const xToRef = useRef<gsap.QuickToFunc | null>(null);
   const yToRef = useRef<gsap.QuickToFunc | null>(null);
+  const hasPointerPosRef = useRef(false);
   const hasPaginatedRef = useRef(false);
 
   const safePage = Math.min(page, totalPages);
@@ -165,19 +171,54 @@ export default function Portfolio({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [safePage, allItems.length]);
 
-  // Smooth GSAP cursor follower for the floating hover preview card
+  const positionPlate = (clientX: number, clientY: number, immediate = false) => {
+    const follower = followerRef.current;
+    if (!follower) return;
+    const cardW = follower.offsetWidth || 384;
+    const cardH = follower.offsetHeight || 272;
+    const margin = 24;
+    const halfW = cardW / 2;
+    const halfH = cardH / 2;
+
+    // Float cleanly above the pointer so neither the cursor nor the hovered title is obscured;
+    // flip gracefully below when hovering near the upper edge of the viewport.
+    const preferredY =
+      clientY - halfH - 28 >= margin + 48 ? clientY - halfH - 28 : clientY + halfH + 28;
+
+    const clampedX = Math.min(
+      Math.max(clientX, halfW + margin),
+      window.innerWidth - halfW - margin
+    );
+    const clampedY = Math.min(
+      Math.max(preferredY, halfH + margin),
+      window.innerHeight - halfH - margin
+    );
+
+    if (immediate || !hasPointerPosRef.current) {
+      hasPointerPosRef.current = true;
+      gsap.set(follower, { x: clampedX, y: clampedY });
+      xToRef.current?.(clampedX, clampedX);
+      yToRef.current?.(clampedY, clampedY);
+      return;
+    }
+
+    xToRef.current?.(clampedX);
+    yToRef.current?.(clampedY);
+  };
+
+  // Smooth GSAP cursor follower for the floating editorial proof plate (separated from reveal CSS)
   useEffect(() => {
     const follower = followerRef.current;
     if (!follower || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
       return;
     }
 
-    xToRef.current = gsap.quickTo(follower, "x", { duration: 0.38, ease: "power3.out" });
-    yToRef.current = gsap.quickTo(follower, "y", { duration: 0.38, ease: "power3.out" });
+    gsap.set(follower, { xPercent: -50, yPercent: -50 });
+    xToRef.current = gsap.quickTo(follower, "x", { duration: 0.42, ease: "power3.out" });
+    yToRef.current = gsap.quickTo(follower, "y", { duration: 0.42, ease: "power3.out" });
 
     const onMove = (e: MouseEvent) => {
-      xToRef.current?.(e.clientX);
-      yToRef.current?.(e.clientY);
+      positionPlate(e.clientX, e.clientY);
     };
 
     window.addEventListener("mousemove", onMove, { passive: true });
@@ -449,12 +490,14 @@ export default function Portfolio({
 
   const handlePageChange = (nextPage: number) => {
     hasPaginatedRef.current = true;
-    setHoveredItem(null);
+    setHoveredEntry(null);
     setPage(nextPage);
   };
 
-  const activePreview = hoveredItem || lastPreviewItem;
-  const isCardVisible = Boolean(hoveredItem);
+  const activeEntry = hoveredEntry || lastPreviewEntry;
+  const activePreview = activeEntry?.item ?? null;
+  const activeNum = activeEntry?.num ?? "01";
+  const isCardVisible = Boolean(hoveredEntry);
   const activeDeployedUrl = activePreview
     ? getDeployedSiteUrl(activePreview.projectUrl, activePreview.githubUrl)
     : null;
@@ -470,6 +513,9 @@ export default function Portfolio({
       : null;
   const activeHasImage = Boolean(activePreview?.imageUrl) && !imgErrorMap[activePreview?.id || ""];
   const isGitHubOg = Boolean(activePreview?.imageUrl?.includes("opengraph.githubassets.com"));
+  const plateCaption = activeDeployedUrl
+    ? getDisplayHost(activeDeployedUrl)
+    : activePreview?.category || activePreview?.language || "Repository";
 
   return (
     <section
@@ -477,72 +523,75 @@ export default function Portfolio({
       id="works"
       className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
     >
-      {/* Floating Cursor-Following Project Preview Card (Desktop Hover Only) */}
+      {/* Floating Editorial Proof Plate (Desktop Hover Only — GSAP outer track + calm aperture reveal) */}
       <div
         ref={followerRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[920] -translate-x-1/2 -translate-y-1/2 hidden lg:flex lg:flex-col w-[356px] xl:w-[404px] overflow-hidden border border-[var(--border-strong)] shadow-[0_24px_60px_rgba(0,0,0,0.24)] bg-[var(--bg-elevated)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-          isCardVisible ? "opacity-100 scale-100" : "opacity-0 scale-0"
-        }`}
+        className="pointer-events-none fixed top-0 left-0 z-[920] hidden lg:block w-[364px] xl:w-[412px] will-change-transform"
       >
-        {/* Minimal Monochrome Editorial Address Bar for Deployed Live Websites */}
-        {activeDeployedUrl && (
-          <div className="h-[26px] shrink-0 px-3 bg-[var(--bg)] border-b border-[var(--border)] flex items-center justify-between gap-2">
-            <span className="flex items-center gap-1.5 min-w-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[var(--fg)] shrink-0" />
-              <span className="font-mono text-[10px] tracking-[0.02em] text-[var(--muted)] truncate">
-                {getDisplayHost(activeDeployedUrl)}
-              </span>
-            </span>
-            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--fg)]/80 shrink-0">
-              Live ↗
-            </span>
-          </div>
-        )}
-
-        <div className="relative w-full aspect-[16/11] bg-[var(--bg-elevated)] overflow-hidden">
-          {activePreview && showLiveSitePreview && activeLivePreviewSrc ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img
-              key={activeLivePreviewSrc}
-              src={activeLivePreviewSrc}
-              alt={`${activePreview.title} live website preview`}
-              decoding="async"
-              className="w-full h-full object-cover object-top transition-opacity duration-300"
-              onLoad={(e) => {
-                if (
-                  e.currentTarget.naturalWidth > 0 &&
-                  e.currentTarget.naturalWidth <= 420
-                ) {
-                  setLiveGeneratingMap((prev) => ({ ...prev, [activePreview.id]: true }));
+        <div
+          style={{
+            clipPath: isCardVisible ? "inset(0% 0% 0% 0%)" : "inset(6% 0% 6% 0%)",
+          }}
+          className={`bg-[var(--bg)] border border-[var(--border-strong)]/80 p-2 pb-2.5 shadow-[0_18px_40px_-14px_rgba(0,0,0,0.22)] transition-[opacity,transform,clip-path] duration-[280ms] ease-[cubic-bezier(0.22,1,0.36,1)] will-change-[opacity,transform,clip-path] ${
+            isCardVisible ? "opacity-100 scale-100" : "opacity-0 scale-[0.97]"
+          }`}
+        >
+          {/* Full-Bleed Unobstructed Website / Project Frame */}
+          <div className="relative w-full aspect-[16/10] bg-[var(--bg-elevated)] overflow-hidden ring-1 ring-inset ring-black/8 dark:ring-white/10">
+            {activePreview && showLiveSitePreview && activeLivePreviewSrc ? (
+              /* eslint-disable-next-line @next/next/no-img-element */
+              <img
+                key={activeLivePreviewSrc}
+                src={activeLivePreviewSrc}
+                alt={`${activePreview.title} live website preview`}
+                decoding="async"
+                className="w-full h-full object-cover object-top"
+                onLoad={(e) => {
+                  if (
+                    e.currentTarget.naturalWidth > 0 &&
+                    e.currentTarget.naturalWidth <= 420
+                  ) {
+                    setLiveGeneratingMap((prev) => ({ ...prev, [activePreview.id]: true }));
+                  }
+                }}
+                onError={() =>
+                  setLiveErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
                 }
-              }}
-              onError={() =>
-                setLiveErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
-              }
-            />
-          ) : activePreview && activeHasImage ? (
-            <Image
-              key={activePreview.id}
-              src={activePreview.imageUrl || "/download/Webdesign.jpg"}
-              alt={activePreview.title}
-              fill
-              unoptimized={Boolean(activePreview.imageUrl?.startsWith("http"))}
-              className={`${isGitHubOg ? "object-contain bg-white" : "object-cover"} transition-transform duration-500`}
-              onError={() =>
-                setImgErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
-              }
-            />
-          ) : (
-            <div className="w-full h-full flex items-center justify-center bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-display text-3xl px-6 text-center">
-              {activePreview?.title}
-            </div>
-          )}
+              />
+            ) : activePreview && activeHasImage ? (
+              <Image
+                key={activePreview.id}
+                src={activePreview.imageUrl || "/download/Webdesign.jpg"}
+                alt={activePreview.title}
+                fill
+                unoptimized={Boolean(activePreview.imageUrl?.startsWith("http"))}
+                className={isGitHubOg ? "object-contain bg-white" : "object-cover"}
+                onError={() =>
+                  setImgErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
+                }
+              />
+            ) : (
+              <div className="w-full h-full flex items-center justify-center bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-display text-3xl px-6 text-center">
+                {activePreview?.title}
+              </div>
+            )}
+          </div>
 
-          {/* Subtle Corner Pill (keeps deployed hero typography unobstructed) */}
-          <div className="absolute bottom-2.5 right-2.5">
-            <span className="px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)]/88 backdrop-blur-md text-[var(--inverse-fg)] text-[11px] tracking-[-0.01em] shadow-sm">
-              {activeDeployedUrl ? "Visit live site ↗" : "View project ↗"}
+          {/* Quiet Gallery Plate Colophon (tucked cleanly inside the bottom paper mat) */}
+          <div className="pt-2 px-0.5 flex items-baseline justify-between gap-3 text-[var(--muted)]">
+            <span className="font-mono text-[10px] tracking-[0.06em] truncate">
+              <span className="text-[var(--fg)]/70 tabular-nums">{activeNum}</span>
+              <span aria-hidden="true" className="mx-1.5 opacity-40">
+                —
+              </span>
+              <span>{plateCaption}</span>
+            </span>
+            <span
+              aria-hidden="true"
+              className="font-mono text-[11px] leading-none text-[var(--fg)]/65 shrink-0"
+            >
+              ↗
             </span>
           </div>
         </div>
@@ -577,11 +626,15 @@ export default function Portfolio({
                 href={href}
                 target={safeExternal ? "_blank" : undefined}
                 rel={safeExternal ? "noopener noreferrer" : undefined}
-                onMouseEnter={() => {
-                  setHoveredItem(item);
-                  setLastPreviewItem(item);
+                onMouseEnter={(e) => {
+                  positionPlate(e.clientX, e.clientY, !hoveredEntry);
+                  const next = { item, num };
+                  setHoveredEntry(next);
+                  setLastPreviewEntry(next);
                 }}
-                onMouseLeave={() => setHoveredItem((curr) => (curr?.id === item.id ? null : curr))}
+                onMouseLeave={() =>
+                  setHoveredEntry((curr) => (curr?.item.id === item.id ? null : curr))
+                }
                 className="gsap-work-row work-row group relative block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
               >
                 <div
