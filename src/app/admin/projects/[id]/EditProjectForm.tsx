@@ -12,7 +12,13 @@ const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
-export default function EditProjectForm({ project }: { project: GitHubProject }) {
+export default function EditProjectForm({
+  project,
+  backHref = "/admin/projects",
+}: {
+  project: GitHubProject;
+  backHref?: string;
+}) {
   const router = useRouter();
   const toast = useAdminToast();
   const [file, setFile] = useState<File | null>(null);
@@ -44,7 +50,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
         isSynced ? "Removed from portfolio" : "Project deleted",
         res.message || `"${project.title}" has been removed.`
       );
-      router.push("/admin/projects");
+      router.push(backHref);
       router.refresh();
     } else {
       const errorText = res.error || "Could not delete project.";
@@ -303,7 +309,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
 
         <div className="flex items-center gap-3">
           <Link
-            href="/admin/projects"
+            href={backHref}
             className="px-5 py-2.5 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
           >
             Cancel

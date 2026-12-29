@@ -638,7 +638,12 @@ export async function fetchGitHubProjects(
       }));
 
     const allProjects = [...resolvedRepoProjects, ...standaloneProjects];
-    allProjects.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
+    allProjects.sort((a, b) => {
+      const aHidden = a.hidden ? 1 : 0;
+      const bHidden = b.hidden ? 1 : 0;
+      if (aHidden !== bHidden) return aHidden - bHidden;
+      return (a.order ?? 99) - (b.order ?? 99);
+    });
 
     if (!includeHidden) {
       return allProjects.filter((p) => !p.hidden);

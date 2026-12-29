@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect } from "react";
+import { Fragment, useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -25,17 +25,41 @@ import { toggleProjectVisibility, deleteProject } from "./actions";
 import ProjectForm from "./ProjectForm";
 import Pagination from "@/components/ui/Pagination";
 import { useAdminToast } from "@/components/admin/AdminToast";
+import {
+  buildProjectListQuery,
+  PROJECTS_FILTER_STORAGE_KEY,
+  sortAdminProjects,
+  type ProjectListQueryState,
+  type ProjectStatusFilter,
+  type ProjectViewMode,
+} from "./projectListQuery";
 
 const ITEMS_PER_PAGE = 8;
 
-export default function ProjectList({ projects: initialProjects }: { projects: GitHubProject[] }) {
+export default function ProjectList({
+  projects: initialProjects,
+  initialStatus = "all",
+  initialView = "table",
+  initialPage = 1,
+  initialSearch = "",
+  hasExplicitUrlParams = false,
+}: {
+  projects: GitHubProject[];
+  initialStatus?: ProjectStatusFilter;
+  initialView?: ProjectViewMode;
+  initialPage?: number;
+  initialSearch?: string;
+  hasExplicitUrlParams?: boolean;
+}) {
   const router = useRouter();
   const toast = useAdminToast();
-  const [projects, setProjects] = useState<GitHubProject[]>(initialProjects);
-  const [searchQuery, setSearchQuery] = useState("");
-  const [viewMode, setViewMode] = useState<"table" | "grid">("table");
-  const [statusFilter, setStatusFilter] = useState<"all" | "visible" | "hidden">("all");
-  const [page, setPage] = useState(1);
+  const [projects, setProjects] = useState<GitHubProject[]>(() =>
+    sortAdminProjects(initialProjects)
+  );
+  const [searchQuery, setSearchQuery] = useState(initialSearch);
+  const [viewMode, setViewMode] = useState<ProjectViewMode>(initialView);
+  const [statusFilter, setStatusFilter] = useState<ProjectStatusFilter>(initialStatus);
+  const [page, setPage] = useState(initialPage);
   const [showDispatchForm, setShowDispatchForm] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
@@ -44,16 +68,111 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
     text: string;
   } | null>(null);
 
+  const persistAndSyncQuery = useCallback((next: ProjectListQueryState) => {
+    try {
+      window.sessionStorage.setItem(PROJECTS_FILTER_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage quota / privacy mode errors
+    }
+    try {
+      const nextUrl = `/admin/projects${buildProjectListQuery(next)}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (currentUrl !== nextUrl) {
+        window.history.replaceState(window.history.state, "", nextUrl);
+      }
+    } catch {
+      // Ignore history API errors
+    }
+  }, []);
+
   useEffect(() => {
-    setProjects(initialProjects);
+    setProjects(sortAdminProjects(initialProjects));
   }, [initialProjects]);
+
+  useEffect(() => {
+    if (hasExplicitUrlParams) {
+      try {
+        window.sessionStorage.setItem(
+          PROJECTS_FILTER_STORAGE_KEY,
+          JSON.stringify({
+            status: initialStatus,
+            view: initialView,
+            page: initialPage,
+            q: initialSearch,
+          })
+        );
+      } catch {
+        // Ignore storage errors
+      }
+      return;
+    }
+
+    try {
+      const raw = window.sessionStorage.getItem(PROJECTS_FILTER_STORAGE_KEY);
+      if (!raw) return;
+      const saved = JSON.parse(raw) as Partial<ProjectListQueryState>;
+      const restoredStatus: ProjectStatusFilter =
+        saved.status === "visible" || saved.status === "hidden" || saved.status === "all"
+          ? saved.status
+          : "all";
+      const restoredView: ProjectViewMode = saved.view === "grid" ? "grid" : "table";
+      const restoredPage =
+        typeof saved.page === "number" && Number.isFinite(saved.page) && saved.page > 0
+          ? Math.floor(saved.page)
+          : 1;
+      const restoredQ = typeof saved.q === "string" ? saved.q : "";
+
+      setStatusFilter(restoredStatus);
+      setViewMode(restoredView);
+      setPage(restoredPage);
+      setSearchQuery(restoredQ);
+
+      const nextUrl = `/admin/projects${buildProjectListQuery({
+        status: restoredStatus,
+        view: restoredView,
+        page: restoredPage,
+        q: restoredQ,
+      })}`;
+      const currentUrl = `${window.location.pathname}${window.location.search}`;
+      if (currentUrl !== nextUrl) {
+        window.history.replaceState(window.history.state, "", nextUrl);
+      }
+    } catch {
+      // Ignore malformed storage
+    }
+    // Only run once on mount to restore prior filter when arriving without query params
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  const handleStatusChange = (nextStatus: ProjectStatusFilter) => {
+    setStatusFilter(nextStatus);
+    setPage(1);
+    persistAndSyncQuery({ status: nextStatus, view: viewMode, page: 1, q: searchQuery });
+  };
+
+  const handleViewModeChange = (nextView: ProjectViewMode) => {
+    setViewMode(nextView);
+    persistAndSyncQuery({ status: statusFilter, view: nextView, page, q: searchQuery });
+  };
+
+  const handleSearchChange = (nextQ: string) => {
+    setSearchQuery(nextQ);
+    setPage(1);
+    persistAndSyncQuery({ status: statusFilter, view: viewMode, page: 1, q: nextQ });
+  };
+
+  const handlePageChange = (nextPage: number) => {
+    setPage(nextPage);
+    persistAndSyncQuery({ status: statusFilter, view: viewMode, page: nextPage, q: searchQuery });
+  };
 
   const totalCount = projects.length;
   const hiddenCount = projects.filter((p) => p.hidden).length;
   const visibleCount = totalCount - hiddenCount;
 
   const filteredProjects = useMemo(() => {
-    return projects.filter((p) => {
+    const arranged = sortAdminProjects(projects);
+    return arranged.filter((p) => {
       if (statusFilter === "visible" && p.hidden) return false;
       if (statusFilter === "hidden" && !p.hidden) return false;
 
@@ -74,6 +193,14 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
     (safePage - 1) * ITEMS_PER_PAGE,
     safePage * ITEMS_PER_PAGE
   );
+  const firstHiddenIndexOnPage =
+    statusFilter === "all" ? paginatedProjects.findIndex((p) => Boolean(p.hidden)) : -1;
+  const currentQueryString = buildProjectListQuery({
+    status: statusFilter,
+    view: viewMode,
+    page: safePage,
+    q: searchQuery,
+  });
 
   const handleToggleHide = async (project: GitHubProject) => {
     const nextHidden = !project.hidden;
@@ -81,7 +208,9 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
     setFeedbackMessage(null);
 
     setProjects((prev) =>
-      prev.map((p) => (p.id === project.id ? { ...p, hidden: nextHidden } : p))
+      sortAdminProjects(
+        prev.map((p) => (p.id === project.id ? { ...p, hidden: nextHidden } : p))
+      )
     );
 
     const res = await toggleProjectVisibility(project.id, nextHidden, {
@@ -97,13 +226,17 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
 
     if (res.success) {
       if (res.syncedToGitHub) {
-        const msg = `"${project.title}" is now ${nextHidden ? "hidden from" : "visible on"} your portfolio.`;
+        const msg = nextHidden
+          ? `"${project.title}" is now hidden and moved to the back.`
+          : `"${project.title}" is now visible and moved forward to visible projects.`;
         setFeedbackMessage({ type: "success", text: msg });
-        toast.success("Visibility updated", msg);
+        toast.success(nextHidden ? "Moved to hidden" : "Moved to visible", msg);
       } else {
         const msg =
           res.warning ||
-          `"${project.title}" is now ${nextHidden ? "hidden" : "visible"}.`;
+          (nextHidden
+            ? `"${project.title}" is now hidden and moved to the back.`
+            : `"${project.title}" is now visible and moved forward.`);
         setFeedbackMessage({ type: "info", text: msg });
         toast.info("Visibility updated", msg);
       }
@@ -111,7 +244,9 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
       setTimeout(() => setFeedbackMessage(null), 6000);
     } else {
       setProjects((prev) =>
-        prev.map((p) => (p.id === project.id ? { ...p, hidden: !nextHidden } : p))
+        sortAdminProjects(
+          prev.map((p) => (p.id === project.id ? { ...p, hidden: !nextHidden } : p))
+        )
       );
       const errorText = res.error || "Failed to update project visibility.";
       setFeedbackMessage({ type: "error", text: errorText });
@@ -136,10 +271,12 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
     if (res.success) {
       if (res.removedFromPortfolioOnly) {
         setProjects((prev) =>
-          prev.map((p) => (p.id === project.id ? { ...p, hidden: true } : p))
+          sortAdminProjects(
+            prev.map((p) => (p.id === project.id ? { ...p, hidden: true } : p))
+          )
         );
       } else {
-        setProjects((prev) => prev.filter((p) => p.id !== project.id));
+        setProjects((prev) => sortAdminProjects(prev.filter((p) => p.id !== project.id)));
       }
       const msg = res.message || `Deleted "${project.title}".`;
       setFeedbackMessage({ type: "success", text: msg });
@@ -166,10 +303,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => {
-                  setStatusFilter(tab.id as typeof statusFilter);
-                  setPage(1);
-                }}
+                onClick={() => handleStatusChange(tab.id as ProjectStatusFilter)}
                 className={`px-4 py-2 rounded-full text-[12px] transition-colors cursor-pointer ${
                   statusFilter === tab.id
                     ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
@@ -190,20 +324,14 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => {
-                  setSearchQuery(e.target.value);
-                  setPage(1);
-                }}
+                onChange={(e) => handleSearchChange(e.target.value)}
                 placeholder="Search projects…"
                 className="w-full pl-9 pr-8 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setPage(1);
-                  }}
+                  onClick={() => handleSearchChange("")}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
                 >
                   <X size={13} />
@@ -214,7 +342,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
             <div className="flex items-center border border-[var(--border)] rounded-full p-0.5">
               <button
                 type="button"
-                onClick={() => setViewMode("table")}
+                onClick={() => handleViewModeChange("table")}
                 className={`p-1.5 rounded-full transition-colors cursor-pointer ${
                   viewMode === "table"
                     ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
@@ -226,7 +354,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
               </button>
               <button
                 type="button"
-                onClick={() => setViewMode("grid")}
+                onClick={() => handleViewModeChange("grid")}
                 className={`p-1.5 rounded-full transition-colors cursor-pointer ${
                   viewMode === "grid"
                     ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
@@ -311,17 +439,30 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)] text-[13px]">
-                {paginatedProjects.map((p) => {
+                {paginatedProjects.map((p, rowIndex) => {
                   const isHidden = Boolean(p.hidden);
                   const isToggling = togglingId === p.id;
                   const isDeleting = deletingId === p.id;
+                  const showHiddenDivider =
+                    statusFilter === "all" && rowIndex === firstHiddenIndexOnPage;
+                  const editHref = `/admin/projects/${p.id}${currentQueryString}`;
                   return (
-                    <tr
-                      key={p.id}
-                      className={`hover:bg-[var(--bg-elevated)]/60 transition-colors ${
-                        isHidden ? "opacity-60" : ""
-                      }`}
-                    >
+                    <Fragment key={p.id}>
+                      {showHiddenDivider && (
+                        <tr className="bg-[var(--bg-elevated)]/85">
+                          <td
+                            colSpan={6}
+                            className="py-2 px-4 text-[10px] uppercase tracking-[0.14em] text-[var(--muted)] font-mono"
+                          >
+                            Hidden projects · {hiddenCount}
+                          </td>
+                        </tr>
+                      )}
+                      <tr
+                        className={`hover:bg-[var(--bg-elevated)]/60 transition-colors ${
+                          isHidden ? "opacity-60" : ""
+                        }`}
+                      >
                       <td className="py-3.5 px-4">
                         <div className="w-16 h-10 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -410,7 +551,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                             </a>
                           )}
                           <Link
-                            href={`/admin/projects/${p.id}`}
+                            href={editHref}
                             className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full border border-[var(--border)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] text-[12px] text-[var(--fg)] transition-colors"
                           >
                             <Edit3 size={11} />
@@ -435,7 +576,8 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                           </button>
                         </div>
                       </td>
-                    </tr>
+                      </tr>
+                    </Fragment>
                   );
                 })}
               </tbody>
@@ -444,17 +586,28 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {paginatedProjects.map((p) => {
+          {paginatedProjects.map((p, cardIndex) => {
             const isHidden = Boolean(p.hidden);
             const isToggling = togglingId === p.id;
             const isDeleting = deletingId === p.id;
+            const showHiddenDivider =
+              statusFilter === "all" && cardIndex === firstHiddenIndexOnPage;
+            const editHref = `/admin/projects/${p.id}${currentQueryString}`;
             return (
-              <div
-                key={p.id}
-                className={`border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col gap-4 transition-colors ${
-                  isHidden ? "opacity-65" : ""
-                }`}
-              >
+              <Fragment key={p.id}>
+                {showHiddenDivider && (
+                  <div className="col-span-full flex items-center gap-3 pt-2">
+                    <span className="text-[10px] uppercase tracking-[0.14em] text-[var(--muted)] font-mono shrink-0">
+                      Hidden projects · {hiddenCount}
+                    </span>
+                    <span className="h-px flex-1 bg-[var(--border)]" />
+                  </div>
+                )}
+                <div
+                  className={`border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col gap-4 transition-colors ${
+                    isHidden ? "opacity-65" : ""
+                  }`}
+                >
                 <div className="relative w-full h-40 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
@@ -510,7 +663,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                       </a>
                     )}
                     <Link
-                      href={`/admin/projects/${p.id}`}
+                      href={editHref}
                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[12px] hover:opacity-85 transition-opacity"
                     >
                       <Edit3 size={11} />
@@ -533,7 +686,8 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                     </button>
                   </div>
                 </div>
-              </div>
+                </div>
+              </Fragment>
             );
           })}
         </div>
@@ -545,7 +699,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
           totalPages={totalPages}
           totalItems={filteredProjects.length}
           itemLabel={filteredProjects.length === 1 ? "project" : "projects"}
-          onPageChange={setPage}
+          onPageChange={handlePageChange}
           compact
         />
       )}
@@ -559,10 +713,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
           {searchQuery && (
             <button
               type="button"
-              onClick={() => {
-                setSearchQuery("");
-                setPage(1);
-              }}
+              onClick={() => handleSearchChange("")}
               className="mt-2 text-[13px] text-[var(--fg)] underline underline-offset-4 cursor-pointer"
             >
               Clear search

@@ -4,24 +4,37 @@ import EditProjectForm from "./EditProjectForm";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
+import { buildProjectListQuery, parseProjectListParams } from "../projectListQuery";
 
 export const dynamic = "force-dynamic";
 
-export default async function EditProjectPage({ params }: { params: Promise<{ id: string }> }) {
+export default async function EditProjectPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ id: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
   await requireAdminPage();
-  const resolvedParams = await params;
-  const projects = await fetchGitHubProjects(undefined, true, true);
+  const [resolvedParams, resolvedSearchParams, projects] = await Promise.all([
+    params,
+    searchParams,
+    fetchGitHubProjects(undefined, true, true),
+  ]);
   const project = projects.find((p) => p.id === resolvedParams.id);
 
   if (!project) {
     notFound();
   }
 
+  const returnQuery = buildProjectListQuery(parseProjectListParams(resolvedSearchParams));
+  const backHref = `/admin/projects${returnQuery}`;
+
   return (
     <div className="flex flex-col gap-8 pb-20">
       <div className="pb-6 border-b border-[var(--border)]">
         <Link
-          href="/admin/projects"
+          href={backHref}
           className="inline-flex items-center gap-1.5 text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors mb-4"
         >
           <ArrowLeft size={14} />
@@ -35,7 +48,7 @@ export default async function EditProjectPage({ params }: { params: Promise<{ id
         </p>
       </div>
 
-      <EditProjectForm project={project} />
+      <EditProjectForm project={project} backHref={backHref} />
     </div>
   );
 }
