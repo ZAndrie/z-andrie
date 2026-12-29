@@ -93,16 +93,16 @@ export default function Navbar() {
         </div>
       </div>
 
-      {/* Dimmed Backdrop Overlay when Morphing Menu is Open */}
+      {/* Dimmed Backdrop Overlay when Menu is Open (pure GPU opacity) */}
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`print:hidden fixed inset-0 z-[1040] bg-black/50 transition-opacity duration-200 ${
+        className={`print:hidden fixed inset-0 z-[1040] bg-black/45 transition-opacity duration-150 ease-out will-change-[opacity] ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
 
-      {/* Top-Right Floating Controls: Resume Pill + Signature Morphing Menu Pill */}
+      {/* Top-Right Floating Controls: Resume Pill + GPU-Composited Editorial Menu */}
       <div className="print:hidden fixed top-4 right-4 sm:top-5 sm:right-5 md:top-7 md:right-10 z-[1050] select-none">
         {/* Outlined Monochrome Resume Pill alongside open + */}
         <Link
@@ -110,7 +110,7 @@ export default function Navbar() {
           prefetch
           data-magnetic
           aria-label={isResumePage ? "Back to portfolio" : "View Resume"}
-          className={`absolute top-0 right-[100px] sm:right-[122px] h-[44px] sm:h-[46px] px-3.5 sm:px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-[13px] tracking-[-0.01em] bg-[var(--bg)]/88 backdrop-blur-sm text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] active:scale-[0.97] transition-[background-color,color,border-color,opacity,transform] duration-150 cursor-pointer ${
+          className={`absolute top-0 right-[100px] sm:right-[122px] h-[44px] sm:h-[46px] px-3.5 sm:px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-[13px] tracking-[-0.01em] bg-[var(--bg)]/95 text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_10px_24px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] active:scale-[0.97] transition-[background-color,color,border-color,opacity,transform] duration-150 ease-out will-change-[transform,opacity] cursor-pointer ${
             open
               ? "opacity-0 translate-x-2 pointer-events-none"
               : "opacity-100 translate-x-0 pointer-events-auto"
@@ -124,53 +124,57 @@ export default function Navbar() {
           )}
         </Link>
 
-        {/* Signature Morphing Pill -> Rounded Navigation Card */}
-        <div
-          data-lenis-prevent
-          className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
-            open
-              ? "w-[min(340px,calc(100vw-2rem))] h-[min(540px,calc(100dvh-2rem))] rounded-[28px] overflow-y-auto overscroll-contain no-scrollbar"
-              : "w-[92px] sm:w-[112px] h-[44px] sm:h-[46px] rounded-[999px] overflow-hidden"
+        {/* Closed Trigger Pill (fixed size — zero layout reflow on click) */}
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-expanded={open}
+          aria-controls="primary-nav-panel"
+          aria-label="Open navigation menu"
+          className={`w-[92px] sm:w-[112px] h-[44px] sm:h-[46px] px-4 sm:px-5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_12px_28px_rgba(0,0,0,0.18)] flex items-center justify-between text-[12px] sm:text-[13px] tracking-[-0.01em] active:scale-[0.96] transition-[opacity,transform] duration-150 ease-out will-change-[transform,opacity] cursor-pointer ${
+            open ? "opacity-0 scale-95 pointer-events-none" : "opacity-100 scale-100 pointer-events-auto"
           }`}
         >
-          {/* Top Control: Full 'open +' pill when closed -> Fixed top-right '×' close button when open */}
-          <div className={open ? "h-[52px] relative" : "w-full"}>
+          <span>open</span>
+          <span aria-hidden="true" className="leading-none font-light text-[18px]">
+            +
+          </span>
+        </button>
+
+        {/* Expanded Navigation Panel (pre-laid-out fixed dimensions — 100% GPU transform + opacity) */}
+        <div
+          id="primary-nav-panel"
+          data-lenis-prevent
+          aria-hidden={!open}
+          inert={!open ? true : undefined}
+          style={{ contain: "layout style" }}
+          className={`absolute top-0 right-0 origin-top-right w-[min(340px,calc(100vw-2rem))] max-h-[calc(100dvh-2rem)] rounded-[28px] overflow-y-auto overscroll-contain no-scrollbar bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_20px_48px_rgba(0,0,0,0.22)] transition-[opacity,transform] duration-[170ms] ease-[cubic-bezier(0.2,0.9,0.25,1)] will-change-[transform,opacity] ${
+            open
+              ? "opacity-100 scale-100 translate-y-0 pointer-events-auto"
+              : "opacity-0 scale-[0.93] -translate-y-1 pointer-events-none"
+          }`}
+        >
+          {/* Fixed Top-Right Close Button aligned with the trigger pill */}
+          <div className="h-[52px] relative">
             <button
               type="button"
-              onClick={() => setOpen((prev) => !prev)}
-              aria-expanded={open}
-              aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-              className={`flex items-center cursor-pointer text-[12px] sm:text-[13px] tracking-[-0.01em] active:scale-95 transition-[opacity,transform] duration-150 ${
-                open
-                  ? "absolute top-2 right-3 z-20 w-11 h-11 rounded-full justify-center hover:opacity-65"
-                  : "w-full h-[44px] sm:h-[46px] px-4 sm:px-5 justify-between"
-              }`}
+              onClick={() => setOpen(false)}
+              aria-label="Close navigation menu"
+              className="absolute top-2 right-3 z-20 w-11 h-11 rounded-full flex items-center justify-center hover:opacity-65 active:scale-95 transition-[opacity,transform] duration-150 cursor-pointer"
             >
               <span
-                className={`overflow-hidden transition-opacity duration-150 ${
-                  open ? "w-0 opacity-0" : "w-auto opacity-100"
-                }`}
-              >
-                open
-              </span>
-
-              <span
                 aria-hidden="true"
-                className={`leading-none font-light inline-block transition-transform duration-200 ease-out ${
-                  open ? "text-[22px] rotate-45" : "text-[18px] rotate-0"
-                }`}
+                className="leading-none font-light inline-block text-[22px] rotate-45"
               >
                 +
               </span>
             </button>
           </div>
 
-          {/* Expanded Navigation Links */}
+          {/* Expanded Navigation Links (instant visibility — zero trailing stagger lag) */}
           <nav
             aria-label="Primary Navigation"
-            className={`px-6 sm:px-7 pt-1 pb-5 flex flex-col justify-between min-h-[calc(100%-56px)] transition-opacity duration-150 ${
-              open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
-            }`}
+            className="px-6 sm:px-7 pt-1 pb-5 flex flex-col justify-between min-h-[min(484px,calc(100dvh-5.5rem))]"
           >
             <div>
               <div className="pb-2.5 mb-2 border-b border-current/15 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.16em] opacity-50">
@@ -180,17 +184,11 @@ export default function Navbar() {
 
               <ul className="flex flex-col gap-0.5">
                 {MENU_LINKS.map((link, idx) => (
-                  <li
-                    key={link.id}
-                    style={{ transitionDelay: open ? `${idx * 14}ms` : "0ms" }}
-                    className={`transition-[opacity,transform] duration-200 ease-out ${
-                      open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1.5"
-                    }`}
-                  >
+                  <li key={link.id}>
                     <Link
                       href={link.href}
                       onClick={(e) => handleNavClick(e, link)}
-                      className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-[transform] duration-150"
+                      className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-transform duration-150"
                     >
                       <span>{link.name}</span>
                       <span className="font-mono tabular-nums text-[11px] opacity-40 group-hover:opacity-90 transition-opacity">
