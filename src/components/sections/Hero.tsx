@@ -190,7 +190,7 @@ export default function Hero() {
 
   const handleJump = useCallback((e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
-    jumpToSection(id, 0.85);
+    jumpToSection(id, 0.45);
   }, []);
 
   return (

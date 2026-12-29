@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { jumpToSection } from "@/lib/smoothScroll";
 import {
   applyThemeWithTransition,
@@ -26,6 +26,7 @@ export default function Navbar() {
   const [open, setOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>("light");
   const pathname = usePathname();
+  const router = useRouter();
 
   useEffect(() => {
     setTheme(getStoredTheme());
@@ -62,12 +63,12 @@ export default function Navbar() {
       setOpen(false);
 
       if (pathname === "/" || pathname === "") {
-        jumpToSection(link.id, 0.75);
+        jumpToSection(link.id, 0.45);
       } else {
-        window.location.href = link.href;
+        router.push(link.href);
       }
     },
-    [pathname]
+    [pathname, router]
   );
 
   if (pathname.startsWith("/admin") || pathname.startsWith("/login")) {
@@ -96,7 +97,7 @@ export default function Navbar() {
       <div
         aria-hidden="true"
         onClick={() => setOpen(false)}
-        className={`print:hidden fixed inset-0 z-[1040] bg-black/55 transition-opacity duration-500 ${
+        className={`print:hidden fixed inset-0 z-[1040] bg-black/50 transition-opacity duration-200 ${
           open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
         }`}
       />
@@ -106,9 +107,10 @@ export default function Navbar() {
         {/* Outlined Monochrome Resume Pill alongside open + */}
         <Link
           href={isResumePage ? "/" : "/resume"}
+          prefetch
           data-magnetic
           aria-label={isResumePage ? "Back to portfolio" : "View Resume"}
-          className={`absolute top-0 right-[100px] sm:right-[122px] h-[44px] sm:h-[46px] px-3.5 sm:px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-[13px] tracking-[-0.01em] bg-[var(--bg)]/80 backdrop-blur-md text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-all duration-300 cursor-pointer ${
+          className={`absolute top-0 right-[100px] sm:right-[122px] h-[44px] sm:h-[46px] px-3.5 sm:px-5 rounded-full inline-flex items-center gap-1.5 whitespace-nowrap text-[12px] sm:text-[13px] tracking-[-0.01em] bg-[var(--bg)]/88 backdrop-blur-sm text-[var(--fg)] border border-[var(--border-strong)] shadow-[0_12px_32px_rgba(0,0,0,0.08)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] active:scale-[0.97] transition-[background-color,color,border-color,opacity,transform] duration-150 cursor-pointer ${
             open
               ? "opacity-0 translate-x-2 pointer-events-none"
               : "opacity-100 translate-x-0 pointer-events-auto"
@@ -125,27 +127,27 @@ export default function Navbar() {
         {/* Signature Morphing Pill -> Rounded Navigation Card */}
         <div
           data-lenis-prevent
-          className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[620ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
+          className={`relative bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-white/15 shadow-[0_20px_50px_rgba(0,0,0,0.22)] transition-[width,height,border-radius] duration-[260ms] ease-[cubic-bezier(0.22,1,0.36,1)] ${
             open
               ? "w-[min(340px,calc(100vw-2rem))] h-[min(540px,calc(100dvh-2rem))] rounded-[28px] overflow-y-auto overscroll-contain no-scrollbar"
               : "w-[92px] sm:w-[112px] h-[44px] sm:h-[46px] rounded-[999px] overflow-hidden"
           }`}
         >
-          {/* Top Control: Full 'open +' pill when closed -> Single top-right '×' close button when open */}
-          <div className={open ? "flex items-center justify-end px-4 sm:px-5 pt-3 pb-0.5" : "w-full"}>
+          {/* Top Control: Full 'open +' pill when closed -> Fixed top-right '×' close button when open */}
+          <div className={open ? "h-[52px] relative" : "w-full"}>
             <button
               type="button"
               onClick={() => setOpen((prev) => !prev)}
               aria-expanded={open}
               aria-label={open ? "Close navigation menu" : "Open navigation menu"}
-              className={`flex items-center cursor-pointer text-[12px] sm:text-[13px] tracking-[-0.01em] transition-all duration-300 ${
+              className={`flex items-center cursor-pointer text-[12px] sm:text-[13px] tracking-[-0.01em] active:scale-95 transition-[opacity,transform] duration-150 ${
                 open
-                  ? "w-11 h-11 rounded-full justify-center hover:opacity-65"
+                  ? "absolute top-2 right-3 z-20 w-11 h-11 rounded-full justify-center hover:opacity-65"
                   : "w-full h-[44px] sm:h-[46px] px-4 sm:px-5 justify-between"
               }`}
             >
               <span
-                className={`overflow-hidden transition-all duration-300 ${
+                className={`overflow-hidden transition-opacity duration-150 ${
                   open ? "w-0 opacity-0" : "w-auto opacity-100"
                 }`}
               >
@@ -154,7 +156,7 @@ export default function Navbar() {
 
               <span
                 aria-hidden="true"
-                className={`leading-none font-light inline-block transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`leading-none font-light inline-block transition-transform duration-200 ease-out ${
                   open ? "text-[22px] rotate-45" : "text-[18px] rotate-0"
                 }`}
               >
@@ -166,8 +168,8 @@ export default function Navbar() {
           {/* Expanded Navigation Links */}
           <nav
             aria-label="Primary Navigation"
-            className={`px-6 sm:px-7 pt-1 pb-5 flex flex-col justify-between min-h-[calc(100%-56px)] transition-opacity duration-300 ${
-              open ? "opacity-100 delay-200 pointer-events-auto" : "opacity-0 pointer-events-none"
+            className={`px-6 sm:px-7 pt-1 pb-5 flex flex-col justify-between min-h-[calc(100%-56px)] transition-opacity duration-150 ${
+              open ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
             }`}
           >
             <div>
@@ -180,15 +182,15 @@ export default function Navbar() {
                 {MENU_LINKS.map((link, idx) => (
                   <li
                     key={link.id}
-                    style={{ transitionDelay: open ? `${140 + idx * 35}ms` : "0ms" }}
-                    className={`transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                      open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-3"
+                    style={{ transitionDelay: open ? `${idx * 14}ms` : "0ms" }}
+                    className={`transition-[opacity,transform] duration-200 ease-out ${
+                      open ? "opacity-100 translate-y-0" : "opacity-0 translate-y-1.5"
                     }`}
                   >
                     <Link
                       href={link.href}
                       onClick={(e) => handleNavClick(e, link)}
-                      className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-all"
+                      className="group min-h-[44px] flex items-center justify-between py-1 font-display text-[26px] sm:text-[30px] leading-[1.12] tracking-[-0.02em] hover:italic hover:translate-x-1.5 transition-[transform] duration-150"
                     >
                       <span>{link.name}</span>
                       <span className="font-mono tabular-nums text-[11px] opacity-40 group-hover:opacity-90 transition-opacity">

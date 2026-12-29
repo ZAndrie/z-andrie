@@ -65,7 +65,13 @@ export function scrollToTarget(
   options: { offset?: number; duration?: number; immediate?: boolean } = {}
 ) {
   if (instance) {
-    instance.scrollTo(target, { ...options, force: true });
+    const duration = options.immediate ? 0 : Math.min(options.duration ?? 0.45, 0.55);
+    instance.scrollTo(target, {
+      ...options,
+      duration,
+      easing: (t: number) => 1 - Math.pow(1 - t, 3),
+      force: true,
+    });
     return;
   }
   // Fallback: native scrolling
@@ -83,18 +89,19 @@ export function scrollToTarget(
  * Smoothly jump to a homepage section and update the URL hash cleanly without
  * flickering through intermediate sections.
  */
-export function jumpToSection(sectionId: string, duration = 0.75) {
-  lockScrollSpy(Math.round(duration * 1000) + 200);
+export function jumpToSection(sectionId: string, duration = 0.45) {
+  const cappedDuration = Math.min(duration, 0.5);
+  lockScrollSpy(Math.round(cappedDuration * 1000) + 150);
 
   if (!sectionId || sectionId === "home") {
-    scrollToTarget(0, { duration });
+    scrollToTarget(0, { duration: cappedDuration });
     syncSectionHash(null);
     return;
   }
 
   const el = document.getElementById(sectionId);
   if (el) {
-    scrollToTarget(el, { duration });
+    scrollToTarget(el, { duration: cappedDuration });
     syncSectionHash(sectionId);
   }
 }

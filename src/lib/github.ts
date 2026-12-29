@@ -542,11 +542,13 @@ export async function fetchGitHubProjects(
               return Array.isArray(parsed) ? parsed : null;
             },
             {
-              bypassCache,
+              // Keep secondary repo cover-image lookup cached (10m) even on Admin views;
+              // projects.json overrides remain strictly uncached for instant CRUD updates.
+              bypassCache: false,
               headers: getHeaders(),
-              revalidate: 300,
+              revalidate: 600,
               tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects],
-              timeoutMs: 4500,
+              timeoutMs: 3500,
             }
           );
 
@@ -959,6 +961,81 @@ export async function fetchGitHubBlogPost(
   bypassCache: boolean = false,
   includeDrafts: boolean = false
 ): Promise<GitHubBlogPost | undefined> {
+  const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
+  const contentRepo = getContentRepoName();
+  const cleanSlug = slug.trim().replace(/[^a-zA-Z0-9._-]/g, "");
+
+  // Fast direct single-file lookup (avoids listing and fetching every article in the repository)
+  if (cleanSlug) {
+    const filePath = `blogs/${cleanSlug}.md`;
+    try {
+      if (bypassCache) {
+        const apiRes = await fetch(
+          `https://api.github.com/repos/${username}/${contentRepo}/contents/${encodeURIComponent(
+            "blogs"
+          )}/${encodeURIComponent(`${cleanSlug}.md`)}`,
+          { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(5000) }
+        );
+        if (apiRes.ok) {
+          const payload = await apiRes.json();
+          if (payload?.content) {
+            const rawText = Buffer.from(payload.content, "base64").toString("utf-8");
+            const fileMeta: GitHubContentItem = {
+              name: `${cleanSlug}.md`,
+              path: filePath,
+              sha: String(payload.sha || cleanSlug),
+              size: Number(payload.size || rawText.length),
+              url: String(payload.url || ""),
+              html_url: String(
+                payload.html_url ||
+                  `https://github.com/${username}/${contentRepo}/blob/main/${filePath}`
+              ),
+              git_url: String(payload.git_url || ""),
+              download_url: payload.download_url || null,
+              type: "file",
+            };
+            const post = parseBlogMarkdownFile(rawText, fileMeta, username, contentRepo);
+            if (includeDrafts || post.published) return post;
+            return undefined;
+          }
+        }
+      } else {
+        const rawText = await fetchFromOriginPool<string>(
+          `blog-single:${username}:${contentRepo}:${cleanSlug}`,
+          getGitHubFileMirrors(username, contentRepo, filePath),
+          async (res) => {
+            const text = await res.text();
+            return text ? text : null;
+          },
+          {
+            bypassCache: false,
+            tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
+            timeoutMs: 4500,
+          }
+        );
+
+        if (rawText) {
+          const fileMeta: GitHubContentItem = {
+            name: `${cleanSlug}.md`,
+            path: filePath,
+            sha: cleanSlug,
+            size: rawText.length,
+            url: "",
+            html_url: `https://github.com/${username}/${contentRepo}/blob/main/${filePath}`,
+            git_url: "",
+            download_url: `https://raw.githubusercontent.com/${username}/${contentRepo}/main/${filePath}`,
+            type: "file",
+          };
+          const post = parseBlogMarkdownFile(rawText, fileMeta, username, contentRepo);
+          if (includeDrafts || post.published) return post;
+          return undefined;
+        }
+      }
+    } catch {
+      // Fall back to full directory scan below
+    }
+  }
+
   const posts = await fetchGitHubBlogPosts(customUsername, bypassCache, includeDrafts);
   return posts.find(
     (p) => p.slug.toLowerCase() === slug.toLowerCase() && (includeDrafts || p.published)

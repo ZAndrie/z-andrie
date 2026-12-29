@@ -76,7 +76,7 @@ export default function Pagination({
           onClick={() => onPageChange(safePage - 1)}
           disabled={safePage <= 1}
           aria-label="Previous page"
-          className={`${btnSize} rounded-full border border-[var(--border-strong)] text-[var(--fg)] flex items-center justify-center hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer`}
+          className={`${btnSize} rounded-full border border-[var(--border-strong)] text-[var(--fg)] flex items-center justify-center hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,color,border-color,transform] duration-150 cursor-pointer`}
         >
           ←
         </button>
@@ -97,7 +97,7 @@ export default function Pagination({
               onClick={() => onPageChange(entry)}
               aria-label={`Page ${entry}`}
               aria-current={entry === safePage ? "page" : undefined}
-              className={`${btnSize} rounded-full border font-mono tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
+              className={`${btnSize} rounded-full border font-mono tabular-nums flex items-center justify-center active:scale-95 transition-[background-color,color,border-color,transform] duration-150 cursor-pointer ${
                 entry === safePage
                   ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border-[var(--inverse-bg)]"
                   : "border-[var(--border)] text-[var(--muted)] hover:border-[var(--fg)] hover:text-[var(--fg)]"
@@ -113,7 +113,7 @@ export default function Pagination({
           onClick={() => onPageChange(safePage + 1)}
           disabled={safePage >= totalPages}
           aria-label="Next page"
-          className={`${btnSize} rounded-full border border-[var(--border-strong)] text-[var(--fg)] flex items-center justify-center hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] disabled:opacity-30 disabled:pointer-events-none transition-colors cursor-pointer`}
+          className={`${btnSize} rounded-full border border-[var(--border-strong)] text-[var(--fg)] flex items-center justify-center hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] active:scale-95 disabled:opacity-30 disabled:pointer-events-none transition-[background-color,color,border-color,transform] duration-150 cursor-pointer`}
         >
           →
         </button>

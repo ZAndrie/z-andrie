@@ -182,10 +182,11 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
   );
 
   useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
+    if (!hasPaginatedMilestonesRef.current) return;
+    const timer = window.setTimeout(() => {
       ScrollTrigger.refresh();
-    });
-    return () => window.cancelAnimationFrame(id);
+    }, 240);
+    return () => window.clearTimeout(timer);
   }, [safeMilestonePage]);
 
   // Scroll choreography for Skills ("How I can help")
@@ -464,13 +465,13 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           if (inner) {
             gsap.fromTo(
               inner,
-              { opacity: 0, y: 16 },
+              { opacity: 0.72, y: 8 },
               {
                 opacity: 1,
                 y: 0,
-                duration: 0.4,
-                delay: i * 0.035,
-                ease: "power3.out",
+                duration: 0.22,
+                delay: i * 0.02,
+                ease: "power2.out",
                 clearProps: "transform,opacity",
               }
             );
@@ -478,12 +479,12 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           if (rule) {
             gsap.fromTo(
               rule,
-              { scaleX: 0 },
+              { scaleX: 0.35 },
               {
                 scaleX: 1,
-                duration: 0.45,
-                delay: i * 0.035,
-                ease: "power3.out",
+                duration: 0.24,
+                delay: i * 0.02,
+                ease: "power2.out",
                 clearProps: "transform",
               }
             );

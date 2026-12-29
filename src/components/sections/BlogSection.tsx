@@ -16,6 +16,7 @@ const POSTS_PER_PAGE = 3;
 export default function BlogSection({ posts = [] }: { posts?: any[] }) {
   const sectionRef = useRef<HTMLElement>(null);
   const [page, setPage] = useState(1);
+  const hasPaginatedRef = useRef(false);
 
   const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
   const safePage = Math.min(page, totalPages);
@@ -23,10 +24,11 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
   const visiblePosts = posts.slice(startIdx, startIdx + POSTS_PER_PAGE);
 
   useEffect(() => {
-    const id = window.requestAnimationFrame(() => {
+    if (!hasPaginatedRef.current) return;
+    const timer = window.setTimeout(() => {
       ScrollTrigger.refresh();
-    });
-    return () => window.cancelAnimationFrame(id);
+    }, 220);
+    return () => window.clearTimeout(timer);
   }, [safePage]);
 
   useGSAP(
@@ -223,7 +225,10 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
               totalPages={totalPages}
               totalItems={posts.length}
               itemLabel={posts.length === 1 ? "article" : "articles"}
-              onPageChange={setPage}
+              onPageChange={(nextPage) => {
+                hasPaginatedRef.current = true;
+                setPage(nextPage);
+              }}
             />
           </div>
         )}

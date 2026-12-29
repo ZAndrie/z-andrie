@@ -1,4 +1,4 @@
-import { fetchGitHubBlogPost } from "@/lib/github";
+import { fetchGitHubBlogPost, fetchGitHubBlogPosts } from "@/lib/github";
 import { sanitizeBlogHtml } from "@/lib/sanitize";
 import { toSafeImageUrl } from "@/lib/urlSafety";
 import { notFound } from "next/navigation";
@@ -6,6 +6,12 @@ import Image from "next/image";
 import Link from "next/link";
 
 export const revalidate = 120;
+export const dynamicParams = true;
+
+export async function generateStaticParams() {
+  const posts = await fetchGitHubBlogPosts();
+  return posts.map((post) => ({ slug: post.slug }));
+}
 
 function estimateReadingMinutes(html: string): number {
   const plain = html
