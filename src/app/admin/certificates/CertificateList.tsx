@@ -18,11 +18,15 @@ import {
   Pencil,
 } from "lucide-react";
 import NewCertificateForm from "./NewCertificateForm";
+import Pagination from "@/components/ui/Pagination";
+
+const ITEMS_PER_PAGE = 8;
 
 export default function CertificateList({ certificates }: { certificates: any[] }) {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
@@ -36,6 +40,13 @@ export default function CertificateList({ certificates }: { certificates: any[] 
         c.date?.toLowerCase().includes(q)
     );
   }, [certificates, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredCerts.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedCerts = filteredCerts.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
 
   const handleDelete = async (id: string) => {
     if (!confirm("Delete this certificate?")) return;
@@ -60,14 +71,20 @@ export default function CertificateList({ certificates }: { certificates: any[] 
           <input
             type="text"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder="Search credentials…"
             className="w-full pl-9 pr-8 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors"
           />
           {searchQuery && (
             <button
               type="button"
-              onClick={() => setSearchQuery("")}
+              onClick={() => {
+                setSearchQuery("");
+                setPage(1);
+              }}
               className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
             >
               <X size={13} />
@@ -139,7 +156,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)] text-[13px]">
-                {filteredCerts.map((c) => (
+                {paginatedCerts.map((c) => (
                   <tr key={c.id} className="hover:bg-[var(--bg-elevated)]/60 transition-colors">
                     <td className="py-3.5 px-4">
                       <div className="w-14 h-10 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
@@ -206,7 +223,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredCerts.map((c) => (
+          {paginatedCerts.map((c) => (
             <div
               key={c.id}
               className="border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col gap-4 transition-colors"
@@ -271,6 +288,17 @@ export default function CertificateList({ certificates }: { certificates: any[] 
             </div>
           ))}
         </div>
+      )}
+
+      {filteredCerts.length > 0 && (
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filteredCerts.length}
+          itemLabel={filteredCerts.length === 1 ? "credential" : "credentials"}
+          onPageChange={setPage}
+          compact
+        />
       )}
 
       {filteredCerts.length === 0 && (

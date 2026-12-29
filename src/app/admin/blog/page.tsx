@@ -1,13 +1,14 @@
 import Link from "next/link";
-import { Plus, ExternalLink, FileText } from "lucide-react";
+import { Plus } from "lucide-react";
 import { fetchGitHubBlogPosts } from "@/lib/github";
 import { requireAdminPage } from "@/lib/adminAuth";
+import BlogList from "./BlogList";
 
 export const dynamic = "force-dynamic";
 
 export default async function BlogAdminPage() {
   await requireAdminPage();
-  const posts = await fetchGitHubBlogPosts();
+  const posts = await fetchGitHubBlogPosts(undefined, true, true);
 
   return (
     <div className="flex flex-col gap-8 pb-20">
@@ -20,7 +21,8 @@ export default async function BlogAdminPage() {
             Devlogs &amp; Writing
           </h1>
           <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-2xl mt-2">
-            Articles, project notes, and updates published on your portfolio.
+            Create, edit, publish, unpublish, or remove articles and engineering notes on your
+            portfolio.
           </p>
         </div>
 
@@ -33,75 +35,7 @@ export default async function BlogAdminPage() {
         </Link>
       </div>
 
-      {posts.length === 0 ? (
-        <div className="border border-dashed border-[var(--border-strong)] p-14 flex flex-col items-center justify-center text-center gap-3">
-          <FileText size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
-          <h3 className="font-display text-[24px] text-[var(--fg)]">No articles yet</h3>
-          <p className="text-[13px] text-[var(--muted)] max-w-md">
-            Start your first engineering note using the button above.
-          </p>
-        </div>
-      ) : (
-        <div className="border border-[var(--border)] overflow-hidden">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-[var(--bg-elevated)] border-b border-[var(--border)] text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
-                  <th className="py-3.5 px-4">Title &amp; Excerpt</th>
-                  <th className="py-3.5 px-4">Status</th>
-                  <th className="py-3.5 px-4">Date</th>
-                  <th className="py-3.5 px-4 text-right">View</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-[var(--border)] text-[13px]">
-                {posts.map((post) => (
-                  <tr
-                    key={post.id}
-                    className="hover:bg-[var(--bg-elevated)]/60 transition-colors"
-                  >
-                    <td className="py-4 px-4">
-                      <div className="font-display text-[20px] leading-snug text-[var(--fg)]">
-                        {post.title}
-                      </div>
-                      <div className="text-[12px] text-[var(--muted)] line-clamp-1 mt-0.5">
-                        {post.excerpt}
-                      </div>
-                    </td>
-                    <td className="py-4 px-4">
-                      <span
-                        className={`inline-flex items-center gap-1.5 text-[12px] ${
-                          post.published ? "text-[var(--fg)]" : "text-[var(--muted)]"
-                        }`}
-                      >
-                        <span
-                          className={`w-1.5 h-1.5 rounded-full ${
-                            post.published ? "bg-[var(--fg)]" : "bg-[var(--muted)]/50"
-                          }`}
-                        />
-                        {post.published ? "Published" : "Draft"}
-                      </span>
-                    </td>
-                    <td className="py-4 px-4 font-mono text-[12px] text-[var(--muted)]">
-                      {new Date(post.createdAt).toLocaleDateString()}
-                    </td>
-                    <td className="py-4 px-4 text-right">
-                      <a
-                        href={post.githubUrl || `/blog/${post.slug}`}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1 p-2 text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
-                        title="Open article"
-                      >
-                        <ExternalLink size={14} />
-                      </a>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
+      <BlogList initialPosts={posts} />
     </div>
   );
 }

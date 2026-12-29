@@ -1,9 +1,21 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
+import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
 import { ALLOWED_CERTIFICATE_EXTS, validateUploadFile } from "@/lib/sanitize";
+
+function revalidateCertificateCaches() {
+  invalidateOriginCache("certificates");
+  revalidateTag(CACHE_TAGS.certificates, "max");
+  revalidateTag(CACHE_TAGS.portfolio, "max");
+  revalidatePath("/admin/certificates");
+  revalidatePath("/admin");
+  revalidatePath("/certificates");
+  revalidatePath("/resume");
+  revalidatePath("/");
+}
 
 interface UploadCertificateParams {
   title: string;
@@ -179,8 +191,7 @@ export async function uploadCertificateToGitHub(params: UploadCertificateParams)
     }
 
     // 7. Revalidate Next.js cache
-    revalidatePath("/admin/certificates");
-    revalidatePath("/certificates");
+    revalidateCertificateCaches();
 
     return { success: true, certificate: newCert };
   } catch (error: any) {
@@ -333,8 +344,7 @@ export async function updateCertificateOnGitHub(params: UpdateCertificateParams)
       throw new Error(errData.message || `Failed to update ${jsonPath} (status: ${updateJsonRes.status})`);
     }
 
-    revalidatePath("/admin/certificates");
-    revalidatePath("/certificates");
+    revalidateCertificateCaches();
 
     return { success: true, certificate: list[certIndex] };
   } catch (error: any) {
@@ -406,8 +416,7 @@ export async function deleteCertificateFromGitHub(id: string) {
       throw new Error(errData.message || "Failed to update certificates.json on GitHub");
     }
 
-    revalidatePath("/admin/certificates");
-    revalidatePath("/certificates");
+    revalidateCertificateCaches();
 
     return { success: true };
   } catch (error: any) {

@@ -1,7 +1,8 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Search,
   X,
@@ -17,22 +18,33 @@ import {
   AlertCircle,
   CheckCircle2,
   Info,
+  Trash2,
 } from "lucide-react";
 import { GitHubProject } from "@/lib/github";
-import { toggleProjectVisibility } from "./actions";
+import { toggleProjectVisibility, deleteProject } from "./actions";
 import ProjectForm from "./ProjectForm";
+import Pagination from "@/components/ui/Pagination";
+
+const ITEMS_PER_PAGE = 8;
 
 export default function ProjectList({ projects: initialProjects }: { projects: GitHubProject[] }) {
+  const router = useRouter();
   const [projects, setProjects] = useState<GitHubProject[]>(initialProjects);
   const [searchQuery, setSearchQuery] = useState("");
   const [viewMode, setViewMode] = useState<"table" | "grid">("table");
   const [statusFilter, setStatusFilter] = useState<"all" | "visible" | "hidden">("all");
+  const [page, setPage] = useState(1);
   const [showDispatchForm, setShowDispatchForm] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [feedbackMessage, setFeedbackMessage] = useState<{
     type: "success" | "error" | "info";
     text: string;
   } | null>(null);
+
+  useEffect(() => {
+    setProjects(initialProjects);
+  }, [initialProjects]);
 
   const totalCount = projects.length;
   const hiddenCount = projects.filter((p) => p.hidden).length;
@@ -53,6 +65,13 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
       );
     });
   }, [projects, searchQuery, statusFilter]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredProjects.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedProjects = filteredProjects.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
 
   const handleToggleHide = async (project: GitHubProject) => {
     const nextHidden = !project.hidden;
@@ -88,6 +107,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
             `"${project.title}" is now ${nextHidden ? "hidden" : "visible"}.`,
         });
       }
+      router.refresh();
       setTimeout(() => setFeedbackMessage(null), 6000);
     } else {
       setProjects((prev) =>
@@ -96,6 +116,41 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
       setFeedbackMessage({
         type: "error",
         text: res.error || "Failed to update project visibility.",
+      });
+    }
+  };
+
+  const handleDelete = async (project: GitHubProject) => {
+    const isSynced = project.id.startsWith("gh-");
+    const confirmText = isSynced
+      ? `Remove "${project.title}" from your public portfolio? (Your GitHub repository itself will NOT be deleted.)`
+      : `Permanently delete custom project "${project.title}"?`;
+
+    if (!confirm(confirmText)) return;
+
+    setDeletingId(project.id);
+    setFeedbackMessage(null);
+
+    const res = await deleteProject(project.id, { title: project.title });
+    setDeletingId(null);
+
+    if (res.success) {
+      if (res.removedFromPortfolioOnly) {
+        setProjects((prev) =>
+          prev.map((p) => (p.id === project.id ? { ...p, hidden: true } : p))
+        );
+      } else {
+        setProjects((prev) => prev.filter((p) => p.id !== project.id));
+      }
+      setFeedbackMessage({
+        type: "success",
+        text: res.message || `Deleted "${project.title}".`,
+      });
+      router.refresh();
+    } else {
+      setFeedbackMessage({
+        type: "error",
+        text: res.error || "Failed to delete project.",
       });
     }
   };
@@ -114,7 +169,10 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
               <button
                 key={tab.id}
                 type="button"
-                onClick={() => setStatusFilter(tab.id as typeof statusFilter)}
+                onClick={() => {
+                  setStatusFilter(tab.id as typeof statusFilter);
+                  setPage(1);
+                }}
                 className={`px-4 py-2 rounded-full text-[12px] transition-colors cursor-pointer ${
                   statusFilter === tab.id
                     ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
@@ -135,14 +193,20 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
               <input
                 type="text"
                 value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
+                onChange={(e) => {
+                  setSearchQuery(e.target.value);
+                  setPage(1);
+                }}
                 placeholder="Search projects…"
                 className="w-full pl-9 pr-8 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors"
               />
               {searchQuery && (
                 <button
                   type="button"
-                  onClick={() => setSearchQuery("")}
+                  onClick={() => {
+                    setSearchQuery("");
+                    setPage(1);
+                  }}
                   className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
                 >
                   <X size={13} />
@@ -230,6 +294,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
               type: "success",
               text: "Project saved.",
             });
+            router.refresh();
           }}
         />
       )}
@@ -249,9 +314,10 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                 </tr>
               </thead>
               <tbody className="divide-y divide-[var(--border)] text-[13px]">
-                {filteredProjects.map((p) => {
+                {paginatedProjects.map((p) => {
                   const isHidden = Boolean(p.hidden);
                   const isToggling = togglingId === p.id;
+                  const isDeleting = deletingId === p.id;
                   return (
                     <tr
                       key={p.id}
@@ -353,6 +419,23 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                             <Edit3 size={11} />
                             <span>Edit</span>
                           </Link>
+                          <button
+                            type="button"
+                            disabled={isDeleting}
+                            onClick={() => handleDelete(p)}
+                            className="p-2 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                            title={
+                              p.id.startsWith("gh-")
+                                ? "Remove from portfolio"
+                                : "Delete project"
+                            }
+                          >
+                            {isDeleting ? (
+                              <Loader2 size={14} className="animate-spin" />
+                            ) : (
+                              <Trash2 size={14} />
+                            )}
+                          </button>
                         </div>
                       </td>
                     </tr>
@@ -364,9 +447,10 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
         </div>
       ) : (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {filteredProjects.map((p) => {
+          {paginatedProjects.map((p) => {
             const isHidden = Boolean(p.hidden);
             const isToggling = togglingId === p.id;
+            const isDeleting = deletingId === p.id;
             return (
               <div
                 key={p.id}
@@ -416,7 +500,7 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                     <span>{isHidden ? "Show" : "Hide"}</span>
                   </button>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     {p.projectUrl && (
                       <a
                         href={p.projectUrl}
@@ -435,12 +519,38 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
                       <Edit3 size={11} />
                       <span>Edit</span>
                     </Link>
+                    <button
+                      type="button"
+                      disabled={isDeleting}
+                      onClick={() => handleDelete(p)}
+                      className="p-1.5 text-[var(--muted)] hover:text-red-600 dark:hover:text-red-400 transition-colors disabled:opacity-50 cursor-pointer"
+                      title={
+                        p.id.startsWith("gh-") ? "Remove from portfolio" : "Delete project"
+                      }
+                    >
+                      {isDeleting ? (
+                        <Loader2 size={13} className="animate-spin" />
+                      ) : (
+                        <Trash2 size={13} />
+                      )}
+                    </button>
                   </div>
                 </div>
               </div>
             );
           })}
         </div>
+      )}
+
+      {filteredProjects.length > 0 && (
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={filteredProjects.length}
+          itemLabel={filteredProjects.length === 1 ? "project" : "projects"}
+          onPageChange={setPage}
+          compact
+        />
       )}
 
       {filteredProjects.length === 0 && (
@@ -452,7 +562,10 @@ export default function ProjectList({ projects: initialProjects }: { projects: G
           {searchQuery && (
             <button
               type="button"
-              onClick={() => setSearchQuery("")}
+              onClick={() => {
+                setSearchQuery("");
+                setPage(1);
+              }}
               className="mt-2 text-[13px] text-[var(--fg)] underline underline-offset-4 cursor-pointer"
             >
               Clear search

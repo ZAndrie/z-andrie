@@ -1,8 +1,89 @@
 import { NextResponse } from "next/server";
+import { revalidatePath, revalidateTag } from "next/cache";
 import nodemailer from "nodemailer";
 import { escapeHtml } from "@/lib/urlSafety";
+import { getContentRepoName, type GitHubMessageItem } from "@/lib/github";
+import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
 
 export const dynamic = "force-dynamic";
+
+async function archiveInquiryToGitHub(
+  name: string,
+  email: string,
+  message: string
+): Promise<boolean> {
+  const token = process.env.GITHUB_TOKEN;
+  if (!token) return false;
+
+  const username = process.env.GITHUB_USERNAME || "ZAndrie";
+  const repoName = getContentRepoName();
+  const filePath = "messages/messages.json";
+  const headers = {
+    Accept: "application/vnd.github.v3+json",
+    Authorization: `Bearer ${token}`,
+    "User-Agent": "ZAndrie-Portfolio-Contact",
+    "Content-Type": "application/json",
+  };
+
+  try {
+    let sha: string | undefined;
+    let list: GitHubMessageItem[] = [];
+
+    const existingRes = await fetch(
+      `https://api.github.com/repos/${username}/${repoName}/contents/${filePath}`,
+      { headers, cache: "no-store", signal: AbortSignal.timeout(5000) }
+    );
+    if (existingRes.ok) {
+      const jsonData = await existingRes.json();
+      sha = jsonData.sha;
+      if (jsonData.content) {
+        const decoded = Buffer.from(jsonData.content, "base64").toString("utf-8");
+        const parsed = JSON.parse(decoded);
+        if (Array.isArray(parsed)) list = parsed;
+      }
+    }
+
+    const now = new Date().toISOString();
+    const entry: GitHubMessageItem = {
+      id: `msg-${Date.now()}`,
+      name,
+      email,
+      message,
+      status: "unread",
+      notes: "",
+      createdAt: now,
+      updatedAt: now,
+    };
+
+    const nextList = [entry, ...list].slice(0, 500);
+
+    const putRes = await fetch(
+      `https://api.github.com/repos/${username}/${repoName}/contents/${filePath}`,
+      {
+        method: "PUT",
+        headers,
+        body: JSON.stringify({
+          message: `Record portfolio inquiry from ${name}`,
+          content: Buffer.from(JSON.stringify(nextList, null, 2)).toString("base64"),
+          sha,
+          branch: "main",
+        }),
+        signal: AbortSignal.timeout(6000),
+      }
+    );
+
+    if (putRes.ok) {
+      invalidateOriginCache("messages");
+      revalidateTag(CACHE_TAGS.messages, "max");
+      revalidatePath("/admin/messages");
+      revalidatePath("/admin");
+      return true;
+    }
+  } catch (err) {
+    console.warn("Non-blocking inbox archive failed:", err);
+  }
+  return false;
+}
 
 const EMAIL_RE = /^[a-zA-Z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-zA-Z0-9-]+(?:\.[a-zA-Z0-9-]+)+$/;
 const MAX_NAME_LEN = 120;
@@ -281,11 +362,15 @@ export async function POST(req: Request) {
       }
     }
 
-    if (delivered) {
+    // 5. Non-blocking archive into Admin Messages inbox (messages/messages.json in portfolio-contents)
+    const archivedInInbox = await archiveInquiryToGitHub(name, email, message);
+
+    if (delivered || archivedInInbox) {
       return NextResponse.json({
         success: true,
         message: "Message delivered successfully.",
-        method: deliveryMethod,
+        method: delivered ? deliveryMethod : "admin-inbox",
+        archived: archivedInInbox,
       });
     }
 

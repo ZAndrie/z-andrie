@@ -1,5 +1,13 @@
 import { certificatesData } from "@/data/certificates";
 import { sanitizeBlogHtml } from "@/lib/sanitize";
+import { toSafeImageUrl } from "@/lib/urlSafety";
+import {
+  CACHE_TAGS,
+  DEFAULT_REVALIDATE_SECONDS,
+  fetchFromOriginPool,
+  getGitHubFileMirrors,
+  mapWithConcurrency,
+} from "@/lib/originPool";
 import fs from "fs";
 import path from "path";
 
@@ -49,10 +57,15 @@ export interface GitHubBlogPost {
   slug: string;
   excerpt: string;
   content: string;
+  rawContent?: string;
+  category?: string;
   coverImage?: string | null;
   published: boolean;
   createdAt: string;
   githubUrl?: string;
+  filePath?: string;
+  sha?: string;
+  repoName?: string;
   editorType?: string;
 }
 
@@ -83,6 +96,17 @@ export interface GitHubAffiliateItem {
   url?: string;
   status?: string;
   order?: number;
+}
+
+export interface GitHubMessageItem {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  status: "unread" | "read" | "replied" | "archived";
+  notes?: string;
+  createdAt: string;
+  updatedAt?: string;
 }
 
 interface RawGitHubRepo {
@@ -130,7 +154,11 @@ function formatTitle(name: string): string {
 function determineCategory(language: string | null, topics?: string[]): string {
   if (topics && topics.length > 0) {
     const topTopic = topics[0].toLowerCase();
-    if (["fullstack", "frontend", "backend", "web", "ai", "machine-learning", "mobile"].includes(topTopic)) {
+    if (
+      ["fullstack", "frontend", "backend", "web", "ai", "machine-learning", "mobile"].includes(
+        topTopic
+      )
+    ) {
       return topTopic.toUpperCase();
     }
   }
@@ -148,11 +176,107 @@ function determineCategory(language: string | null, topics?: string[]): string {
   return language;
 }
 
-// Basic markdown to HTML parser for GitHub .md files
-function simpleMarkdownToHtml(markdown: string): string {
-  let html = markdown
-    // Remove YAML frontmatter if present
-    .replace(/^---[\s\S]*?---/, "")
+interface ParsedFrontmatter {
+  meta: Record<string, string>;
+  body: string;
+}
+
+/**
+ * Parse YAML frontmatter safely (supports both LF and Windows CRLF line endings,
+ * quoted or unquoted scalar values, and escaped quotes from sanitizeYamlString).
+ */
+export function parseMarkdownFrontmatter(rawText: string): ParsedFrontmatter {
+  const normalized = rawText.replace(/^\uFEFF/, "").replace(/\r\n/g, "\n");
+  const match = normalized.match(/^---\s*\n([\s\S]*?)\n---(?:\s*\n|$)/);
+  if (!match) {
+    return { meta: {}, body: normalized };
+  }
+
+  const yamlBlock = match[1];
+  const body = normalized.slice(match[0].length);
+  const meta: Record<string, string> = {};
+
+  for (const line of yamlBlock.split("\n")) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith("#")) continue;
+    const colonIdx = trimmed.indexOf(":");
+    if (colonIdx === -1) continue;
+
+    const key = trimmed.slice(0, colonIdx).trim();
+    let val = trimmed.slice(colonIdx + 1).trim();
+
+    // Unquote double-quoted or single-quoted YAML scalars
+    if (
+      (val.startsWith('"') && val.endsWith('"') && val.length >= 2) ||
+      (val.startsWith("'") && val.endsWith("'") && val.length >= 2)
+    ) {
+      val = val.slice(1, -1);
+      val = val.replace(/\\"/g, '"').replace(/\\\\/g, "\\");
+    }
+
+    if (key) {
+      meta[key] = val;
+      meta[key.toLowerCase()] = val;
+    }
+  }
+
+  return { meta, body };
+}
+
+function stripTagsAndMarkdown(text: string): string {
+  return text
+    .replace(/<[^>]+>/g, " ")
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, " ")
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, "$1")
+    .replace(/[#*_`>~]/g, "")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+function resolveCoverImageUrl(
+  rawCover: string | undefined,
+  body: string,
+  username: string,
+  repoName: string,
+  filePath?: string
+): string | null {
+  let candidate = (rawCover || "").trim();
+
+  // If no explicit frontmatter cover, check for the first inline HTML <img> or Markdown ![]()
+  if (!candidate) {
+    const htmlImgMatch = body.match(/<img[^>]+src=["']([^"']+)["']/i);
+    const mdImgMatch = body.match(/!\[[^\]]*\]\(([^)\s]+)\)/);
+    candidate = (htmlImgMatch?.[1] || mdImgMatch?.[1] || "").trim();
+  }
+
+  if (!candidate) return null;
+
+  // Resolve relative image filenames inside the GitHub content repo (e.g. "./cover.png" or "images/cover.jpg")
+  if (!/^https?:\/\//i.test(candidate) && !candidate.startsWith("/")) {
+    const cleanRel = candidate.replace(/^\.\//, "").replace(/^\/+/, "");
+    const parentDir = filePath && filePath.includes("/")
+      ? filePath.slice(0, filePath.lastIndexOf("/"))
+      : "";
+    const resolvedPath = parentDir && !cleanRel.startsWith(`${parentDir}/`)
+      ? `${parentDir}/${cleanRel}`
+      : cleanRel;
+    candidate = `https://raw.githubusercontent.com/${username}/${repoName}/main/${resolvedPath}`;
+  }
+
+  return toSafeImageUrl(candidate);
+}
+
+// Convert markdown OR rich HTML body (after frontmatter is stripped) into clean sanitized HTML
+function renderBlogBodyToHtml(bodyWithoutFrontmatter: string): string {
+  const trimmedBody = bodyWithoutFrontmatter.trim();
+  if (!trimmedBody) return "";
+
+  // Rich HTML written by Quill / ClassicEditor (preserve structure without injecting stray <br /> tags)
+  if (/^<(p|h[1-6]|div|ul|ol|blockquote|figure|section|article|table|img)\b/i.test(trimmedBody)) {
+    return sanitizeBlogHtml(trimmedBody);
+  }
+
+  const html = trimmedBody
     // Headers
     .replace(/^### (.*$)/gim, "<h3>$1</h3>")
     .replace(/^## (.*$)/gim, "<h2>$1</h2>")
@@ -160,17 +284,20 @@ function simpleMarkdownToHtml(markdown: string): string {
     // Blockquotes
     .replace(/^\> (.*$)/gim, "<blockquote>$1</blockquote>")
     // Bold / Italic
-    .replace(/\*\*(.*)\*\*/gim, "<strong>$1</strong>")
-    .replace(/\*(.*)\*/gim, "<em>$1</em>")
+    .replace(/\*\*(.*?)\*\*/gim, "<strong>$1</strong>")
+    .replace(/\*(.*?)\*/gim, "<em>$1</em>")
     // Images
-    .replace(/!\[(.*?)\]\((.*?)\)/gim, '<img alt="$1" src="$2" class="my-6 rounded-lg shadow" />')
+    .replace(/!\[(.*?)\]\((.*?)\)/gim, '<img alt="$1" src="$2" class="my-6" />')
     // Links
-    .replace(/\[(.*?)\]\((.*?)\)/gim, '<a href="$2" target="_blank" rel="noreferrer" class="text-[var(--color-primary)] underline">$1</a>')
+    .replace(
+      /\[(.*?)\]\((.*?)\)/gim,
+      '<a href="$2" target="_blank" rel="noopener noreferrer">$1</a>'
+    )
     // Unordered lists
     .replace(/^\- (.*$)/gim, "<li>$1</li>")
     .replace(/^\* (.*$)/gim, "<li>$1</li>")
     // Paragraphs
-    .split("\n\n")
+    .split(/\n{2,}/)
     .map((paragraph) => {
       const trimmed = paragraph.trim();
       if (!trimmed) return "";
@@ -178,7 +305,10 @@ function simpleMarkdownToHtml(markdown: string): string {
         trimmed.startsWith("<h") ||
         trimmed.startsWith("<blockquote") ||
         trimmed.startsWith("<li") ||
-        trimmed.startsWith("<img")
+        trimmed.startsWith("<img") ||
+        trimmed.startsWith("<p") ||
+        trimmed.startsWith("<ul") ||
+        trimmed.startsWith("<ol")
       ) {
         return trimmed;
       }
@@ -187,6 +317,62 @@ function simpleMarkdownToHtml(markdown: string): string {
     .join("\n");
 
   return sanitizeBlogHtml(html);
+}
+
+function parseBlogMarkdownFile(
+  rawText: string,
+  file: Pick<GitHubContentItem, "name" | "sha" | "html_url" | "path">,
+  username: string,
+  repoName: string
+): GitHubBlogPost {
+  const { meta, body } = parseMarkdownFrontmatter(rawText);
+  const slug = file.name.replace(/\.md$/i, "").toLowerCase();
+
+  const firstHeadingMatch = body.match(/^#\s+(.*)$/m);
+  const title = (meta.title || firstHeadingMatch?.[1] || formatTitle(file.name)).trim();
+
+  // Clean excerpt: prefer YAML frontmatter excerpt, else derive cleanly from body text (never "---")
+  let excerpt = (meta.excerpt || meta.summary || meta.description || "").trim();
+  if (!excerpt) {
+    const cleanBodyText = stripTagsAndMarkdown(body);
+    excerpt = cleanBodyText
+      ? cleanBodyText.slice(0, 175) + (cleanBodyText.length > 175 ? "…" : "")
+      : "Read full article.";
+  }
+
+  // Parse coverImage cleanly from frontmatter (with fallback to first body image, never repo OG card)
+  const rawCover = meta.coverimage || meta.cover || meta.image || meta.thumbnail || "";
+  const coverImage = resolveCoverImageUrl(rawCover, body, username, repoName, file.path);
+
+  // Parse published flag (defaults to true unless frontmatter explicitly says false)
+  const publishedRaw = (meta.published ?? "").toLowerCase().trim();
+  const published = publishedRaw === "false" || publishedRaw === "0" ? false : true;
+
+  // Parse date safely from frontmatter
+  let createdAt = new Date().toISOString();
+  if (meta.date) {
+    const parsedDate = new Date(meta.date);
+    if (!Number.isNaN(parsedDate.getTime())) {
+      createdAt = parsedDate.toISOString();
+    }
+  }
+
+  return {
+    id: `post-${file.sha}`,
+    title,
+    slug,
+    excerpt,
+    content: renderBlogBodyToHtml(body),
+    rawContent: body.trim(),
+    category: meta.category || "Devlog",
+    coverImage,
+    published,
+    createdAt,
+    githubUrl: file.html_url,
+    filePath: file.path,
+    sha: file.sha,
+    repoName,
+  };
 }
 
 function getHeaders(): Record<string, string> {
@@ -205,44 +391,60 @@ export function getContentRepoName(): string {
 }
 
 // ==========================================
+// 1. PROJECTS (Load-Balanced Mirrors + Bounded Concurrency)
+// ==========================================
 export async function fetchGitHubProjects(
   customUsername?: string,
   bypassCache: boolean = false,
   includeHidden: boolean = false
 ): Promise<GitHubProject[]> {
   const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
-  const cacheOption = bypassCache ? { cache: "no-store" as const } : { next: { revalidate: 60 } };
+  const contentRepo = getContentRepoName();
+  const cacheOption = bypassCache
+    ? { cache: "no-store" as const }
+    : { next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects] } };
 
   try {
-    // 1. Fetch custom projects / repository overrides from portfolio-contents repository
-    let customProjects: any[] = [];
-    try {
-      const rawRes = await fetch(
-        `https://raw.githubusercontent.com/${username}/portfolio-contents/main/projects/projects.json`,
-        cacheOption
-      );
-      if (rawRes.ok) {
-        const data = await rawRes.json();
-        if (Array.isArray(data) && data.length > 0) {
-          customProjects = data;
-        }
-      }
-    } catch {
-      // continue to GitHub API check
-    }
-    try {
-      const contentRepo = getContentRepoName();
+    // 1. Fetch custom projects / overrides via load-balanced CDN mirrors first (public reads; skip CDN mirrors when bypassCache=true for instant Admin read-after-write consistency)
+    let customProjects: any[] = bypassCache
+      ? []
+      : (await fetchFromOriginPool<any[]>(
+          `projects-json:${username}:${contentRepo}`,
+          [
+            ...getGitHubFileMirrors(username, contentRepo, "projects/projects.json"),
+            ...(contentRepo !== "portfolio-contents"
+              ? getGitHubFileMirrors(username, "portfolio-contents", "projects/projects.json")
+              : []),
+          ],
+          async (res) => {
+            const parsed = await res.json();
+            return Array.isArray(parsed) ? parsed : null;
+          },
+          {
+            bypassCache: false,
+            tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects],
+          }
+        )) || [];
+
+    // Fallback to GitHub Contents API ONLY if mirrors did not return projects.json
+    if (customProjects.length === 0) {
       const repoCandidates = Array.from(new Set([contentRepo, "portfolio-contents"]));
       for (const cRepo of repoCandidates) {
         for (const jPath of ["projects/projects.json", "projects.json"]) {
           try {
             const res = await fetch(
               `https://api.github.com/repos/${username}/${cRepo}/contents/${jPath}`,
-              { headers: getHeaders(), ...cacheOption }
+              { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
             );
             if (res.ok) {
               const data = await res.json();
-              if (data.download_url) {
+              if (data.content) {
+                const parsed = JSON.parse(Buffer.from(data.content, "base64").toString("utf-8"));
+                if (Array.isArray(parsed)) {
+                  customProjects = parsed;
+                  break;
+                }
+              } else if (data.download_url) {
                 const fileRes = await fetch(data.download_url, { ...cacheOption });
                 if (fileRes.ok) {
                   const parsed = await fileRes.json();
@@ -259,61 +461,59 @@ export async function fetchGitHubProjects(
         }
         if (customProjects.length > 0) break;
       }
-    } catch (e) {
-      console.warn("Could not fetch projects.json from content repo:", e);
     }
 
-    // 2. Fetch live public repositories from GitHub
-    const response = await fetch(
-      `https://api.github.com/users/${username}/repos?sort=pushed&per_page=100`,
-      {
-        headers: getHeaders(),
-        ...cacheOption,
-      }
-    );
+    // 2. Fetch live public repositories from GitHub (singleflight coalesced + stale-while-error)
+    const repos =
+      (await fetchFromOriginPool<RawGitHubRepo[]>(
+        `github-repos:${username}`,
+        [`https://api.github.com/users/${username}/repos?sort=pushed&per_page=100`],
+        async (res) => {
+          const parsed = await res.json();
+          return Array.isArray(parsed) ? parsed : null;
+        },
+        {
+          bypassCache,
+          headers: getHeaders(),
+          tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects],
+        }
+      )) || [];
 
-    let projectRepos: RawGitHubRepo[] = [];
-    if (response.ok) {
-      const repos: RawGitHubRepo[] = await response.json();
-      if (Array.isArray(repos)) {
-        const contentRepo = getContentRepoName().toLowerCase();
-        const excludedRepos = [
-          contentRepo,
-          "portfolio-contents",
-          "portfolio-content",
-          "portfolio-data",
-          "portfolio-assets",
-          "certificates-repository",
-          "certificates",
-          "my-certificates",
-          "blogs-repository",
-          "blog-repository",
-          "blogs",
-          "blog",
-          "articles",
-          "posts",
-          "expertise-repository",
-          "expertise",
-          "z-andrie",
-          "portfolio",
-        ];
+    const contentRepoLower = contentRepo.toLowerCase();
+    const excludedRepos = new Set([
+      contentRepoLower,
+      "portfolio-contents",
+      "portfolio-content",
+      "portfolio-data",
+      "portfolio-assets",
+      "certificates-repository",
+      "certificates",
+      "my-certificates",
+      "blogs-repository",
+      "blog-repository",
+      "blogs",
+      "blog",
+      "articles",
+      "posts",
+      "expertise-repository",
+      "expertise",
+      "z-andrie",
+      "portfolio",
+    ]);
 
-        projectRepos = repos.filter((repo) => {
-          const repoNameLower = repo.name.toLowerCase();
-          if (excludedRepos.includes(repoNameLower)) {
-            return false;
-          }
-          if (repo.name.toLowerCase() === username.toLowerCase() && repo.size < 50 && !repo.description) {
-            return false;
-          }
-          return !repo.private && !repo.fork;
-        });
+    const projectRepos = repos.filter((repo) => {
+      const repoNameLower = repo.name.toLowerCase();
+      if (excludedRepos.has(repoNameLower)) return false;
+      if (repoNameLower === username.toLowerCase() && repo.size < 50 && !repo.description) {
+        return false;
       }
-    }
+      return !repo.private && !repo.fork;
+    });
 
     const localHiddenIds = getLocalHiddenProjectIds();
 
-    const projectPromises = projectRepos.map(async (repo, index) => {
+    // 3. Resolve repo preview images with bounded concurrency (max 4) & skip repos already overridden
+    const resolvedRepoProjects = await mapWithConcurrency(projectRepos, 4, async (repo, index) => {
       const defaultTitle = formatTitle(repo.name);
       const defaultCategory = determineCategory(repo.language, repo.topics);
       const defaultSubtitle =
@@ -322,21 +522,35 @@ export async function fetchGitHubProjects(
           ? `${repo.language} project featuring interactive design and robust system architecture.`
           : `Project repository developed by ${username}.`);
 
-      let imageUrl = `https://opengraph.githubassets.com/1/${username}/${repo.name}`;
+      const override = customProjects.find(
+        (cp: any) =>
+          cp.id === `gh-${repo.id}` ||
+          (cp.githubUrl && cp.githubUrl.toLowerCase() === repo.html_url.toLowerCase())
+      );
 
-      // Check if the repository contains an uploaded preview image
-      try {
-        const contentsRes = await fetch(
-          `https://api.github.com/repos/${username}/${repo.name}/contents`,
-          {
-            headers: getHeaders(),
-            ...cacheOption,
-          }
-        );
+      let imageUrl =
+        override?.imageUrl || `https://opengraph.githubassets.com/1/${username}/${repo.name}`;
 
-        if (contentsRes.ok) {
-          const files: GitHubContentItem[] = await contentsRes.json();
-          if (Array.isArray(files)) {
+      // Only query /repos/{user}/{repo}/contents if no custom imageUrl override is set
+      if (!override?.imageUrl) {
+        try {
+          const files = await fetchFromOriginPool<GitHubContentItem[]>(
+            `repo-contents:${username}:${repo.name}`,
+            [`https://api.github.com/repos/${username}/${repo.name}/contents`],
+            async (res) => {
+              const parsed = await res.json();
+              return Array.isArray(parsed) ? parsed : null;
+            },
+            {
+              bypassCache,
+              headers: getHeaders(),
+              revalidate: 300,
+              tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects],
+              timeoutMs: 4500,
+            }
+          );
+
+          if (files && files.length > 0) {
             const imageFiles = files.filter((f) =>
               /\.(png|jpg|jpeg|webp|gif|svg)$/i.test(f.name)
             );
@@ -348,8 +562,8 @@ export async function fetchGitHubProjects(
               const repoMatch = imageFiles.find((f) =>
                 f.name.toLowerCase().includes(repo.name.toLowerCase().replace(/[-_]/g, ""))
               );
-              const generalImage = imageFiles.find((f) =>
-                !/training|history|loss|epoch|metric|confusion|roc|curve/i.test(f.name)
+              const generalImage = imageFiles.find(
+                (f) => !/training|history|loss|epoch|metric|confusion|roc|curve/i.test(f.name)
               );
 
               const preferred = explicitCover || repoMatch || generalImage;
@@ -360,17 +574,10 @@ export async function fetchGitHubProjects(
               }
             }
           }
+        } catch {
+          // Keep OpenGraph fallback
         }
-      } catch {
-        // Fallback to default openGraphUrl
       }
-
-      // Check if this GitHub repo has custom overrides in projects.json
-      const override = customProjects.find(
-        (cp: any) =>
-          cp.id === `gh-${repo.id}` ||
-          (cp.githubUrl && cp.githubUrl.toLowerCase() === repo.html_url.toLowerCase())
-      );
 
       const isHidden =
         Boolean(override?.hidden) ||
@@ -383,8 +590,11 @@ export async function fetchGitHubProjects(
         title: override?.title || defaultTitle,
         category: override?.category || defaultCategory,
         subtitle: override?.subtitle || defaultSubtitle,
-        imageUrl: override?.imageUrl || imageUrl,
-        projectUrl: override?.projectUrl !== undefined && override?.projectUrl !== "" ? override.projectUrl : (repo.homepage || repo.html_url),
+        imageUrl,
+        projectUrl:
+          override?.projectUrl !== undefined && override?.projectUrl !== ""
+            ? override.projectUrl
+            : repo.homepage || repo.html_url,
         githubUrl: override?.githubUrl || repo.html_url,
         stars: repo.stargazers_count || 0,
         language: repo.language || undefined,
@@ -396,17 +606,24 @@ export async function fetchGitHubProjects(
       };
     });
 
-    const resolvedRepoProjects = await Promise.all(projectPromises);
-
-    // 3. Standalone added projects (created via admin panel not mapped to a raw repo)
+    // 4. Standalone added projects (created via admin panel not mapped to a raw repo)
     const standaloneProjects: GitHubProject[] = customProjects
-      .filter((cp: any) => !projectRepos.some((repo) => cp.id === `gh-${repo.id}` || (cp.githubUrl && cp.githubUrl.toLowerCase() === repo.html_url.toLowerCase())))
+      .filter(
+        (cp: any) =>
+          !projectRepos.some(
+            (repo) =>
+              cp.id === `gh-${repo.id}` ||
+              (cp.githubUrl && cp.githubUrl.toLowerCase() === repo.html_url.toLowerCase())
+          )
+      )
       .map((cp: any, idx: number) => ({
         id: cp.id || `proj-${Date.now()}-${idx}`,
         title: cp.title || "Custom Project",
         category: cp.category || "Web Development",
         subtitle: cp.subtitle || "",
-        imageUrl: cp.imageUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200",
+        imageUrl:
+          cp.imageUrl ||
+          "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200",
         projectUrl: cp.projectUrl || "",
         githubUrl: cp.githubUrl || "",
         stars: cp.stars || 0,
@@ -414,11 +631,10 @@ export async function fetchGitHubProjects(
         topics: cp.topics || [],
         createdAt: cp.createdAt || new Date().toISOString(),
         updatedAt: cp.updatedAt || new Date().toISOString(),
-        order: cp.order !== undefined ? cp.order : (resolvedRepoProjects.length + idx + 1),
+        order: cp.order !== undefined ? cp.order : resolvedRepoProjects.length + idx + 1,
         hidden: Boolean(cp.hidden) || localHiddenIds.has(cp.id),
       }));
 
-    // Combine standalone projects from portfolio-contents/projects/projects.json and live GitHub repos
     const allProjects = [...resolvedRepoProjects, ...standaloneProjects];
     allProjects.sort((a, b) => (a.order ?? 99) - (b.order ?? 99));
 
@@ -434,40 +650,75 @@ export async function fetchGitHubProjects(
 }
 
 // ==========================================
-// 2. CERTIFICATES (From GitHub Repository)
+// 2. CERTIFICATES (Load-Balanced CDN Mirrors + API Fallback)
 // ==========================================
-export async function fetchGitHubCertificates(customUsername?: string, bypassCache: boolean = false): Promise<GitHubCertificate[]> {
+export async function fetchGitHubCertificates(
+  customUsername?: string,
+  bypassCache: boolean = false
+): Promise<GitHubCertificate[]> {
   const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
   const contentRepo = getContentRepoName();
   const repoCandidates = Array.from(new Set([contentRepo, "portfolio-contents"]));
-  const cacheOption = bypassCache ? { cache: "no-store" as const } : { next: { revalidate: 60 } };
+  const cacheOption = bypassCache
+    ? { cache: "no-store" as const }
+    : { next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: [CACHE_TAGS.portfolio, CACHE_TAGS.certificates] } };
 
-  // Fast direct raw fetch without GitHub API rate limits
-  try {
-    const rawRes = await fetch(
-      `https://raw.githubusercontent.com/${username}/portfolio-contents/main/certificates/certificates.json`,
-      cacheOption
+  // Fast load-balanced CDN mirror fetch for public traffic (skip mirrors when bypassCache=true for instant Admin consistency)
+  if (!bypassCache) {
+    const mirrorCerts = await fetchFromOriginPool<GitHubCertificate[]>(
+      `certificates-json:${username}:${contentRepo}`,
+      [
+        ...getGitHubFileMirrors(username, contentRepo, "certificates/certificates.json"),
+        ...(contentRepo !== "portfolio-contents"
+          ? getGitHubFileMirrors(username, "portfolio-contents", "certificates/certificates.json")
+          : []),
+      ],
+      async (res) => {
+        const data = await res.json();
+        return Array.isArray(data) && data.length > 0 ? data : null;
+      },
+      {
+        bypassCache: false,
+        tags: [CACHE_TAGS.portfolio, CACHE_TAGS.certificates],
+      }
     );
-    if (rawRes.ok) {
-      const data = await rawRes.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch {
-    // continue
+    if (mirrorCerts) return mirrorCerts;
   }
 
   for (const repoName of repoCandidates) {
     try {
-      // 1. First check if certificates/ subfolder exists (in unified repo)
+      if (bypassCache) {
+        for (const jPath of ["certificates/certificates.json", "certificates.json"]) {
+          try {
+            const directRes = await fetch(
+              `https://api.github.com/repos/${username}/${repoName}/contents/${jPath}`,
+              { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+            );
+            if (directRes.ok) {
+              const jsonData = await directRes.json();
+              if (jsonData?.content) {
+                const decoded = JSON.parse(Buffer.from(jsonData.content, "base64").toString("utf-8"));
+                if (Array.isArray(decoded)) return decoded;
+              }
+            }
+          } catch {
+            // continue
+          }
+        }
+      }
       try {
         const subfolderRes = await fetch(
           `https://api.github.com/repos/${username}/${repoName}/contents/certificates`,
-          { headers: getHeaders(), ...cacheOption }
+          { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
         );
         if (subfolderRes.ok) {
           const subContents: GitHubContentItem[] = await subfolderRes.json();
           if (Array.isArray(subContents)) {
-            const jsonFile = subContents.find((c) => c.name.toLowerCase() === "certificates.json" || c.name.toLowerCase() === "data.json");
+            const jsonFile = subContents.find(
+              (c) =>
+                c.name.toLowerCase() === "certificates.json" ||
+                c.name.toLowerCase() === "data.json"
+            );
             if (jsonFile && jsonFile.download_url) {
               const jsonRes = await fetch(jsonFile.download_url, { ...cacheOption });
               if (jsonRes.ok) {
@@ -476,14 +727,18 @@ export async function fetchGitHubCertificates(customUsername?: string, bypassCac
               }
             }
 
-            const imageFiles = subContents.filter((c) => /\.(png|jpg|jpeg|webp|pdf|svg)$/i.test(c.name));
+            const imageFiles = subContents.filter((c) =>
+              /\.(png|jpg|jpeg|webp|pdf|svg)$/i.test(c.name)
+            );
             if (imageFiles.length > 0) {
               return imageFiles.map((file, index) => ({
                 id: `cert-${file.sha}`,
                 title: formatTitle(file.name),
                 issuer: "Verified Credential",
                 date: "GitHub Verified",
-                imageUrl: file.download_url || `https://raw.githubusercontent.com/${username}/${repoName}/main/${file.path}`,
+                imageUrl:
+                  file.download_url ||
+                  `https://raw.githubusercontent.com/${username}/${repoName}/main/${file.path}`,
                 repoUrl: file.html_url,
                 order: index + 1,
               }));
@@ -491,23 +746,21 @@ export async function fetchGitHubCertificates(customUsername?: string, bypassCac
           }
         }
       } catch {
-        // subfolder didn't exist, proceed to root check
+        // proceed to root check
       }
 
-      // 2. Check repository root
       const response = await fetch(
         `https://api.github.com/repos/${username}/${repoName}/contents`,
-        {
-          headers: getHeaders(),
-          ...cacheOption,
-        }
+        { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
       );
 
       if (response.ok) {
         const contents: GitHubContentItem[] = await response.json();
         if (Array.isArray(contents)) {
-          // Check for certificates.json or data.json
-          const jsonFile = contents.find((c) => c.name.toLowerCase() === "certificates.json" || c.name.toLowerCase() === "data.json");
+          const jsonFile = contents.find(
+            (c) =>
+              c.name.toLowerCase() === "certificates.json" || c.name.toLowerCase() === "data.json"
+          );
           if (jsonFile && jsonFile.download_url) {
             const jsonRes = await fetch(jsonFile.download_url, { ...cacheOption });
             if (jsonRes.ok) {
@@ -516,18 +769,18 @@ export async function fetchGitHubCertificates(customUsername?: string, bypassCac
             }
           }
 
-          // Scan image/pdf files in repository root
-          const imageFiles: GitHubContentItem[] = contents.filter((c) =>
+          const imageFiles = contents.filter((c) =>
             /\.(png|jpg|jpeg|webp|pdf|svg)$/i.test(c.name)
           );
-
           if (imageFiles.length > 0) {
             return imageFiles.map((file, index) => ({
               id: `cert-${file.sha}`,
               title: formatTitle(file.name),
               issuer: "Verified Credential",
               date: "GitHub Verified",
-              imageUrl: file.download_url || `https://raw.githubusercontent.com/${username}/${repoName}/main/${file.path}`,
+              imageUrl:
+                file.download_url ||
+                `https://raw.githubusercontent.com/${username}/${repoName}/main/${file.path}`,
               repoUrl: file.html_url,
               order: index + 1,
             }));
@@ -543,121 +796,153 @@ export async function fetchGitHubCertificates(customUsername?: string, bypassCac
 }
 
 // ==========================================
-// 3. BLOG & ARTICLES (From GitHub Repository)
+// 3. BLOG & ARTICLES (Frontmatter + Cover Image + Bounded Concurrency)
 // ==========================================
-export async function fetchGitHubBlogPosts(customUsername?: string): Promise<GitHubBlogPost[]> {
+export async function fetchGitHubBlogPosts(
+  customUsername?: string,
+  bypassCache: boolean = false,
+  includeDrafts: boolean = false
+): Promise<GitHubBlogPost[]> {
   const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
   const contentRepo = getContentRepoName();
   const repoCandidates = Array.from(new Set([contentRepo, "portfolio-contents"]));
+
+  const loadMarkdownBatch = async (
+    files: GitHubContentItem[],
+    repoName: string
+  ): Promise<GitHubBlogPost[]> => {
+    const resolved = await mapWithConcurrency(files, 4, async (file) => {
+      let rawText: string | null = null;
+
+      if (bypassCache) {
+        // Direct GitHub Contents API avoids CDN edge lag right after Admin edits
+        try {
+          const encodedPath = file.path
+            .split("/")
+            .map((s) => encodeURIComponent(s))
+            .join("/");
+          const apiRes = await fetch(
+            `https://api.github.com/repos/${username}/${repoName}/contents/${encodedPath}`,
+            { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+          );
+          if (apiRes.ok) {
+            const payload = await apiRes.json();
+            if (payload?.content) {
+              rawText = Buffer.from(payload.content, "base64").toString("utf-8");
+            }
+          }
+        } catch {
+          // fallback below
+        }
+      }
+
+      if (!rawText) {
+        const mirrorUrls = bypassCache
+          ? [
+              file.download_url ||
+                `https://raw.githubusercontent.com/${username}/${repoName}/main/${file.path}`,
+            ]
+          : [
+              ...getGitHubFileMirrors(username, repoName, file.path),
+              ...(file.download_url ? [file.download_url] : []),
+            ];
+
+        rawText = await fetchFromOriginPool<string>(
+          `blog-md:${username}:${repoName}:${file.path}:${file.sha}`,
+          mirrorUrls,
+          async (res) => {
+            const text = await res.text();
+            return text ? text : null;
+          },
+          {
+            bypassCache,
+            tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
+          }
+        );
+      }
+
+      if (!rawText) return null;
+      return parseBlogMarkdownFile(rawText, file, username, repoName);
+    });
+
+    const posts = resolved
+      .filter((p): p is GitHubBlogPost => Boolean(p))
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+
+    return includeDrafts ? posts : posts.filter((p) => p.published);
+  };
 
   for (const repoName of repoCandidates) {
     try {
       // 1. Check blogs/ or blog/ subfolder first
       for (const subDir of ["blogs", "blog"]) {
-        try {
-          const subRes = await fetch(
-            `https://api.github.com/repos/${username}/${repoName}/contents/${subDir}`,
-            { headers: getHeaders(), next: { revalidate: 60 } }
-          );
-          if (subRes.ok) {
-            const subContents: GitHubContentItem[] = await subRes.json();
-            if (Array.isArray(subContents) && subContents.length > 0) {
-              const mdFiles = subContents.filter((c) => /\.md$/i.test(c.name) && c.name.toLowerCase() !== "readme.md");
-              if (mdFiles.length > 0) {
-                const posts: GitHubBlogPost[] = [];
-                for (const file of mdFiles) {
-                  if (file.download_url) {
-                    const mdRes = await fetch(file.download_url, { next: { revalidate: 60 } });
-                    if (mdRes.ok) {
-                      const rawText = await mdRes.text();
-                      const slug = file.name.replace(/\.md$/i, "").toLowerCase();
-                      const firstHeadingMatch = rawText.match(/^#\s+(.*)$/m);
-                      const title = firstHeadingMatch ? firstHeadingMatch[1] : formatTitle(file.name);
-                      const lines = rawText.split("\n").filter((l) => l.trim() && !l.startsWith("#"));
-                      const excerpt = lines[0] ? lines[0].replace(/[*_#`[\]]/g, "").slice(0, 160) + "..." : "Read full article on GitHub.";
-
-                      posts.push({
-                        id: `post-${file.sha}`,
-                        title,
-                        slug,
-                        excerpt,
-                        content: simpleMarkdownToHtml(rawText),
-                        coverImage: `https://opengraph.githubassets.com/1/${username}/${repoName}`,
-                        published: true,
-                        createdAt: new Date().toISOString(),
-                        githubUrl: file.html_url,
-                      });
-                    }
-                  }
-                }
-                if (posts.length > 0) return posts;
-              }
-            }
+        const subContents = await fetchFromOriginPool<GitHubContentItem[]>(
+          `blog-dir:${username}:${repoName}:${subDir}`,
+          [`https://api.github.com/repos/${username}/${repoName}/contents/${subDir}`],
+          async (res) => {
+            const parsed = await res.json();
+            return Array.isArray(parsed) ? parsed : null;
+          },
+          {
+            bypassCache,
+            headers: getHeaders(),
+            tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
           }
-        } catch {
-          // continue
+        );
+
+        if (subContents && subContents.length > 0) {
+          const mdFiles = subContents.filter(
+            (c) => /\.md$/i.test(c.name) && c.name.toLowerCase() !== "readme.md"
+          );
+          if (mdFiles.length > 0) {
+            const posts = await loadMarkdownBatch(mdFiles, repoName);
+            if (posts.length > 0 || includeDrafts) return posts;
+          }
         }
       }
 
-      const response = await fetch(
-        `https://api.github.com/repos/${username}/${repoName}/contents`,
+      // 2. Fallback: check repository root
+      const contents = await fetchFromOriginPool<GitHubContentItem[]>(
+        `blog-root:${username}:${repoName}`,
+        [`https://api.github.com/repos/${username}/${repoName}/contents`],
+        async (res) => {
+          const parsed = await res.json();
+          return Array.isArray(parsed) ? parsed : null;
+        },
         {
+          bypassCache,
           headers: getHeaders(),
-          next: { revalidate: 60 },
+          tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
         }
       );
 
-      if (response.ok) {
-        const contents: GitHubContentItem[] = await response.json();
-        if (Array.isArray(contents) && contents.length > 0) {
-          // Check for posts.json
-          const jsonFile = contents.find((c) => c.name.toLowerCase() === "posts.json" || c.name.toLowerCase() === "articles.json");
-          if (jsonFile && jsonFile.download_url) {
-            const jsonRes = await fetch(jsonFile.download_url, { next: { revalidate: 60 } });
-            if (jsonRes.ok) {
-              const data = await jsonRes.json();
-              if (Array.isArray(data) && data.length > 0) return data;
+      if (contents && contents.length > 0) {
+        const jsonFile = contents.find(
+          (c) =>
+            c.name.toLowerCase() === "posts.json" || c.name.toLowerCase() === "articles.json"
+        );
+        if (jsonFile && jsonFile.download_url) {
+          const data = await fetchFromOriginPool<GitHubBlogPost[]>(
+            `blog-json:${username}:${repoName}:${jsonFile.path}`,
+            [...getGitHubFileMirrors(username, repoName, jsonFile.path), jsonFile.download_url],
+            async (res) => {
+              const parsed = await res.json();
+              return Array.isArray(parsed) && parsed.length > 0 ? parsed : null;
+            },
+            {
+              bypassCache,
+              tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
             }
-          }
+          );
+          if (data) return includeDrafts ? data : data.filter((p) => p.published);
+        }
 
-          // Scan markdown files
-          const mdFiles = contents.filter((c) => /\.md$/i.test(c.name) && c.name.toLowerCase() !== "readme.md");
-
-          if (mdFiles.length > 0) {
-            const posts: GitHubBlogPost[] = [];
-
-            for (const file of mdFiles) {
-              if (file.download_url) {
-                const mdRes = await fetch(file.download_url, { cache: "no-store" });
-                if (mdRes.ok) {
-                  const rawText = await mdRes.text();
-                  const slug = file.name.replace(/\.md$/i, "").toLowerCase();
-                  const firstHeadingMatch = rawText.match(/^#\s+(.*)$/m);
-                  const title = firstHeadingMatch ? firstHeadingMatch[1] : formatTitle(file.name);
-
-                  // Extract first paragraph for excerpt
-                  const lines = rawText.split("\n").filter((l) => l.trim() && !l.startsWith("#"));
-                  const excerpt = lines[0] ? lines[0].replace(/[*_#`[\]]/g, "").slice(0, 160) + "..." : "Read full article on GitHub.";
-
-                  posts.push({
-                    id: `post-${file.sha}`,
-                    title,
-                    slug,
-                    excerpt,
-                    content: simpleMarkdownToHtml(rawText),
-                    coverImage: `https://opengraph.githubassets.com/1/${username}/${repoName}`,
-                    published: true,
-                    createdAt: new Date().toISOString(),
-                    githubUrl: file.html_url,
-                  });
-                }
-              }
-            }
-
-            if (posts.length > 0) return posts;
-          }
-
-          return [];
+        const mdFiles = contents.filter(
+          (c) => /\.md$/i.test(c.name) && c.name.toLowerCase() !== "readme.md"
+        );
+        if (mdFiles.length > 0) {
+          const posts = await loadMarkdownBatch(mdFiles, repoName);
+          if (posts.length > 0 || includeDrafts) return posts;
         }
       }
     } catch (error) {
@@ -668,9 +953,16 @@ export async function fetchGitHubBlogPosts(customUsername?: string): Promise<Git
   return [];
 }
 
-export async function fetchGitHubBlogPost(slug: string, customUsername?: string): Promise<GitHubBlogPost | undefined> {
-  const posts = await fetchGitHubBlogPosts(customUsername);
-  return posts.find((p) => p.slug.toLowerCase() === slug.toLowerCase() && p.published);
+export async function fetchGitHubBlogPost(
+  slug: string,
+  customUsername?: string,
+  bypassCache: boolean = false,
+  includeDrafts: boolean = false
+): Promise<GitHubBlogPost | undefined> {
+  const posts = await fetchGitHubBlogPosts(customUsername, bypassCache, includeDrafts);
+  return posts.find(
+    (p) => p.slug.toLowerCase() === slug.toLowerCase() && (includeDrafts || p.published)
+  );
 }
 
 // Q1 React/GSAP Mini-Projects (Required for Portfolio v1 Foundation)
@@ -680,7 +972,8 @@ export function getQ1Projects(): GitHubProject[] {
       id: "q1-proj-1",
       title: "GSAP Interactive Showcase",
       category: "React / GSAP",
-      subtitle: "A modern React web portfolio featuring custom GSAP timeline entrance animations, hover transforms, and dynamic particle effects.",
+      subtitle:
+        "A modern React web portfolio featuring custom GSAP timeline entrance animations, hover transforms, and dynamic particle effects.",
       imageUrl: "/download/Landing page.jpg",
       projectUrl: "https://website-portfolio-murex-eight.vercel.app",
       githubUrl: "https://github.com/ZAndrie/z-andrie",
@@ -695,7 +988,8 @@ export function getQ1Projects(): GitHubProject[] {
       id: "q1-proj-2",
       title: "ScrollTrigger Product Experience",
       category: "React / GSAP",
-      subtitle: "Interactive modern web showcase utilizing GSAP ScrollTrigger for pinned animations, scrub effects, and smooth card transitions.",
+      subtitle:
+        "Interactive modern web showcase utilizing GSAP ScrollTrigger for pinned animations, scrub effects, and smooth card transitions.",
       imageUrl: "/download/Webdesign.jpg",
       projectUrl: "https://website-portfolio-murex-eight.vercel.app/works",
       githubUrl: "https://github.com/ZAndrie",
@@ -710,7 +1004,8 @@ export function getQ1Projects(): GitHubProject[] {
       id: "q1-proj-3",
       title: "Motion UI Animated Cards",
       category: "React / GSAP",
-      subtitle: "Dynamic card and dashboard interface with orchestrated GSAP stagger animations, responsive grid layouts, and interactive state.",
+      subtitle:
+        "Dynamic card and dashboard interface with orchestrated GSAP stagger animations, responsive grid layouts, and interactive state.",
       imageUrl: "/download/Apps.jpg",
       projectUrl: "https://website-portfolio-murex-eight.vercel.app/expertise",
       githubUrl: "https://github.com/ZAndrie",
@@ -788,35 +1083,65 @@ function getFallbackProjects(): GitHubProject[] {
 }
 
 // ==========================================
-// 4. EXPERTISE (From GitHub Repository)
+// 4. EXPERTISE (Load-Balanced CDN Mirrors + API Fallback)
 // ==========================================
-export async function fetchGitHubExpertise(customUsername?: string, bypassCache: boolean = false): Promise<GitHubExpertiseItem[]> {
+export async function fetchGitHubExpertise(
+  customUsername?: string,
+  bypassCache: boolean = false
+): Promise<GitHubExpertiseItem[]> {
   const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
   const contentRepo = getContentRepoName();
   const repoCandidates = Array.from(new Set([contentRepo, "portfolio-contents"]));
-  const cacheOption = bypassCache ? { cache: "no-store" as const } : { next: { revalidate: 60 } };
+  const cacheOption = bypassCache
+    ? { cache: "no-store" as const }
+    : { next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: [CACHE_TAGS.portfolio, CACHE_TAGS.expertise] } };
 
-  // Fast direct raw fetch without GitHub API rate limits
-  try {
-    const rawRes = await fetch(
-      `https://raw.githubusercontent.com/${username}/portfolio-contents/main/expertise/expertise.json`,
-      cacheOption
+  if (!bypassCache) {
+    const mirrorData = await fetchFromOriginPool<GitHubExpertiseItem[]>(
+      `expertise-json:${username}:${contentRepo}`,
+      [
+        ...getGitHubFileMirrors(username, contentRepo, "expertise/expertise.json"),
+        ...(contentRepo !== "portfolio-contents"
+          ? getGitHubFileMirrors(username, "portfolio-contents", "expertise/expertise.json")
+          : []),
+      ],
+      async (res) => {
+        const data = await res.json();
+        return Array.isArray(data) && data.length > 0 ? data : null;
+      },
+      {
+        bypassCache: false,
+        tags: [CACHE_TAGS.portfolio, CACHE_TAGS.expertise],
+      }
     );
-    if (rawRes.ok) {
-      const data = await rawRes.json();
-      if (Array.isArray(data) && data.length > 0) return data;
-    }
-  } catch {
-    // continue
+    if (mirrorData) return mirrorData;
   }
 
   for (const repoName of repoCandidates) {
     try {
-      // 1. Check expertise/ subfolder first
+      if (bypassCache) {
+        for (const jPath of ["expertise/expertise.json", "expertise.json"]) {
+          try {
+            const directRes = await fetch(
+              `https://api.github.com/repos/${username}/${repoName}/contents/${jPath}`,
+              { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+            );
+            if (directRes.ok) {
+              const jsonData = await directRes.json();
+              if (jsonData?.content) {
+                const decoded = JSON.parse(Buffer.from(jsonData.content, "base64").toString("utf-8"));
+                if (Array.isArray(decoded)) return decoded;
+              }
+            }
+          } catch {
+            // continue
+          }
+        }
+      }
       try {
         const subRes = await fetch(
           `https://api.github.com/repos/${username}/${repoName}/contents/expertise`,
-          { headers: getHeaders(), ...cacheOption }
+          { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
         );
         if (subRes.ok) {
           const subContents: GitHubContentItem[] = await subRes.json();
@@ -840,13 +1165,9 @@ export async function fetchGitHubExpertise(customUsername?: string, bypassCache:
         // continue
       }
 
-      // 2. Check root
       const response = await fetch(
         `https://api.github.com/repos/${username}/${repoName}/contents`,
-        {
-          headers: getHeaders(),
-          ...cacheOption,
-        }
+        { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
       );
 
       if (response.ok) {
@@ -972,7 +1293,7 @@ function getDefaultExpertiseItems(): GitHubExpertiseItem[] {
 }
 
 // ==========================================
-// 5. AFFILIATES & POSITIONS (From GitHub Repository)
+// 5. AFFILIATES & POSITIONS (Load-Balanced CDN Mirrors + API Fallback)
 // ==========================================
 export async function fetchGitHubAffiliates(
   customUsername?: string,
@@ -982,7 +1303,9 @@ export async function fetchGitHubAffiliates(
   const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
   const contentRepo = getContentRepoName();
   const repoCandidates = Array.from(new Set([contentRepo, "portfolio-contents"]));
-  const cacheOption = bypassCache ? { cache: "no-store" as const } : { next: { revalidate: 60 } };
+  const cacheOption = bypassCache
+    ? { cache: "no-store" as const }
+    : { next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: [CACHE_TAGS.portfolio, CACHE_TAGS.affiliates] } };
 
   const normalizeItems = (raw: unknown[]): GitHubAffiliateItem[] =>
     raw
@@ -1005,30 +1328,57 @@ export async function fetchGitHubAffiliates(
       .filter((item) => item.organization.trim() !== "" || item.position.trim() !== "")
       .sort((a, b) => (a.order ?? 999) - (b.order ?? 999));
 
-  // 1. Fast direct raw fetch from ZAndrie/portfolio-contents/affiliates/affiliates.json
-  try {
-    const rawRes = await fetch(
-      `https://raw.githubusercontent.com/${username}/portfolio-contents/main/affiliates/affiliates.json`,
-      cacheOption
-    );
-    if (rawRes.ok) {
-      const data = await rawRes.json();
-      if (Array.isArray(data)) {
+  if (!bypassCache) {
+    const mirrorData = await fetchFromOriginPool<GitHubAffiliateItem[]>(
+      `affiliates-json:${username}:${contentRepo}`,
+      [
+        ...getGitHubFileMirrors(username, contentRepo, "affiliates/affiliates.json"),
+        ...(contentRepo !== "portfolio-contents"
+          ? getGitHubFileMirrors(username, "portfolio-contents", "affiliates/affiliates.json")
+          : []),
+      ],
+      async (res) => {
+        const data = await res.json();
+        if (!Array.isArray(data)) return null;
         const normalized = normalizeItems(data);
-        if (normalized.length > 0 || !useFallback) return normalized;
+        return normalized.length > 0 || !useFallback ? normalized : null;
+      },
+      {
+        bypassCache: false,
+        tags: [CACHE_TAGS.portfolio, CACHE_TAGS.affiliates],
       }
-    }
-  } catch {
-    // continue to API fallback
+    );
+    if (mirrorData) return mirrorData;
   }
 
-  // 2. Fallback to GitHub Contents API (supports affiliates/ subfolder or root JSON)
   for (const repoName of repoCandidates) {
     try {
+      if (bypassCache) {
+        for (const jPath of ["affiliates/affiliates.json", "affiliates.json"]) {
+          try {
+            const directRes = await fetch(
+              `https://api.github.com/repos/${username}/${repoName}/contents/${jPath}`,
+              { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+            );
+            if (directRes.ok) {
+              const jsonData = await directRes.json();
+              if (jsonData?.content) {
+                const decoded = JSON.parse(Buffer.from(jsonData.content, "base64").toString("utf-8"));
+                if (Array.isArray(decoded)) {
+                  const normalized = normalizeItems(decoded);
+                  if (normalized.length > 0 || !useFallback) return normalized;
+                }
+              }
+            }
+          } catch {
+            // continue
+          }
+        }
+      }
       try {
         const subRes = await fetch(
           `https://api.github.com/repos/${username}/${repoName}/contents/affiliates`,
-          { headers: getHeaders(), ...cacheOption }
+          { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
         );
         if (subRes.ok) {
           const subContents: GitHubContentItem[] = await subRes.json();
@@ -1057,7 +1407,7 @@ export async function fetchGitHubAffiliates(
 
       const rootRes = await fetch(
         `https://api.github.com/repos/${username}/${repoName}/contents`,
-        { headers: getHeaders(), ...cacheOption }
+        { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
       );
       if (rootRes.ok) {
         const contents: GitHubContentItem[] = await rootRes.json();
@@ -1103,3 +1453,57 @@ function getDefaultAffiliateItems(): GitHubAffiliateItem[] {
   ];
 }
 
+// ==========================================
+// 6. MESSAGES / INBOX LOG (Admin-only GitHub-backed CRUD)
+// ==========================================
+export async function fetchGitHubMessages(
+  customUsername?: string,
+  bypassCache: boolean = true
+): Promise<GitHubMessageItem[]> {
+  const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
+  const contentRepo = getContentRepoName();
+
+  try {
+    const res = await fetch(
+      `https://api.github.com/repos/${username}/${contentRepo}/contents/messages/messages.json`,
+      {
+        headers: getHeaders(),
+        ...(bypassCache
+          ? { cache: "no-store" as const }
+          : { next: { revalidate: 30, tags: [CACHE_TAGS.messages] } }),
+        signal: AbortSignal.timeout(6500),
+      }
+    );
+
+    if (!res.ok) return [];
+    const data = await res.json();
+    if (!data?.content) return [];
+
+    const decoded = Buffer.from(data.content, "base64").toString("utf-8");
+    const parsed = JSON.parse(decoded);
+    if (!Array.isArray(parsed)) return [];
+
+    return parsed
+      .filter((m): m is Record<string, unknown> => Boolean(m && typeof m === "object"))
+      .map((m, idx) => {
+        const statusRaw = String(m.status || "unread").toLowerCase();
+        const status: GitHubMessageItem["status"] =
+          statusRaw === "read" || statusRaw === "replied" || statusRaw === "archived"
+            ? statusRaw
+            : "unread";
+        return {
+          id: String(m.id || `msg-${idx + 1}`),
+          name: String(m.name || "Anonymous"),
+          email: String(m.email || ""),
+          message: String(m.message || ""),
+          status,
+          notes: m.notes ? String(m.notes) : "",
+          createdAt: m.createdAt ? String(m.createdAt) : new Date().toISOString(),
+          updatedAt: m.updatedAt ? String(m.updatedAt) : undefined,
+        };
+      })
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+  } catch {
+    return [];
+  }
+}

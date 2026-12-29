@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { deleteExpertiseItem, updateExpertiseItem } from "./actions";
 import {
@@ -13,8 +13,12 @@ import {
   X,
   Check,
   Plus,
+  Search,
 } from "lucide-react";
 import ExpertiseForm from "./ExpertiseForm";
+import Pagination from "@/components/ui/Pagination";
+
+const ITEMS_PER_PAGE = 8;
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -23,6 +27,8 @@ const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]
 export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const router = useRouter();
   const [activeTab, setActiveTab] = useState<"all" | "skills" | "education" | "experience">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<any | null>(null);
@@ -133,9 +139,34 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
     }
   };
 
-  const skills = items.filter((i) => i.category === "skills");
-  const education = items.filter((i) => i.category === "education");
-  const experience = items.filter((i) => i.category === "experience");
+  const allSkillsCount = items.filter((i) => i.category === "skills").length;
+  const allEducationCount = items.filter((i) => i.category === "education").length;
+  const allExperienceCount = items.filter((i) => i.category === "experience").length;
+
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (activeTab !== "all" && item.category !== activeTab) return false;
+      if (!q) return true;
+      return (
+        String(item.title || "").toLowerCase().includes(q) ||
+        String(item.subtitle || "").toLowerCase().includes(q) ||
+        String(item.year || "").toLowerCase().includes(q) ||
+        String(item.desc || "").toLowerCase().includes(q)
+      );
+    });
+  }, [items, activeTab, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const paginatedItems = filteredItems.slice(
+    (safePage - 1) * ITEMS_PER_PAGE,
+    safePage * ITEMS_PER_PAGE
+  );
+
+  const skills = paginatedItems.filter((i) => i.category === "skills");
+  const education = paginatedItems.filter((i) => i.category === "education");
+  const experience = paginatedItems.filter((i) => i.category === "experience");
 
   const renderSection = (
     title: string,
@@ -255,18 +286,21 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   return (
     <div className="flex flex-col gap-8">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
         <div className="flex flex-wrap items-center gap-1.5">
           {[
             { id: "all", label: `All (${items.length})` },
-            { id: "skills", label: `Skills (${skills.length})` },
-            { id: "education", label: `Education (${education.length})` },
-            { id: "experience", label: `Experience (${experience.length})` },
+            { id: "skills", label: `Skills (${allSkillsCount})` },
+            { id: "education", label: `Education (${allEducationCount})` },
+            { id: "experience", label: `Experience (${allExperienceCount})` },
           ].map((tab) => (
             <button
               key={tab.id}
               type="button"
-              onClick={() => setActiveTab(tab.id as typeof activeTab)}
+              onClick={() => {
+                setActiveTab(tab.id as typeof activeTab);
+                setPage(1);
+              }}
               className={`px-4 py-2 rounded-full text-[12px] transition-colors cursor-pointer ${
                 activeTab === tab.id
                   ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
@@ -278,11 +312,40 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              size={14}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search expertise…"
+              className="w-full pl-9 pr-8 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setPage(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => setShowForm(!showForm)}
-            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
               showForm
                 ? "border border-[var(--border-strong)] text-[var(--fg)]"
                 : "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] hover:opacity-85"
@@ -298,16 +361,49 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
         <ExpertiseForm onClose={() => setShowForm(false)} onSuccess={() => setShowForm(false)} />
       )}
 
-      <div className="flex flex-col gap-10">
-        {(activeTab === "all" || activeTab === "skills") &&
-          renderSection("Skills", skills, <Wrench size={16} strokeWidth={1.6} />, true)}
+      {filteredItems.length === 0 ? (
+        <div className="py-14 text-center border border-dashed border-[var(--border-strong)] flex flex-col items-center gap-2">
+          <p className="font-display text-[22px] text-[var(--fg)]">No matching entries</p>
+          {searchQuery && (
+            <button
+              type="button"
+              onClick={() => {
+                setSearchQuery("");
+                setPage(1);
+              }}
+              className="mt-1 text-[13px] text-[var(--fg)] underline underline-offset-4 cursor-pointer"
+            >
+              Clear search
+            </button>
+          )}
+        </div>
+      ) : (
+        <>
+          <div className="flex flex-col gap-10">
+            {(activeTab === "all" ? skills.length > 0 : activeTab === "skills") &&
+              renderSection("Skills", skills, <Wrench size={16} strokeWidth={1.6} />, true)}
 
-        {(activeTab === "all" || activeTab === "education") &&
-          renderSection("Education", education, <GraduationCap size={16} strokeWidth={1.6} />)}
+            {(activeTab === "all" ? education.length > 0 : activeTab === "education") &&
+              renderSection("Education", education, <GraduationCap size={16} strokeWidth={1.6} />)}
 
-        {(activeTab === "all" || activeTab === "experience") &&
-          renderSection("Work Experience", experience, <Briefcase size={16} strokeWidth={1.6} />)}
-      </div>
+            {(activeTab === "all" ? experience.length > 0 : activeTab === "experience") &&
+              renderSection(
+                "Work Experience",
+                experience,
+                <Briefcase size={16} strokeWidth={1.6} />
+              )}
+          </div>
+
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={filteredItems.length}
+            itemLabel={filteredItems.length === 1 ? "entry" : "entries"}
+            onPageChange={setPage}
+            compact
+          />
+        </>
+      )}
 
       {/* Edit Modal */}
       {editingItem && (

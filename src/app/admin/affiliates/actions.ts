@@ -1,8 +1,19 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName, type GitHubAffiliateItem } from "@/lib/github";
+import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
+
+function revalidateAffiliateCaches() {
+  invalidateOriginCache("affiliates");
+  revalidateTag(CACHE_TAGS.affiliates, "max");
+  revalidateTag(CACHE_TAGS.portfolio, "max");
+  revalidatePath("/admin/affiliates");
+  revalidatePath("/admin");
+  revalidatePath("/resume");
+  revalidatePath("/");
+}
 
 function getGitHubHeaders() {
   const token = process.env.GITHUB_TOKEN;
@@ -131,10 +142,7 @@ export async function createAffiliateItem(data: {
       );
     }
 
-    revalidatePath("/admin/affiliates");
-    revalidatePath("/admin");
-    revalidatePath("/resume");
-    revalidatePath("/");
+    revalidateAffiliateCaches();
 
     return { success: true, item: newItem };
   } catch (error: unknown) {
@@ -217,10 +225,7 @@ export async function updateAffiliateItem(
       throw new Error(errData.message || "Failed to update affiliates.json on GitHub");
     }
 
-    revalidatePath("/admin/affiliates");
-    revalidatePath("/admin");
-    revalidatePath("/resume");
-    revalidatePath("/");
+    revalidateAffiliateCaches();
 
     return { success: true };
   } catch (error: unknown) {
@@ -278,10 +283,7 @@ export async function deleteAffiliateItem(id: string) {
       throw new Error(errData.message || "Failed to update affiliates.json on GitHub");
     }
 
-    revalidatePath("/admin/affiliates");
-    revalidatePath("/admin");
-    revalidatePath("/resume");
-    revalidatePath("/");
+    revalidateAffiliateCaches();
 
     return { success: true };
   } catch (error: unknown) {

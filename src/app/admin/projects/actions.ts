@@ -1,12 +1,27 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
+import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
 import { ALLOWED_IMAGE_EXTS, validateUploadFile } from "@/lib/sanitize";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
 import fs from "fs";
 import path from "path";
+
+function revalidateProjectCaches(id?: string) {
+  invalidateOriginCache("projects");
+  invalidateOriginCache("github-repos");
+  revalidateTag(CACHE_TAGS.projects, "max");
+  revalidateTag(CACHE_TAGS.portfolio, "max");
+  revalidatePath("/admin/projects");
+  revalidatePath("/admin");
+  revalidatePath("/works");
+  revalidatePath("/");
+  if (id) {
+    revalidatePath(`/admin/projects/${id}`);
+  }
+}
 
 function saveLocalHiddenProjectId(id: string, hidden: boolean) {
   try {
@@ -205,9 +220,7 @@ export async function createProject(data: {
       throw new Error(errData.message || `Failed to update ${jsonPath} on GitHub`);
     }
 
-    revalidatePath("/admin/projects");
-    revalidatePath("/works");
-    revalidatePath("/");
+    revalidateProjectCaches();
 
     return { success: true, project: newProject };
   } catch (error: any) {
@@ -244,10 +257,7 @@ export async function updateProject(
   }
 
   if (!token) {
-    revalidatePath("/admin/projects");
-    revalidatePath(`/admin/projects/${id}`);
-    revalidatePath("/works");
-    revalidatePath("/");
+    revalidateProjectCaches(id);
     return {
       success: true,
       syncedToGitHub: false,
@@ -372,15 +382,127 @@ export async function updateProject(
       throw new Error(errData.message || `Failed to update ${jsonPath} on GitHub`);
     }
 
-    revalidatePath("/admin/projects");
-    revalidatePath(`/admin/projects/${id}`);
-    revalidatePath("/works");
-    revalidatePath("/");
+    revalidateProjectCaches(id);
 
     return { success: true };
   } catch (error: any) {
     console.error("Error updating project on GitHub:", error);
     return { success: false, error: error.message || "Failed to update project" };
+  }
+}
+
+export async function deleteProject(
+  id: string,
+  meta?: { title?: string }
+): Promise<{ success: boolean; removedFromPortfolioOnly?: boolean; message?: string; error?: string }> {
+  if (!(await getAdminSession())) {
+    return { success: false, error: "Unauthorized. Please sign in to the Admin panel." };
+  }
+
+  const isSyncedGitHubRepo = id.startsWith("gh-");
+  const username = process.env.GITHUB_USERNAME || "ZAndrie";
+  const repoName = getContentRepoName();
+  const token = process.env.GITHUB_TOKEN;
+
+  if (isSyncedGitHubRepo) {
+    // Do not delete the user's real GitHub repository — hide it cleanly from the portfolio
+    saveLocalHiddenProjectId(id, true);
+  } else {
+    saveLocalHiddenProjectId(id, false);
+  }
+
+  if (!token) {
+    revalidateProjectCaches(id);
+    return isSyncedGitHubRepo
+      ? {
+          success: true,
+          removedFromPortfolioOnly: true,
+          message: `"${meta?.title || id}" was hidden locally from your portfolio (GitHub repo preserved).`,
+        }
+      : {
+          success: false,
+          error: "GITHUB_TOKEN is missing in your environment variables.",
+        };
+  }
+
+  try {
+    const jsonPath = await resolveProjectsJsonPath(username, repoName);
+    let projectsJsonSha: string | undefined;
+    let list: any[] = [];
+
+    const res = await fetch(
+      `https://api.github.com/repos/${username}/${repoName}/contents/${jsonPath}`,
+      { headers: getGitHubHeaders(), cache: "no-store" }
+    );
+    if (res.ok) {
+      const jsonData = await res.json();
+      projectsJsonSha = jsonData.sha;
+      if (jsonData.content) {
+        const decoded = Buffer.from(jsonData.content, "base64").toString("utf-8");
+        list = JSON.parse(decoded);
+        if (!Array.isArray(list)) list = [];
+      }
+    }
+
+    let updatedList: any[];
+    if (isSyncedGitHubRepo) {
+      // Mark the synced repo as hidden in projects.json so it stays removed across deployments
+      const idx = list.findIndex((p: any) => p.id === id);
+      if (idx !== -1) {
+        updatedList = list.map((p: any, i: number) =>
+          i === idx ? { ...p, hidden: true, updatedAt: new Date().toISOString() } : p
+        );
+      } else {
+        updatedList = [
+          ...list,
+          {
+            id,
+            title: meta?.title || id,
+            hidden: true,
+            updatedAt: new Date().toISOString(),
+          },
+        ];
+      }
+    } else {
+      updatedList = list.filter((p: any) => p.id !== id);
+    }
+
+    const updateRes = await fetch(
+      `https://api.github.com/repos/${username}/${repoName}/contents/${jsonPath}`,
+      {
+        method: "PUT",
+        headers: {
+          ...getGitHubHeaders(),
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          message: isSyncedGitHubRepo
+            ? `Remove synced project from portfolio: ${meta?.title || id}`
+            : `Delete project: ${meta?.title || id}`,
+          content: Buffer.from(JSON.stringify(updatedList, null, 2)).toString("base64"),
+          sha: projectsJsonSha,
+          branch: "main",
+        }),
+      }
+    );
+
+    if (!updateRes.ok) {
+      const errData = await updateRes.json().catch(() => ({}));
+      throw new Error(errData.message || `Failed to update ${jsonPath} on GitHub`);
+    }
+
+    revalidateProjectCaches(id);
+
+    return {
+      success: true,
+      removedFromPortfolioOnly: isSyncedGitHubRepo,
+      message: isSyncedGitHubRepo
+        ? `"${meta?.title || id}" has been removed from your portfolio (your GitHub repository remains untouched).`
+        : `"${meta?.title || id}" has been deleted.`,
+    };
+  } catch (error: any) {
+    console.error("Error deleting project on GitHub:", error);
+    return { success: false, error: error.message || "Failed to delete project" };
   }
 }
 
@@ -410,9 +532,7 @@ export async function toggleProjectVisibility(
   // 1. ALWAYS persist locally first so visibility changes take immediate effect
   saveLocalHiddenProjectId(id, hidden);
 
-  revalidatePath("/admin/projects");
-  revalidatePath("/");
-  revalidatePath("/works");
+  revalidateProjectCaches(id);
 
   const token = process.env.GITHUB_TOKEN;
   if (!token) {
@@ -500,6 +620,8 @@ export async function toggleProjectVisibility(
         warning: `Saved locally, but remote GitHub sync reported: ${errData.message || updateRes.status}`,
       };
     }
+
+    revalidateProjectCaches(id);
 
     return {
       success: true,

@@ -6,6 +6,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { GitHubAffiliateItem } from "@/lib/github";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
+import Pagination from "@/components/ui/Pagination";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -17,16 +18,21 @@ export default function Affiliates({
   initialItems?: GitHubAffiliateItem[];
 }) {
   const sectionRef = useRef<HTMLElement>(null);
-  const [showAll, setShowAll] = useState(false);
+  const [page, setPage] = useState(1);
+  const hasPaginatedRef = useRef(false);
 
-  const visibleItems = showAll ? initialItems : initialItems.slice(0, 4);
+  const perPage = 4;
+  const totalPages = Math.max(1, Math.ceil(initialItems.length / perPage));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * perPage;
+  const visibleItems = initialItems.slice(startIdx, startIdx + perPage);
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });
     return () => window.cancelAnimationFrame(id);
-  }, [showAll]);
+  }, [safePage]);
 
   useGSAP(
     () => {
@@ -188,25 +194,24 @@ export default function Affiliates({
     { scope: sectionRef, dependencies: [initialItems.length] }
   );
 
-  // Smoothly reveal newly expanded affiliation rows without re-fading rows 01–04
+  // Smoothly reveal paginated affiliation rows and re-bind opposing parallax
   useGSAP(
     () => {
-      if (!showAll) return;
+      if (!hasPaginatedRef.current) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-affiliate-row").slice(4);
-        extraRows.forEach((row, i) => {
+        gsap.utils.toArray<HTMLElement>(".gsap-affiliate-row").forEach((row, i) => {
           const inner = row.querySelector<HTMLElement>(".gsap-row-inner");
           const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
           if (inner) {
             gsap.fromTo(
               inner,
-              { opacity: 0, y: 20 },
+              { opacity: 0, y: 16 },
               {
                 opacity: 1,
                 y: 0,
-                duration: 0.45,
-                delay: i * 0.04,
+                duration: 0.4,
+                delay: i * 0.035,
                 ease: "power3.out",
                 clearProps: "transform,opacity",
               }
@@ -218,8 +223,8 @@ export default function Affiliates({
               { scaleX: 0 },
               {
                 scaleX: 1,
-                duration: 0.5,
-                delay: i * 0.04,
+                duration: 0.45,
+                delay: i * 0.035,
                 ease: "power3.out",
                 clearProps: "transform",
               }
@@ -227,8 +232,50 @@ export default function Affiliates({
           }
         });
       });
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".gsap-affiliate-row").forEach((row, idx) => {
+          const isEven = (startIdx + idx) % 2 === 0;
+          const numTrack = row.querySelector<HTMLElement>(".gsap-num-track");
+          const titleTrack = row.querySelector<HTMLElement>(".gsap-title-track");
+
+          if (numTrack) {
+            gsap.fromTo(
+              numTrack,
+              { x: isEven ? -24 : 24 },
+              {
+                x: isEven ? 20 : -20,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              }
+            );
+          }
+
+          if (titleTrack) {
+            gsap.fromTo(
+              titleTrack,
+              { x: isEven ? 18 : -18 },
+              {
+                x: isEven ? -14 : 14,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              }
+            );
+          }
+        });
+      });
     },
-    { scope: sectionRef, dependencies: [showAll] }
+    { scope: sectionRef, dependencies: [safePage] }
   );
 
   if (!initialItems || initialItems.length === 0) {
@@ -258,8 +305,9 @@ export default function Affiliates({
         {/* Alternating Full-Width Editorial Rows matching Works */}
         <div className="work-list">
           {visibleItems.map((item, idx) => {
-            const num = String(idx + 1).padStart(2, "0");
-            const isEven = idx % 2 === 0;
+            const globalIdx = startIdx + idx;
+            const num = String(globalIdx + 1).padStart(2, "0");
+            const isEven = globalIdx % 2 === 0;
             const safeUrl = toSafeExternalUrl(item.url);
 
             const rowContent = (
@@ -346,21 +394,17 @@ export default function Affiliates({
           })}
         </div>
 
-        {/* Centered Matte Pill CTA matching Works */}
-        {initialItems.length > 4 && (
-          <div className="pt-12 sm:pt-14 flex justify-center">
-            <button
-              type="button"
-              onClick={() => setShowAll((prev) => !prev)}
-              data-magnetic
-              className="pill-cta min-h-[46px] cursor-pointer"
-            >
-              {showAll
-                ? "Show fewer affiliations"
-                : `All affiliations (${initialItems.length})`}
-            </button>
-          </div>
-        )}
+        {/* Editorial Monochrome Pagination */}
+        <Pagination
+          currentPage={safePage}
+          totalPages={totalPages}
+          totalItems={initialItems.length}
+          itemLabel={initialItems.length === 1 ? "affiliation" : "affiliations"}
+          onPageChange={(nextPage) => {
+            hasPaginatedRef.current = true;
+            setPage(nextPage);
+          }}
+        />
       </div>
     </section>
   );

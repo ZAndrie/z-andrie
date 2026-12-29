@@ -7,6 +7,7 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { certificatesData, Certificate } from "@/data/certificates";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
+import Pagination from "@/components/ui/Pagination";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -167,9 +168,6 @@ export default function Certificates({
   const start = page * PER_PAGE;
   const visibleCerts = items.slice(start, start + PER_PAGE);
 
-  const prevPage = () => setPage((p) => (p === 0 ? totalPages - 1 : p - 1));
-  const nextPage = () => setPage((p) => (p === totalPages - 1 ? 0 : p + 1));
-
   return (
     <section
       ref={sectionRef}
@@ -243,34 +241,14 @@ export default function Certificates({
           })}
         </div>
 
-        {/* Bottom Controls: Page Counter + Dual 52px Circular Arrows */}
-        {totalPages > 1 && (
-          <div className="mt-14 pt-6 border-t border-[var(--border)] flex items-center justify-between">
-            <span className="text-[13px] text-[var(--muted)] tabular-nums">
-              Page {String(page + 1).padStart(2, "0")} of{" "}
-              {String(totalPages).padStart(2, "0")}
-            </span>
-
-            <div className="flex items-center gap-3">
-              <button
-                type="button"
-                onClick={prevPage}
-                aria-label="Previous certificates"
-                className="w-[52px] h-[52px] rounded-full border border-[var(--fg)] text-[var(--fg)] flex items-center justify-center text-base hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors cursor-pointer"
-              >
-                ←
-              </button>
-              <button
-                type="button"
-                onClick={nextPage}
-                aria-label="Next certificates"
-                className="w-[52px] h-[52px] rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-[var(--inverse-bg)] flex items-center justify-center text-base hover:opacity-85 transition-opacity cursor-pointer"
-              >
-                →
-              </button>
-            </div>
-          </div>
-        )}
+        {/* Unified Editorial Pagination */}
+        <Pagination
+          currentPage={page + 1}
+          totalPages={totalPages}
+          totalItems={items.length}
+          itemLabel={items.length === 1 ? "record" : "records"}
+          onPageChange={(nextPage) => setPage(nextPage - 1)}
+        />
       </div>
 
       {/* Minimalist Lightbox Modal */}

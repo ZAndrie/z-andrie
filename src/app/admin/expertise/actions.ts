@@ -1,8 +1,20 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
+import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
+
+function revalidateExpertiseCaches() {
+  invalidateOriginCache("expertise");
+  revalidateTag(CACHE_TAGS.expertise, "max");
+  revalidateTag(CACHE_TAGS.portfolio, "max");
+  revalidatePath("/admin/expertise");
+  revalidatePath("/admin");
+  revalidatePath("/expertise");
+  revalidatePath("/resume");
+  revalidatePath("/");
+}
 
 function getGitHubHeaders() {
   const token = process.env.GITHUB_TOKEN;
@@ -130,9 +142,7 @@ export async function createExpertiseItem(data: {
       throw new Error(errData.message || `Failed to commit to GitHub (status: ${updateRes.status})`);
     }
 
-    revalidatePath("/admin/expertise");
-    revalidatePath("/expertise");
-    revalidatePath("/");
+    revalidateExpertiseCaches();
 
     return { success: true, item: newItem };
   } catch (error: any) {
@@ -200,9 +210,7 @@ export async function deleteExpertiseItem(id: string) {
       throw new Error(errData.message || "Failed to update expertise.json on GitHub");
     }
 
-    revalidatePath("/admin/expertise");
-    revalidatePath("/expertise");
-    revalidatePath("/");
+    revalidateExpertiseCaches();
 
     return { success: true };
   } catch (error: any) {
@@ -304,9 +312,7 @@ export async function updateExpertiseItem(id: string, data: {
       throw new Error(errData.message || "Failed to update expertise.json on GitHub");
     }
 
-    revalidatePath("/admin/expertise");
-    revalidatePath("/expertise");
-    revalidatePath("/");
+    revalidateExpertiseCaches();
 
     return { success: true };
   } catch (error: any) {

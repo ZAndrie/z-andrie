@@ -14,6 +14,7 @@ import {
   fetchGitHubBlogPosts,
   fetchGitHubExpertise,
   fetchGitHubAffiliates,
+  fetchGitHubMessages,
 } from "@/lib/github";
 
 import { requireAdminPage } from "@/lib/adminAuth";
@@ -22,19 +23,22 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminDashboard() {
   await requireAdminPage();
-  const [projects, certificates, blogPosts, expertise, affiliates] = await Promise.all([
-    fetchGitHubProjects(),
-    fetchGitHubCertificates(),
-    fetchGitHubBlogPosts(),
-    fetchGitHubExpertise(),
+  const [projects, certificates, blogPosts, expertise, affiliates, messages] = await Promise.all([
+    fetchGitHubProjects(undefined, true, true),
+    fetchGitHubCertificates(undefined, true),
+    fetchGitHubBlogPosts(undefined, true, true),
+    fetchGitHubExpertise(undefined, true),
     fetchGitHubAffiliates(undefined, true, false),
+    fetchGitHubMessages(undefined, true),
   ]);
+
+  const unreadMessages = messages.filter((m) => m.status === "unread").length;
 
   const cards = [
     {
       num: "01",
       title: "Projects",
-      desc: "Manage featured work, showcase entries, and public visibility.",
+      desc: "Create, edit, reorder, hide, or delete featured work and showcase entries.",
       count: String(projects.length).padStart(2, "0"),
       unit: "projects",
       href: "/admin/projects",
@@ -74,7 +78,7 @@ export default async function AdminDashboard() {
     {
       num: "05",
       title: "Devlogs",
-      desc: "Articles, project notes, and published updates.",
+      desc: "Create, edit, publish, draft, or remove articles and cover images.",
       count: String(blogPosts.length).padStart(2, "0"),
       unit: "articles",
       href: "/admin/blog",
@@ -84,11 +88,11 @@ export default async function AdminDashboard() {
     {
       num: "06",
       title: "Messages",
-      desc: "Contact form inquiries forwarded straight to your Gmail inbox.",
-      count: "Live",
-      unit: "Gmail",
+      desc: "Contact form inquiries forwarded to Gmail and tracked in your inbox log.",
+      count: String(messages.length).padStart(2, "0"),
+      unit: unreadMessages > 0 ? `${unreadMessages} unread` : "inquiries",
       href: "/admin/messages",
-      action: "View inbox details",
+      action: "Manage inbox",
       icon: Mail,
     },
   ];
@@ -105,7 +109,8 @@ export default async function AdminDashboard() {
             Portfolio Workspace
           </h1>
           <p className="text-[14px] text-[var(--muted)] leading-[1.7] max-w-xl mt-2">
-            Manage everything shown across your portfolio and resume from one place.
+            Full Create, Read, Update, and Delete management for every section of your portfolio
+            and resume.
           </p>
         </div>
 
@@ -132,7 +137,11 @@ export default async function AdminDashboard() {
               <div>
                 <div className="flex items-center justify-between text-[12px] text-[var(--muted)] mb-6">
                   <span className="font-mono tabular-nums">{card.num}</span>
-                  <Icon size={16} strokeWidth={1.6} className="text-[var(--muted)] group-hover:text-[var(--fg)] transition-colors" />
+                  <Icon
+                    size={16}
+                    strokeWidth={1.6}
+                    className="text-[var(--muted)] group-hover:text-[var(--fg)] transition-colors"
+                  />
                 </div>
 
                 <h2 className="font-display text-[28px] leading-[1.1] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all">

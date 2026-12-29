@@ -2,9 +2,9 @@
 
 import { useState, useRef } from "react";
 import { useRouter } from "next/navigation";
-import { UploadCloud, CheckCircle2, AlertCircle, Loader2 } from "lucide-react";
+import { UploadCloud, CheckCircle2, AlertCircle, Loader2, Trash2 } from "lucide-react";
 import Link from "next/link";
-import { updateProject } from "../actions";
+import { updateProject, deleteProject } from "../actions";
 import { GitHubProject } from "@/lib/github";
 
 const INPUT_CLASS =
@@ -18,11 +18,35 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
   const [imageUrlInput, setImageUrlInput] = useState<string>(project.imageUrl || "");
   const [hidden, setHidden] = useState<boolean>(Boolean(project.hidden));
   const [loading, setLoading] = useState(false);
+  const [deleting, setDeleting] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
     type: "success" | "error";
     text: string;
   } | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleDelete = async () => {
+    const isSynced = project.id.startsWith("gh-");
+    const msg = isSynced
+      ? `Remove "${project.title}" from your public portfolio? (Your GitHub repository itself will remain untouched.)`
+      : `Permanently delete custom project "${project.title}"?`;
+    if (!confirm(msg)) return;
+
+    setDeleting(true);
+    setStatusMessage(null);
+    const res = await deleteProject(project.id, { title: project.title });
+    setDeleting(false);
+
+    if (res.success) {
+      router.push("/admin/projects");
+      router.refresh();
+    } else {
+      setStatusMessage({
+        type: "error",
+        text: res.error || "Could not delete project.",
+      });
+    }
+  };
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const selectedFile = e.target.files?.[0];
@@ -51,6 +75,9 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
       const subtitle = (formData.get("subtitle") as string).trim();
       const projectUrl = (formData.get("projectUrl") as string).trim();
       const githubUrl = (formData.get("githubUrl") as string).trim();
+      const orderRaw = (formData.get("order") as string)?.trim();
+      const parsedOrder = orderRaw ? Number.parseInt(orderRaw, 10) : undefined;
+      const order = Number.isFinite(parsedOrder) ? parsedOrder : undefined;
 
       let fileBase64: string | undefined = undefined;
       let fileName: string | undefined = undefined;
@@ -77,6 +104,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
         imageUrl: imageUrlInput || undefined,
         fileBase64,
         fileName,
+        order,
         hidden,
       });
 
@@ -196,7 +224,7 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
         />
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
         <div className="flex flex-col gap-1.5">
           <label className={LABEL_CLASS}>Live Link</label>
           <input
@@ -214,6 +242,16 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
             type="url"
             defaultValue={project.githubUrl || ""}
             placeholder="https://github.com/…"
+            className={INPUT_CLASS}
+          />
+        </div>
+        <div className="flex flex-col gap-1.5">
+          <label className={LABEL_CLASS}>Display Order</label>
+          <input
+            name="order"
+            type="number"
+            min={1}
+            defaultValue={project.order ?? 1}
             className={INPUT_CLASS}
           />
         </div>
@@ -239,21 +277,33 @@ export default function EditProjectForm({ project }: { project: GitHubProject })
         </label>
       </div>
 
-      <div className="flex items-center justify-end gap-3 pt-4 border-t border-[var(--border)]">
-        <Link
-          href="/admin/projects"
-          className="px-5 py-2.5 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
-        >
-          Cancel
-        </Link>
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border)]">
         <button
-          disabled={loading}
-          type="submit"
-          className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+          type="button"
+          disabled={deleting || loading}
+          onClick={handleDelete}
+          className="px-4 py-2.5 rounded-full border border-red-500/50 text-red-600 dark:text-red-400 hover:bg-red-500/10 text-[13px] inline-flex items-center gap-1.5 disabled:opacity-50 cursor-pointer"
         >
-          {loading && <Loader2 size={14} className="animate-spin" />}
-          <span>{loading ? "Saving…" : "Save changes"}</span>
+          {deleting ? <Loader2 size={14} className="animate-spin" /> : <Trash2 size={14} />}
+          <span>{project.id.startsWith("gh-") ? "Remove from portfolio" : "Delete project"}</span>
         </button>
+
+        <div className="flex items-center gap-3">
+          <Link
+            href="/admin/projects"
+            className="px-5 py-2.5 rounded-full border border-[var(--border)] text-[13px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors"
+          >
+            Cancel
+          </Link>
+          <button
+            disabled={loading || deleting}
+            type="submit"
+            className="px-6 py-2.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[13px] hover:opacity-85 transition-opacity inline-flex items-center gap-2 disabled:opacity-50 cursor-pointer"
+          >
+            {loading && <Loader2 size={14} className="animate-spin" />}
+            <span>{loading ? "Saving…" : "Save changes"}</span>
+          </button>
+        </div>
       </div>
     </form>
   );

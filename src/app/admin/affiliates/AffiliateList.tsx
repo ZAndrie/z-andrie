@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import { deleteAffiliateItem, updateAffiliateItem } from "./actions";
 import type { GitHubAffiliateItem } from "@/lib/github";
@@ -13,8 +13,12 @@ import {
   Check,
   ExternalLink,
   Plus,
+  Search,
 } from "lucide-react";
 import AffiliateForm from "./AffiliateForm";
+import Pagination from "@/components/ui/Pagination";
+
+const ITEMS_PER_PAGE = 8;
 
 const INPUT_CLASS =
   "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
@@ -23,6 +27,8 @@ const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]
 export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateItem[] }) {
   const router = useRouter();
   const [filter, setFilter] = useState<"all" | "active" | "former">("all");
+  const [searchQuery, setSearchQuery] = useState("");
+  const [page, setPage] = useState(1);
   const [showForm, setShowForm] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingItem, setEditingItem] = useState<GitHubAffiliateItem | null>(null);
@@ -69,22 +75,41 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     }
   };
 
-  const filteredItems = items.filter((item) => {
-    if (filter === "all") return true;
-    const isFormer = (item.status || "").toLowerCase() === "former";
-    return filter === "former" ? isFormer : !isFormer;
-  });
+  const filteredItems = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return items.filter((item) => {
+      if (filter !== "all") {
+        const isFormer = (item.status || "").toLowerCase() === "former";
+        if (filter === "former" ? !isFormer : isFormer) return false;
+      }
+      if (!q) return true;
+      return (
+        item.position.toLowerCase().includes(q) ||
+        item.organization.toLowerCase().includes(q) ||
+        item.period.toLowerCase().includes(q) ||
+        (item.description || "").toLowerCase().includes(q)
+      );
+    });
+  }, [items, filter, searchQuery]);
+
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const pageStart = (safePage - 1) * ITEMS_PER_PAGE;
+  const paginatedItems = filteredItems.slice(pageStart, pageStart + ITEMS_PER_PAGE);
 
   return (
     <div className="flex flex-col gap-6">
       {/* Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
         <div className="flex flex-wrap items-center gap-1.5">
           {(["all", "active", "former"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
-              onClick={() => setFilter(tab)}
+              onClick={() => {
+                setFilter(tab);
+                setPage(1);
+              }}
               className={`px-4 py-2 rounded-full text-[12px] capitalize transition-colors cursor-pointer ${
                 filter === tab
                   ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
@@ -96,11 +121,40 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
           ))}
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5">
+          <div className="relative flex-1 sm:w-64">
+            <Search
+              size={14}
+              className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[var(--muted)] pointer-events-none"
+            />
+            <input
+              type="text"
+              value={searchQuery}
+              onChange={(e) => {
+                setSearchQuery(e.target.value);
+                setPage(1);
+              }}
+              placeholder="Search affiliations…"
+              className="w-full pl-9 pr-8 py-2 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors"
+            />
+            {searchQuery && (
+              <button
+                type="button"
+                onClick={() => {
+                  setSearchQuery("");
+                  setPage(1);
+                }}
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-[var(--muted)] hover:text-[var(--fg)] cursor-pointer"
+              >
+                <X size={13} />
+              </button>
+            )}
+          </div>
+
           <button
             type="button"
             onClick={() => setShowForm((v) => !v)}
-            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer ${
+            className={`px-5 py-2 rounded-full text-[13px] inline-flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
               showForm
                 ? "border border-[var(--border-strong)] text-[var(--fg)]"
                 : "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] hover:opacity-85"
@@ -121,24 +175,33 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
       {filteredItems.length === 0 ? (
         <div className="border border-dashed border-[var(--border-strong)] p-12 text-center flex flex-col items-center gap-3">
           <Users size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
-          <h3 className="font-display text-[24px] text-[var(--fg)]">No affiliations yet</h3>
+          <h3 className="font-display text-[24px] text-[var(--fg)]">
+            {items.length === 0 ? "No affiliations yet" : "No matching affiliations"}
+          </h3>
           <p className="text-[13px] text-[var(--muted)] max-w-md leading-relaxed">
-            Click <strong className="text-[var(--fg)]">Add affiliation</strong> above to add your
-            first organization or position.
+            {items.length === 0 ? (
+              <>
+                Click <strong className="text-[var(--fg)]">Add affiliation</strong> above to add
+                your first organization or position.
+              </>
+            ) : (
+              "Try switching filters or clearing your search query."
+            )}
           </p>
         </div>
       ) : (
-        <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
-          {filteredItems.map((item, idx) => (
-            <div
-              key={item.id || idx}
-              className="py-6 flex flex-col md:flex-row md:items-start justify-between gap-4"
-            >
-              <div className="flex-1 min-w-0">
-                <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--muted)] mb-1.5">
-                  <span className="font-mono text-[11px] tabular-nums">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
+        <>
+          <div className="divide-y divide-[var(--border)] border-b border-[var(--border)]">
+            {paginatedItems.map((item, idx) => (
+              <div
+                key={item.id || idx}
+                className="py-6 flex flex-col md:flex-row md:items-start justify-between gap-4"
+              >
+                <div className="flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center gap-2 text-[12px] text-[var(--muted)] mb-1.5">
+                    <span className="font-mono text-[11px] tabular-nums">
+                      {String(pageStart + idx + 1).padStart(2, "0")}
+                    </span>
                   <span>·</span>
                   <span>{item.status || "Active"}</span>
                   <span>·</span>
@@ -205,9 +268,19 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
                   )}
                 </button>
               </div>
-            </div>
-          ))}
-        </div>
+              </div>
+            ))}
+          </div>
+
+          <Pagination
+            currentPage={safePage}
+            totalPages={totalPages}
+            totalItems={filteredItems.length}
+            itemLabel={filteredItems.length === 1 ? "affiliation" : "affiliations"}
+            onPageChange={setPage}
+            compact
+          />
+        </>
       )}
 
       {/* Edit Modal */}

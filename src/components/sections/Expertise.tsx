@@ -4,6 +4,7 @@ import { useState, useRef, useEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import Pagination from "@/components/ui/Pagination";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -165,19 +166,27 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     rawEdu.length + rawExp.length > 0 ? [...rawEdu, ...rawExp] : DEFAULT_MILESTONES;
 
   const [activeSkill, setActiveSkill] = useState(0);
-  const [showAllMilestones, setShowAllMilestones] = useState(false);
+  const [milestonePage, setMilestonePage] = useState(1);
 
   const skillsSectionRef = useRef<HTMLElement>(null);
   const expertiseSectionRef = useRef<HTMLElement>(null);
+  const hasPaginatedMilestonesRef = useRef(false);
 
-  const visibleMilestones = showAllMilestones ? milestones : milestones.slice(0, 4);
+  const milestonesPerPage = 4;
+  const totalMilestonePages = Math.max(1, Math.ceil(milestones.length / milestonesPerPage));
+  const safeMilestonePage = Math.min(milestonePage, totalMilestonePages);
+  const milestoneStartIdx = (safeMilestonePage - 1) * milestonesPerPage;
+  const visibleMilestones = milestones.slice(
+    milestoneStartIdx,
+    milestoneStartIdx + milestonesPerPage
+  );
 
   useEffect(() => {
     const id = window.requestAnimationFrame(() => {
       ScrollTrigger.refresh();
     });
     return () => window.cancelAnimationFrame(id);
-  }, [showAllMilestones]);
+  }, [safeMilestonePage]);
 
   // Scroll choreography for Skills ("How I can help")
   useGSAP(
@@ -443,25 +452,24 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     { scope: expertiseSectionRef, dependencies: [milestones.length] }
   );
 
-  // Smoothly reveal newly expanded milestone rows without re-fading rows 01–04
+  // Smoothly reveal paginated milestone rows and re-bind opposing parallax
   useGSAP(
     () => {
-      if (!showAllMilestones) return;
+      if (!hasPaginatedMilestonesRef.current) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
-        const extraRows = gsap.utils.toArray<HTMLElement>(".gsap-exp-row").slice(4);
-        extraRows.forEach((row, i) => {
+        gsap.utils.toArray<HTMLElement>(".gsap-exp-row").forEach((row, i) => {
           const inner = row.querySelector<HTMLElement>(".gsap-row-inner");
           const rule = row.querySelector<HTMLElement>(".gsap-row-rule");
           if (inner) {
             gsap.fromTo(
               inner,
-              { opacity: 0, y: 20 },
+              { opacity: 0, y: 16 },
               {
                 opacity: 1,
                 y: 0,
-                duration: 0.45,
-                delay: i * 0.04,
+                duration: 0.4,
+                delay: i * 0.035,
                 ease: "power3.out",
                 clearProps: "transform,opacity",
               }
@@ -473,8 +481,8 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
               { scaleX: 0 },
               {
                 scaleX: 1,
-                duration: 0.5,
-                delay: i * 0.04,
+                duration: 0.45,
+                delay: i * 0.035,
                 ease: "power3.out",
                 clearProps: "transform",
               }
@@ -482,8 +490,50 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           }
         });
       });
+
+      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
+        gsap.utils.toArray<HTMLElement>(".gsap-exp-row").forEach((row, idx) => {
+          const isEven = (milestoneStartIdx + idx) % 2 === 0;
+          const numTrack = row.querySelector<HTMLElement>(".gsap-num-track");
+          const titleTrack = row.querySelector<HTMLElement>(".gsap-title-track");
+
+          if (numTrack) {
+            gsap.fromTo(
+              numTrack,
+              { x: isEven ? -24 : 24 },
+              {
+                x: isEven ? 20 : -20,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              }
+            );
+          }
+
+          if (titleTrack) {
+            gsap.fromTo(
+              titleTrack,
+              { x: isEven ? 18 : -18 },
+              {
+                x: isEven ? -14 : 14,
+                ease: "none",
+                scrollTrigger: {
+                  trigger: row,
+                  start: "top bottom",
+                  end: "bottom top",
+                  scrub: true,
+                },
+              }
+            );
+          }
+        });
+      });
     },
-    { scope: expertiseSectionRef, dependencies: [showAllMilestones] }
+    { scope: expertiseSectionRef, dependencies: [safeMilestonePage] }
   );
 
   // Dynamic horizontal accordion grid template (`2fr 1fr 1fr`, `1fr 2fr 1fr`, `1fr 1fr 2fr`)
@@ -585,8 +635,9 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
           {/* Alternating Full-Width Editorial Rows matching Works */}
           <div className="work-list">
             {visibleMilestones.map((item, idx) => {
-              const num = String(idx + 1).padStart(2, "0");
-              const isEven = idx % 2 === 0;
+              const globalIdx = milestoneStartIdx + idx;
+              const num = String(globalIdx + 1).padStart(2, "0");
+              const isEven = globalIdx % 2 === 0;
               const roleLabel =
                 item.roleType ||
                 (item.category === "experience" ? "Work Experience" : "Education");
@@ -663,20 +714,16 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
             })}
           </div>
 
-          {milestones.length > 4 && (
-            <div className="pt-12 sm:pt-14 flex justify-center">
-              <button
-                type="button"
-                onClick={() => setShowAllMilestones((prev) => !prev)}
-                data-magnetic
-                className="pill-cta min-h-[46px] cursor-pointer"
-              >
-                {showAllMilestones
-                  ? "Show fewer records"
-                  : `All records (${milestones.length})`}
-              </button>
-            </div>
-          )}
+          <Pagination
+            currentPage={safeMilestonePage}
+            totalPages={totalMilestonePages}
+            totalItems={milestones.length}
+            itemLabel={milestones.length === 1 ? "record" : "records"}
+            onPageChange={(nextPage) => {
+              hasPaginatedMilestonesRef.current = true;
+              setMilestonePage(nextPage);
+            }}
+          />
         </div>
       </section>
     </>

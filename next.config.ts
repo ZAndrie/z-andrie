@@ -11,10 +11,10 @@ const cspDirectives = [
   "object-src 'none'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://raw.githubusercontent.com https://opengraph.githubassets.com https://avatars.githubusercontent.com https://github.com https://utfs.io https://*.ufs.sh https://images.unsplash.com",
+  "img-src 'self' data: blob: https://raw.githubusercontent.com https://cdn.jsdelivr.net https://opengraph.githubassets.com https://avatars.githubusercontent.com https://github.com https://utfs.io https://*.ufs.sh https://images.unsplash.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://api.uploadthing.com https://*.uploadthing.com https://*.ingest.uploadthing.com https://utfs.io https://*.ufs.sh https://formsubmit.co",
-  "frame-src 'self' blob: https://raw.githubusercontent.com https://utfs.io https://*.ufs.sh",
+  "frame-src 'self' blob: https://raw.githubusercontent.com https://cdn.jsdelivr.net https://utfs.io https://*.ufs.sh",
   ...(isVercel ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
@@ -34,11 +34,22 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  compress: true,
+  poweredByHeader: false,
+  experimental: {
+    optimizePackageImports: ["lucide-react", "framer-motion"],
+  },
   images: {
+    formats: ["image/avif", "image/webp"],
+    minimumCacheTTL: 3600,
     remotePatterns: [
       {
         protocol: "https",
         hostname: "utfs.io",
+      },
+      {
+        protocol: "https",
+        hostname: "**.ufs.sh",
       },
       {
         protocol: "https",
@@ -50,11 +61,19 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: "https",
+        hostname: "cdn.jsdelivr.net",
+      },
+      {
+        protocol: "https",
         hostname: "avatars.githubusercontent.com",
       },
       {
         protocol: "https",
         hostname: "github.com",
+      },
+      {
+        protocol: "https",
+        hostname: "images.unsplash.com",
       },
     ],
   },
@@ -64,12 +83,33 @@ const nextConfig: NextConfig = {
         source: "/(.*)",
         headers: securityHeaders,
       },
+      // Admin, Login & API endpoints must never be cached at CDN or browser edges
       {
-        source: "/((?!api|_next/static|_next/image|favicon.ico).*)",
+        source: "/(admin|login|api)(.*)",
         headers: [
           {
             key: "Cache-Control",
             value: "no-cache, no-store, max-age=0, must-revalidate",
+          },
+        ],
+      },
+      // Static portfolio photography & downloadable assets cached aggressively at edge
+      {
+        source: "/(bg-nature\\.jpg|profile-editorial\\.png|download/.*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      // Public portfolio pages benefit from Vercel Edge CDN + stale-while-revalidate
+      {
+        source: "/((?!admin|login|api|_next/static|_next/image|favicon.ico).*)",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, s-maxage=120, stale-while-revalidate=600",
           },
         ],
       },

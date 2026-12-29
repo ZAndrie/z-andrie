@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
 
-export const revalidate = 60;
+export const revalidate = 120;
 
 export default async function BlogPostPage({
   params,
@@ -24,7 +24,7 @@ export default async function BlogPostPage({
 
   return (
     <div className="min-h-screen bg-transparent text-[var(--fg)] pt-24 sm:pt-28 pb-20 sm:pb-28 px-5 sm:px-6 md:px-12 relative">
-      <div className="max-w-[900px] mx-auto mb-8 sm:mb-10 pb-3 border-b border-[var(--border)] flex items-center justify-between font-mono text-[11px] tracking-[0.16em] uppercase">
+      <div className="max-w-[900px] mx-auto mb-8 sm:mb-10 pb-3 border-b border-[var(--border)] flex items-center justify-between gap-4 font-mono text-[11px] tracking-[0.16em] uppercase">
         <Link
           href="/blog"
           className="min-h-[44px] text-[var(--muted)] hover:text-[var(--fg)] transition-colors inline-flex items-center gap-2"
@@ -32,13 +32,17 @@ export default async function BlogPostPage({
           <span>←</span>
           <span>All Articles</span>
         </Link>
-        <span className="text-[var(--subtle)]">
-          {new Date(post.createdAt).toLocaleDateString("en-US", {
-            year: "numeric",
-            month: "short",
-            day: "numeric",
-          })}
-        </span>
+        <div className="flex items-center gap-3 text-[var(--subtle)]">
+          {post.category && <span className="hidden sm:inline">{post.category}</span>}
+          {post.category && <span className="hidden sm:inline opacity-40">·</span>}
+          <span>
+            {new Date(post.createdAt).toLocaleDateString("en-US", {
+              year: "numeric",
+              month: "short",
+              day: "numeric",
+            })}
+          </span>
+        </div>
       </div>
 
       <article className="max-w-[900px] mx-auto">
@@ -46,9 +50,11 @@ export default async function BlogPostPage({
           <h1 className="font-display text-[32px] sm:text-[56px] md:text-[68px] text-[var(--fg)] leading-[1.02] sm:leading-[0.98] tracking-[-0.02em] mb-5 sm:mb-6 break-words">
             {post.title}
           </h1>
-          <p className="text-[var(--muted)] text-[16px] sm:text-[19px] leading-relaxed max-w-[680px]">
-            {post.excerpt}
-          </p>
+          {post.excerpt && (
+            <p className="text-[var(--muted)] text-[16px] sm:text-[19px] leading-relaxed max-w-[680px]">
+              {post.excerpt}
+            </p>
+          )}
         </header>
 
         {safeCoverImage && (
@@ -57,6 +63,7 @@ export default async function BlogPostPage({
               src={safeCoverImage}
               alt={post.title}
               fill
+              sizes="(max-width: 900px) 100vw, 900px"
               unoptimized={safeCoverImage.startsWith("http")}
               className="object-cover"
               priority

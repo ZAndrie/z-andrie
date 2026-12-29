@@ -1,17 +1,33 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState, useEffect } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
+import Pagination from "@/components/ui/Pagination";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const POSTS_PER_PAGE = 3;
+
 export default function BlogSection({ posts = [] }: { posts?: any[] }) {
   const sectionRef = useRef<HTMLElement>(null);
+  const [page, setPage] = useState(1);
+
+  const totalPages = Math.max(1, Math.ceil(posts.length / POSTS_PER_PAGE));
+  const safePage = Math.min(page, totalPages);
+  const startIdx = (safePage - 1) * POSTS_PER_PAGE;
+  const visiblePosts = posts.slice(startIdx, startIdx + POSTS_PER_PAGE);
+
+  useEffect(() => {
+    const id = window.requestAnimationFrame(() => {
+      ScrollTrigger.refresh();
+    });
+    return () => window.cancelAnimationFrame(id);
+  }, [safePage]);
 
   useGSAP(
     () => {
@@ -150,7 +166,7 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
           </div>
         ) : (
           <div>
-            {posts.slice(0, 3).map((post) => (
+            {visiblePosts.map((post) => (
               <Link
                 key={post.id}
                 href={`/blog/${post.slug}`}
@@ -186,6 +202,14 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
                 />
               </Link>
             ))}
+
+            <Pagination
+              currentPage={safePage}
+              totalPages={totalPages}
+              totalItems={posts.length}
+              itemLabel={posts.length === 1 ? "article" : "articles"}
+              onPageChange={setPage}
+            />
           </div>
         )}
       </div>
