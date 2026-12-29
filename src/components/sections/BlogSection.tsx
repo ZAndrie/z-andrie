@@ -1,11 +1,14 @@
 "use client";
 
-import { useRef, useState, useEffect } from "react";
+import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import Pagination from "@/components/ui/Pagination";
+import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -23,9 +26,15 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
   const startIdx = (safePage - 1) * POSTS_PER_PAGE;
   const visiblePosts = posts.slice(startIdx, startIdx + POSTS_PER_PAGE);
 
+  useIsomorphicLayoutEffect(() => {
+    if (!hasPaginatedRef.current) return;
+    anchorSectionOnPageChange(sectionRef.current, "blog");
+  }, [safePage]);
+
   useEffect(() => {
     if (!hasPaginatedRef.current) return;
     const timer = window.setTimeout(() => {
+      getLenis()?.resize();
       ScrollTrigger.refresh();
     }, 220);
     return () => window.clearTimeout(timer);

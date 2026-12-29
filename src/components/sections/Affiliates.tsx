@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import type { GitHubAffiliateItem } from "@/lib/github";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
+import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -27,9 +30,15 @@ export default function Affiliates({
   const startIdx = (safePage - 1) * perPage;
   const visibleItems = initialItems.slice(startIdx, startIdx + perPage);
 
+  useIsomorphicLayoutEffect(() => {
+    if (!hasPaginatedRef.current) return;
+    anchorSectionOnPageChange(sectionRef.current, "affiliates");
+  }, [safePage]);
+
   useEffect(() => {
     if (!hasPaginatedRef.current) return;
     const timer = window.setTimeout(() => {
+      getLenis()?.resize();
       ScrollTrigger.refresh();
     }, 240);
     return () => window.clearTimeout(timer);

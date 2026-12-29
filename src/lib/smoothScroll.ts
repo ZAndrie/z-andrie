@@ -105,3 +105,40 @@ export function jumpToSection(sectionId: string, duration = 0.45) {
     syncSectionHash(sectionId);
   }
 }
+
+/**
+ * Keeps the viewport anchored inside a paginated section immediately after React
+ * commits a page change (intended for `useLayoutEffect`). Prevents a shorter page
+ * (e.g. Page 2 having 1 row vs Page 1 having 4 rows) from collapsing upward out of
+ * view and dropping the reader into the next section below.
+ */
+export function anchorSectionOnPageChange(
+  sectionEl: HTMLElement | null,
+  sectionId?: string
+) {
+  if (!sectionEl || typeof window === "undefined") return;
+
+  lockScrollSpy(550);
+  instance?.resize();
+
+  const rect = sectionEl.getBoundingClientRect();
+  const sectionTop = rect.top + window.scrollY;
+  const viewportHeight = window.innerHeight;
+
+  const needsReanchor =
+    rect.top < -8 ||
+    rect.top > viewportHeight * 0.6 ||
+    rect.bottom < Math.min(viewportHeight * 0.4, rect.height);
+
+  if (needsReanchor) {
+    const targetY = Math.max(0, Math.round(sectionTop));
+    if (instance) {
+      instance.scrollTo(targetY, { immediate: true, force: true });
+    }
+    window.scrollTo({ top: targetY, behavior: "auto" });
+  }
+
+  if (sectionId) {
+    syncSectionHash(sectionId);
+  }
+}

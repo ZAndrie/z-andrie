@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
+import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -124,10 +127,17 @@ export default function Portfolio({
     return () => window.removeEventListener("mousemove", onMove);
   }, []);
 
+  // Anchor cleanly to the Works section before paint so shorter pages never jump into the next section
+  useIsomorphicLayoutEffect(() => {
+    if (!hasPaginatedRef.current) return;
+    anchorSectionOnPageChange(sectionRef.current, "works");
+  }, [safePage]);
+
   // Defer ScrollTrigger refresh only after an actual page switch so clicks paint immediately
   useEffect(() => {
     if (!hasPaginatedRef.current) return;
     const timer = window.setTimeout(() => {
+      getLenis()?.resize();
       ScrollTrigger.refresh();
     }, 240);
     return () => window.clearTimeout(timer);

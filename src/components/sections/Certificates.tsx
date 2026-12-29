@@ -1,12 +1,15 @@
 "use client";
 
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { certificatesData, Certificate } from "@/data/certificates";
 import Pagination from "@/components/ui/Pagination";
+import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
+
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -24,9 +27,24 @@ export default function Certificates({
   const totalPages = Math.max(1, Math.ceil(items.length / PER_PAGE));
 
   const sectionRef = useRef<HTMLElement>(null);
+  const hasPaginatedRef = useRef(false);
   const [page, setPage] = useState(0);
   const [imageErrors, setImageErrors] = useState<Record<string, boolean>>({});
   const [activeModalCert, setActiveModalCert] = useState<Certificate | null>(null);
+
+  useIsomorphicLayoutEffect(() => {
+    if (!hasPaginatedRef.current) return;
+    anchorSectionOnPageChange(sectionRef.current, "certificates");
+  }, [page]);
+
+  useEffect(() => {
+    if (!hasPaginatedRef.current) return;
+    const timer = window.setTimeout(() => {
+      getLenis()?.resize();
+      ScrollTrigger.refresh();
+    }, 240);
+    return () => window.clearTimeout(timer);
+  }, [page]);
 
   useGSAP(
     () => {
@@ -238,7 +256,10 @@ export default function Certificates({
           totalPages={totalPages}
           totalItems={items.length}
           itemLabel={items.length === 1 ? "record" : "records"}
-          onPageChange={(nextPage) => setPage(nextPage - 1)}
+          onPageChange={(nextPage) => {
+            hasPaginatedRef.current = true;
+            setPage(nextPage - 1);
+          }}
         />
       </div>
 
