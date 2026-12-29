@@ -30,7 +30,7 @@ const SOCIAL_COL = [
 const ARCHIVE_COL = [
   { name: "Resume / CV", href: "/resume" },
   { name: "Affiliates", href: "/#affiliates" },
-  { name: "Credentials Archive", href: "https://github.com/ZAndrie/portfolio-contents/tree/main/certificates" },
+  { name: "Credentials", href: "/certificates" },
   { name: "Selected Works", href: "/works" },
   { name: "Trajectory", href: "/#expertise" },
   { name: "Contact", href: "/#contact" },

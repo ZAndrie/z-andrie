@@ -6,7 +6,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import { certificatesData, Certificate } from "@/data/certificates";
-import { toSafeExternalUrl } from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
 
 if (typeof window !== "undefined") {
@@ -176,16 +175,8 @@ export default function Certificates({
     >
       <div className="max-w-[1160px] mx-auto">
         {/* Editorial Chapter Folio Header */}
-        <div className="relative pb-3 mb-10 sm:mb-14 flex items-center justify-between gap-4 text-[var(--muted)]">
+        <div className="relative pb-3.5 mb-10 sm:mb-14 flex items-baseline justify-between gap-4 text-[var(--muted)]">
           <span className="gsap-cert-head editorial-kicker">06 · Verified Credentials</span>
-          <a
-            href="https://github.com/ZAndrie/portfolio-contents/tree/main/certificates"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="gsap-cert-head editorial-kicker min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
-          >
-            All {items.length} records ↗
-          </a>
           <div
             aria-hidden="true"
             className="gsap-cert-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
@@ -296,19 +287,6 @@ export default function Certificates({
                 className="object-contain"
               />
             </div>
-
-            {toSafeExternalUrl(activeModalCert.repoUrl) && (
-              <div className="flex justify-end">
-                <a
-                  href={toSafeExternalUrl(activeModalCert.repoUrl)!}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-h-[44px] inline-flex items-center text-[13px] text-[var(--fg)] underline underline-offset-4 hover:opacity-70 transition-opacity"
-                >
-                  Open original file on GitHub ↗
-                </a>
-              </div>
-            )}
           </div>
         </div>
       )}
