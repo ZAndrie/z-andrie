@@ -416,8 +416,18 @@ export default function MessageList({
                           {STATUS_LABELS[item.status]}
                         </span>
                         <span>·</span>
-                        <span className="font-mono text-[11px] tabular-nums">
-                          {new Date(item.createdAt).toLocaleString()}
+                        <span
+                          suppressHydrationWarning
+                          className="font-mono text-[11px] tabular-nums"
+                        >
+                          {new Date(item.createdAt).toLocaleString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            hour: "2-digit",
+                            minute: "2-digit",
+                            timeZone: "Asia/Manila",
+                          })}
                         </span>
                       </div>
 

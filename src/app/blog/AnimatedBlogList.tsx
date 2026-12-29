@@ -119,6 +119,7 @@ export default function AnimatedBlogList({ posts }: { posts: any[] }) {
                           year: "numeric",
                           month: "short",
                           day: "numeric",
+                          timeZone: "UTC",
                         })}
                       </span>
                       {post.category && <span>{post.category}</span>}

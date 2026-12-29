@@ -202,6 +202,7 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
                         year: "numeric",
                         month: "short",
                         day: "numeric",
+                        timeZone: "UTC",
                       })}
                     </span>
                     <span className="text-[var(--fg)] inline-block group-hover:translate-x-1 transition-transform duration-300">

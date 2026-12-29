@@ -314,8 +314,16 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
                           </button>
                         </td>
 
-                        <td className="py-3.5 px-4 font-mono text-[12px] text-[var(--muted)] whitespace-nowrap">
-                          {new Date(post.createdAt).toLocaleDateString()}
+                        <td
+                          suppressHydrationWarning
+                          className="py-3.5 px-4 font-mono text-[12px] text-[var(--muted)] whitespace-nowrap"
+                        >
+                          {new Date(post.createdAt).toLocaleDateString("en-US", {
+                            year: "numeric",
+                            month: "short",
+                            day: "numeric",
+                            timeZone: "UTC",
+                          })}
                         </td>
 
                         <td className="py-3.5 px-4 text-right">

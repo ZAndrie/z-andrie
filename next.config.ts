@@ -103,16 +103,9 @@ const nextConfig: NextConfig = {
           },
         ],
       },
-      // Public portfolio pages benefit from Vercel Edge CDN + stale-while-revalidate
-      {
-        source: "/((?!admin|login|api|_next/static|_next/image|favicon.ico).*)",
-        headers: [
-          {
-            key: "Cache-Control",
-            value: "public, s-maxage=120, stale-while-revalidate=600",
-          },
-        ],
-      },
+      // Note: Do NOT override Cache-Control on App Router HTML/RSC routes here —
+      // Next.js ISR (`export const revalidate = 120`) manages deployment-atomic Vercel Edge
+      // caching and sends `max-age=0, must-revalidate` so browsers never load stale chunk HTML.
     ];
   },
 };

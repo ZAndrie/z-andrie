@@ -52,6 +52,7 @@ export default async function BlogPostPage({
               year: "numeric",
               month: "short",
               day: "numeric",
+              timeZone: "UTC",
             })}
           </span>
           <span className="opacity-40">·</span>

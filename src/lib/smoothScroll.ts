@@ -52,7 +52,11 @@ export function syncSectionHash(sectionId: string | null) {
   const targetUrl = !sectionId || sectionId === "home" ? "/" : `/#${sectionId}`;
   const currentUrl = `${window.location.pathname}${window.location.hash}`;
   if (currentUrl !== targetUrl) {
-    window.history.replaceState(null, "", targetUrl);
+    try {
+      window.history.replaceState(window.history.state, "", targetUrl);
+    } catch {
+      // Ignore browser rate-limit or sandbox SecurityError on replaceState
+    }
   }
 }
 

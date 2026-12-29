@@ -217,7 +217,9 @@ export default function Footer() {
 
         {/* Bottom Hairline Legal & Editorial Colophon Bar */}
         <div className="border-t border-[var(--footer-border)] pt-5 sm:pt-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 text-[12px] text-[var(--footer-muted)] pr-14 sm:pr-16">
-          <p>&copy; {new Date().getFullYear()} Z Andrie. All rights reserved.</p>
+          <p suppressHydrationWarning>
+            &copy; {new Date().getFullYear()} Z Andrie. All rights reserved.
+          </p>
 
           <div className="flex flex-wrap items-center gap-x-6 gap-y-1">
             <span className="hidden md:inline font-display italic text-[13px] opacity-80">
