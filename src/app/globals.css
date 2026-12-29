@@ -545,9 +545,36 @@ html.lenis body {
   animation-fill-mode: forwards;
 }
 
+/* GPU-Composited Editorial Menu Pill -> Card Morph (zero width/height layout reflow) */
+.editorial-menu-morph {
+  --menu-pill-w: 92px;
+  --menu-pill-h: 44px;
+  clip-path: inset(
+    0px 0px calc(100% - var(--menu-pill-h)) calc(100% - var(--menu-pill-w)) round 22px
+  );
+  transition: clip-path 340ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: clip-path;
+  contain: layout style;
+}
+
+@media (min-width: 640px) {
+  .editorial-menu-morph {
+    --menu-pill-w: 112px;
+    --menu-pill-h: 46px;
+    clip-path: inset(
+      0px 0px calc(100% - var(--menu-pill-h)) calc(100% - var(--menu-pill-w)) round 23px
+    );
+  }
+}
+
+.editorial-menu-morph[data-open="true"] {
+  clip-path: inset(0px 0px calc(0% + 0px) calc(0% + 0px) round 28px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magnetic-char,
-  .services-accordion {
+  .services-accordion,
+  .editorial-menu-morph {
     transition: none !important;
     transform: none !important;
   }
