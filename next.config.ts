@@ -11,7 +11,7 @@ const cspDirectives = [
   "object-src 'none'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob: https://raw.githubusercontent.com https://cdn.jsdelivr.net https://opengraph.githubassets.com https://avatars.githubusercontent.com https://github.com https://utfs.io https://*.ufs.sh https://images.unsplash.com",
+  "img-src 'self' data: blob: https://raw.githubusercontent.com https://cdn.jsdelivr.net https://opengraph.githubassets.com https://avatars.githubusercontent.com https://github.com https://utfs.io https://*.ufs.sh https://images.unsplash.com https://s.wordpress.com https://*.wp.com",
   "font-src 'self' data: https://fonts.gstatic.com",
   "connect-src 'self' https://api.uploadthing.com https://*.uploadthing.com https://*.ingest.uploadthing.com https://utfs.io https://*.ufs.sh https://formsubmit.co",
   "frame-src 'self' blob: https://raw.githubusercontent.com https://cdn.jsdelivr.net https://utfs.io https://*.ufs.sh",
@@ -74,6 +74,14 @@ const nextConfig: NextConfig = {
       {
         protocol: "https",
         hostname: "images.unsplash.com",
+      },
+      {
+        protocol: "https",
+        hostname: "s.wordpress.com",
+      },
+      {
+        protocol: "https",
+        hostname: "**.wp.com",
       },
     ],
   },

@@ -5,7 +5,12 @@ import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
-import { toSafeExternalUrl } from "@/lib/urlSafety";
+import {
+  buildLiveSitePreviewUrl,
+  getDeployedSiteUrl,
+  getDisplayHost,
+  toSafeExternalUrl,
+} from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
 import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
 
@@ -96,7 +101,11 @@ export default function Portfolio({
   const totalPages = Math.max(1, Math.ceil(allItems.length / perPage));
   const [page, setPage] = useState(1);
   const [hoveredItem, setHoveredItem] = useState<PortfolioItem | null>(null);
+  const [lastPreviewItem, setLastPreviewItem] = useState<PortfolioItem | null>(null);
   const [imgErrorMap, setImgErrorMap] = useState<Record<string, boolean>>({});
+  const [liveErrorMap, setLiveErrorMap] = useState<Record<string, boolean>>({});
+  const [livePreviewHeightMap, setLivePreviewHeightMap] = useState<Record<string, number>>({});
+  const [liveGeneratingMap, setLiveGeneratingMap] = useState<Record<string, boolean>>({});
 
   const sectionRef = useRef<HTMLElement>(null);
   const followerRef = useRef<HTMLDivElement>(null);
@@ -107,6 +116,54 @@ export default function Portfolio({
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * perPage;
   const visibleItems = allItems.slice(startIdx, startIdx + perPage);
+
+  // Preload live website snapshots for visible deployed projects on desktop pointer devices
+  useEffect(() => {
+    if (
+      typeof window === "undefined" ||
+      !window.matchMedia("(hover: hover) and (pointer: fine)").matches
+    ) {
+      return;
+    }
+
+    const timers: number[] = [];
+    for (const item of visibleItems) {
+      const liveUrl = getDeployedSiteUrl(item.projectUrl, item.githubUrl);
+      if (!liveUrl || liveErrorMap[item.id]) continue;
+
+      const preloader = new window.Image();
+      preloader.decoding = "async";
+      preloader.onload = () => {
+        // WordPress mShots serves a 400x300 placeholder GIF while generating a cold snapshot.
+        // Schedule a single silent refresh 5s later with an alternate height parameter.
+        if (preloader.naturalWidth > 0 && preloader.naturalWidth <= 420) {
+          setLiveGeneratingMap((prev) => ({ ...prev, [item.id]: true }));
+          const t = window.setTimeout(() => {
+            const retryHeight = 881;
+            const retryImg = new window.Image();
+            retryImg.onload = () => {
+              if (retryImg.naturalWidth > 420) {
+                setLivePreviewHeightMap((prev) => ({ ...prev, [item.id]: retryHeight }));
+                setLiveGeneratingMap((prev) => ({ ...prev, [item.id]: false }));
+              }
+            };
+            retryImg.src = buildLiveSitePreviewUrl(liveUrl, retryHeight);
+          }, 5000);
+          timers.push(t);
+        } else if (preloader.naturalWidth > 420) {
+          setLiveGeneratingMap((prev) =>
+            prev[item.id] ? { ...prev, [item.id]: false } : prev
+          );
+        }
+      };
+      preloader.src = buildLiveSitePreviewUrl(liveUrl, livePreviewHeightMap[item.id] ?? 880);
+    }
+
+    return () => {
+      timers.forEach((t) => window.clearTimeout(t));
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [safePage, allItems.length]);
 
   // Smooth GSAP cursor follower for the floating hover preview card
   useEffect(() => {
@@ -396,7 +453,21 @@ export default function Portfolio({
     setPage(nextPage);
   };
 
-  const activePreview = hoveredItem;
+  const activePreview = hoveredItem || lastPreviewItem;
+  const isCardVisible = Boolean(hoveredItem);
+  const activeDeployedUrl = activePreview
+    ? getDeployedSiteUrl(activePreview.projectUrl, activePreview.githubUrl)
+    : null;
+  const showLiveSitePreview = Boolean(
+    activePreview &&
+      activeDeployedUrl &&
+      !liveErrorMap[activePreview.id] &&
+      !liveGeneratingMap[activePreview.id]
+  );
+  const activeLivePreviewSrc =
+    activePreview && activeDeployedUrl
+      ? buildLiveSitePreviewUrl(activeDeployedUrl, livePreviewHeightMap[activePreview.id] ?? 880)
+      : null;
   const activeHasImage = Boolean(activePreview?.imageUrl) && !imgErrorMap[activePreview?.id || ""];
   const isGitHubOg = Boolean(activePreview?.imageUrl?.includes("opengraph.githubassets.com"));
 
@@ -410,33 +481,70 @@ export default function Portfolio({
       <div
         ref={followerRef}
         aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[920] -translate-x-1/2 -translate-y-1/2 hidden lg:block w-[320px] xl:w-[360px] aspect-[16/11] overflow-hidden shadow-[0_24px_60px_rgba(0,0,0,0.22)] bg-[var(--bg-elevated)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-          activePreview ? "opacity-100 scale-100" : "opacity-0 scale-0"
+        className={`pointer-events-none fixed top-0 left-0 z-[920] -translate-x-1/2 -translate-y-1/2 hidden lg:flex lg:flex-col w-[356px] xl:w-[404px] overflow-hidden border border-[var(--border-strong)] shadow-[0_24px_60px_rgba(0,0,0,0.24)] bg-[var(--bg-elevated)] transition-[transform,opacity] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+          isCardVisible ? "opacity-100 scale-100" : "opacity-0 scale-0"
         }`}
       >
-        {activePreview && activeHasImage ? (
-          <Image
-            key={activePreview.id}
-            src={activePreview.imageUrl || "/download/Webdesign.jpg"}
-            alt={activePreview.title}
-            fill
-            unoptimized={Boolean(activePreview.imageUrl?.startsWith("http"))}
-            className={`${isGitHubOg ? "object-contain bg-white" : "object-cover"} transition-transform duration-500`}
-            onError={() =>
-              setImgErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
-            }
-          />
-        ) : (
-          <div className="w-full h-full flex items-center justify-center bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-display text-3xl px-6 text-center">
-            {activePreview?.title}
+        {/* Minimal Monochrome Editorial Address Bar for Deployed Live Websites */}
+        {activeDeployedUrl && (
+          <div className="h-[26px] shrink-0 px-3 bg-[var(--bg)] border-b border-[var(--border)] flex items-center justify-between gap-2">
+            <span className="flex items-center gap-1.5 min-w-0">
+              <span className="w-1.5 h-1.5 rounded-full bg-[var(--fg)] shrink-0" />
+              <span className="font-mono text-[10px] tracking-[0.02em] text-[var(--muted)] truncate">
+                {getDisplayHost(activeDeployedUrl)}
+              </span>
+            </span>
+            <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--fg)]/80 shrink-0">
+              Live ↗
+            </span>
           </div>
         )}
 
-        {/* Frosted Center Pill Label */}
-        <div className="absolute inset-0 flex items-center justify-center">
-          <span className="px-5 py-2 rounded-full bg-white/75 backdrop-blur-md text-[#111111] text-[12px] tracking-[-0.01em] shadow-sm">
-            View project
-          </span>
+        <div className="relative w-full aspect-[16/11] bg-[var(--bg-elevated)] overflow-hidden">
+          {activePreview && showLiveSitePreview && activeLivePreviewSrc ? (
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
+              key={activeLivePreviewSrc}
+              src={activeLivePreviewSrc}
+              alt={`${activePreview.title} live website preview`}
+              decoding="async"
+              className="w-full h-full object-cover object-top transition-opacity duration-300"
+              onLoad={(e) => {
+                if (
+                  e.currentTarget.naturalWidth > 0 &&
+                  e.currentTarget.naturalWidth <= 420
+                ) {
+                  setLiveGeneratingMap((prev) => ({ ...prev, [activePreview.id]: true }));
+                }
+              }}
+              onError={() =>
+                setLiveErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
+              }
+            />
+          ) : activePreview && activeHasImage ? (
+            <Image
+              key={activePreview.id}
+              src={activePreview.imageUrl || "/download/Webdesign.jpg"}
+              alt={activePreview.title}
+              fill
+              unoptimized={Boolean(activePreview.imageUrl?.startsWith("http"))}
+              className={`${isGitHubOg ? "object-contain bg-white" : "object-cover"} transition-transform duration-500`}
+              onError={() =>
+                setImgErrorMap((prev) => ({ ...prev, [activePreview.id]: true }))
+              }
+            />
+          ) : (
+            <div className="w-full h-full flex items-center justify-center bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-display text-3xl px-6 text-center">
+              {activePreview?.title}
+            </div>
+          )}
+
+          {/* Subtle Corner Pill (keeps deployed hero typography unobstructed) */}
+          <div className="absolute bottom-2.5 right-2.5">
+            <span className="px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)]/88 backdrop-blur-md text-[var(--inverse-fg)] text-[11px] tracking-[-0.01em] shadow-sm">
+              {activeDeployedUrl ? "Visit live site ↗" : "View project ↗"}
+            </span>
+          </div>
         </div>
       </div>
 
@@ -469,7 +577,10 @@ export default function Portfolio({
                 href={href}
                 target={safeExternal ? "_blank" : undefined}
                 rel={safeExternal ? "noopener noreferrer" : undefined}
-                onMouseEnter={() => setHoveredItem(item)}
+                onMouseEnter={() => {
+                  setHoveredItem(item);
+                  setLastPreviewItem(item);
+                }}
                 onMouseLeave={() => setHoveredItem((curr) => (curr?.id === item.id ? null : curr))}
                 className="gsap-work-row work-row group relative block py-7 sm:py-12 md:py-14 transition-opacity duration-300 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-[var(--fg)]"
               >
