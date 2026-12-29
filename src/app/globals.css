@@ -21,6 +21,8 @@ html[data-theme="light"] {
   --scrollbar-track: #f6f5f2;
   --scrollbar-thumb: rgba(20, 20, 19, 0.34);
   --scrollbar-thumb-hover: #141413;
+  --skeleton-base: rgba(20, 20, 19, 0.085);
+  --skeleton-sheen: rgba(255, 255, 255, 0.65);
 
   /* Legacy aliases for admin / subpage compatibility */
   --color-primary: var(--fg);
@@ -52,6 +54,8 @@ html[data-theme="dark"] {
   --scrollbar-track: #101010;
   --scrollbar-thumb: rgba(243, 242, 238, 0.28);
   --scrollbar-thumb-hover: #f3f2ee;
+  --skeleton-base: rgba(243, 242, 238, 0.08);
+  --skeleton-sheen: rgba(243, 242, 238, 0.17);
 
   /* Legacy aliases */
   --color-primary: var(--fg);
@@ -453,11 +457,74 @@ html.lenis body {
   pointer-events: none;
 }
 
+/* Editorial Monochrome Skeleton Shimmer (GPU-accelerated, restrained print sheen) */
+@keyframes editorial-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes editorial-progress-sweep {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(260%);
+  }
+}
+
+.editorial-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--skeleton-base);
+}
+
+.editorial-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    var(--skeleton-sheen) 50%,
+    transparent 100%
+  );
+  animation: editorial-shimmer 1.2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  animation-delay: var(--skeleton-delay, 0ms);
+  will-change: transform;
+}
+
+.editorial-loading-bar {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--border);
+}
+
+.editorial-loading-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 38%;
+  background-color: var(--fg);
+  animation: editorial-progress-sweep 1.05s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .magnetic-char,
   .services-accordion {
     transition: none !important;
     transform: none !important;
+  }
+
+  .editorial-skeleton::after,
+  .editorial-loading-bar::after {
+    animation: none !important;
+    display: none;
   }
 }
 
