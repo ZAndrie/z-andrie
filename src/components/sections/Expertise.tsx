@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
-import { Plus, Minus, ArrowRight } from "lucide-react";
+import { useState, useRef, useEffect, useLayoutEffect } from "react";
+import { Plus, Minus } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Pagination from "@/components/ui/Pagination";
 import ScrubHeading from "@/components/ui/ScrubHeading";
-import { anchorSectionOnPageChange, getLenis, jumpToSection } from "@/lib/smoothScroll";
+import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
@@ -286,11 +286,6 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
     return () => window.clearTimeout(timer);
   }, [safeMilestonePage]);
 
-  const handleStartProject = useCallback((e: React.MouseEvent<HTMLAnchorElement>) => {
-    e.preventDefault();
-    jumpToSection("contact", 0.45);
-  }, []);
-
   return (
     <>
       {/* ── SECTION 1: 3-COLUMN STUDIO SERVICES GRID (`#skills`) ── */}
@@ -314,49 +309,36 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
             {pillars.map((pillar, idx) => (
               <div
                 key={pillar.id}
-                className="border-t border-[var(--border-strong)] pt-7 flex flex-col justify-between gap-8"
+                className="border-t border-[var(--border-strong)] pt-7 flex flex-col"
               >
-                <div>
-                  <div className="flex items-start justify-between gap-4">
-                    <ServiceObject3D kind={pillar.kind} />
-                    <span className="font-mono text-[11px] text-[var(--subtle)] tabular-nums">
-                      0{idx + 1}
-                    </span>
-                  </div>
-
-                  <h3 className="font-display text-[24px] sm:text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--fg)]">
-                    {pillar.title}
-                  </h3>
-
-                  <p className="text-[14px] sm:text-[15px] leading-[1.68] text-[var(--muted)] mt-3">
-                    {pillar.desc}
-                  </p>
-
-                  <ul className="mt-6 flex flex-col gap-2.5 text-[13px] text-[var(--fg)]/85">
-                    {pillar.bullets.map((bullet, bIdx) => (
-                      <li key={bIdx} className="flex items-start gap-2.5 leading-snug">
-                        <span
-                          aria-hidden="true"
-                          className="font-mono text-[var(--muted)] shrink-0 mt-[1px]"
-                        >
-                          +
-                        </span>
-                        <span>{bullet}</span>
-                      </li>
-                    ))}
-                  </ul>
+                <div className="flex items-start justify-between gap-4">
+                  <ServiceObject3D kind={pillar.kind} />
+                  <span className="font-mono text-[11px] text-[var(--subtle)] tabular-nums">
+                    0{idx + 1}
+                  </span>
                 </div>
 
-                <div className="pt-5 border-t border-[var(--border)]">
-                  <a
-                    href="/#contact"
-                    onClick={handleStartProject}
-                    className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg)] hover:opacity-65 transition-opacity"
-                  >
-                    <span>Start a project</span>
-                    <ArrowRight size={13} />
-                  </a>
-                </div>
+                <h3 className="font-display text-[24px] sm:text-[26px] font-semibold leading-[1.15] tracking-[-0.02em] text-[var(--fg)]">
+                  {pillar.title}
+                </h3>
+
+                <p className="text-[14px] sm:text-[15px] leading-[1.68] text-[var(--muted)] mt-3">
+                  {pillar.desc}
+                </p>
+
+                <ul className="mt-6 flex flex-col gap-2.5 text-[13px] text-[var(--fg)]/85">
+                  {pillar.bullets.map((bullet, bIdx) => (
+                    <li key={bIdx} className="flex items-start gap-2.5 leading-snug">
+                      <span
+                        aria-hidden="true"
+                        className="font-mono text-[var(--muted)] shrink-0 mt-[1px]"
+                      >
+                        +
+                      </span>
+                      <span>{bullet}</span>
+                    </li>
+                  ))}
+                </ul>
               </div>
             ))}
           </div>
