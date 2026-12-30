@@ -1589,3 +1589,64 @@ export async function fetchGitHubMessages(
     return [];
   }
 }
+
+// ==========================================
+// 7. GITHUB CONTRIBUTIONS DOT-MATRIX GRAPH
+// ==========================================
+export interface GitHubContributionDay {
+  date: string;
+  count: number;
+  level: 0 | 1 | 2 | 3 | 4;
+}
+
+export interface GitHubContributionData {
+  username: string;
+  total: number;
+  days: GitHubContributionDay[];
+}
+
+export async function fetchGitHubContributions(
+  customUsername?: string
+): Promise<GitHubContributionData> {
+  const username = customUsername || process.env.GITHUB_USERNAME || "ZAndrie";
+
+  try {
+    const data = await fetchFromOriginPool<{
+      total?: { lastYear?: number };
+      contributions?: Array<{ date?: string; count?: number; level?: number }>;
+    }>(
+      `github-contributions:${username}`,
+      [`https://github-contributions-api.jogruber.de/v4/${encodeURIComponent(username)}?y=last`],
+      async (res) => {
+        const json = await res.json();
+        return json && Array.isArray(json.contributions) ? json : null;
+      },
+      {
+        revalidate: 3600,
+        tags: [CACHE_TAGS.portfolio],
+        timeoutMs: 5000,
+      }
+    );
+
+    if (data && Array.isArray(data.contributions) && data.contributions.length > 0) {
+      const days: GitHubContributionDay[] = data.contributions.map((d) => {
+        const lvl = Math.max(0, Math.min(4, Number(d.level ?? 0))) as 0 | 1 | 2 | 3 | 4;
+        return {
+          date: String(d.date || ""),
+          count: Math.max(0, Number(d.count ?? 0)),
+          level: lvl,
+        };
+      });
+      const total =
+        typeof data.total?.lastYear === "number"
+          ? data.total.lastYear
+          : days.reduce((acc, d) => acc + d.count, 0);
+
+      return { username, total, days };
+    }
+  } catch {
+    // Graceful empty fallback below
+  }
+
+  return { username, total: 0, days: [] };
+}

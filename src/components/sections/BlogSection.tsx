@@ -2,18 +2,18 @@
 
 import { useRef, useState, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import Pagination from "@/components/ui/Pagination";
+import ScrubHeading from "@/components/ui/ScrubHeading";
 import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
-
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 const POSTS_PER_PAGE = 3;
 
 export default function BlogSection({ posts = [] }: { posts?: any[] }) {
@@ -40,194 +40,89 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
     return () => window.clearTimeout(timer);
   }, [safePage]);
 
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".gsap-blog-rule",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.55,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 98%",
-              once: true,
-            },
-          }
-        );
-
-        gsap.fromTo(
-          ".gsap-blog-head",
-          { opacity: 0, y: 10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.42,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 98%",
-              once: true,
-            },
-          }
-        );
-
-        gsap.utils.toArray<HTMLElement>(".gsap-blog-row").forEach((row) => {
-          const title = row.querySelector<HTMLElement>(".gsap-blog-title");
-          const meta = row.querySelector<HTMLElement>(".gsap-blog-meta");
-          const rule = row.querySelector<HTMLElement>(".gsap-blog-row-rule");
-
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: row,
-              start: "top 98%",
-              once: true,
-            },
-          });
-
-          if (title) {
-            tl.fromTo(
-              title,
-              { clipPath: "inset(0 0 100% 0)", y: 24, opacity: 0.25 },
-              {
-                clipPath: "inset(0 0 0% 0)",
-                y: 0,
-                opacity: 1,
-                duration: 0.5,
-                ease: "power3.out",
-                clearProps: "transform,opacity,clipPath",
-              },
-              0
-            );
-          }
-
-          if (meta) {
-            tl.fromTo(
-              meta,
-              { opacity: 0, y: 12 },
-              {
-                opacity: 1,
-                y: 0,
-                duration: 0.45,
-                ease: "power3.out",
-                clearProps: "transform,opacity",
-              },
-              0.05
-            );
-          }
-
-          if (rule) {
-            tl.fromTo(
-              rule,
-              { scaleX: 0 },
-              {
-                scaleX: 1,
-                duration: 0.55,
-                ease: "power3.out",
-                clearProps: "transform",
-              },
-              0.03
-            );
-          }
-        });
-      });
-    },
-    { scope: sectionRef }
-  );
-
   return (
     <section
       ref={sectionRef}
       id="blog"
-      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
+      className="py-20 sm:py-28 md:py-32 px-5 sm:px-8 md:px-14 bg-transparent text-[var(--fg)] border-b border-[var(--border)] relative z-10 overflow-x-clip"
     >
-      <div className="max-w-[1160px] mx-auto">
-        <div className="relative pb-3 flex items-center justify-between gap-4 text-[var(--muted)]">
-          <span className="gsap-blog-head editorial-kicker">07 · Notes &amp; Devlogs</span>
+      <div className="max-w-[1280px] mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 sm:mb-16">
+          <div>
+            <p className="editorial-kicker text-[var(--muted)] mb-2">08 · Notes &amp; Writing</p>
+            <ScrubHeading text="DEVLOGS" className="text-[clamp(2rem,4.4vw,3.75rem)]" />
+          </div>
+
           <Link
             href="/blog"
-            className="gsap-blog-head editorial-kicker min-h-[44px] inline-flex items-center hover:text-[var(--fg)] transition-colors"
+            className="inline-flex items-center gap-1.5 px-5 py-2 rounded-full border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg)] transition-colors self-start sm:self-auto"
           >
-            All articles ↗
+            <span>All articles</span>
+            <ArrowUpRight size={13} />
           </Link>
-          <div
-            aria-hidden="true"
-            className="gsap-blog-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
-          />
         </div>
 
         {posts.length === 0 ? (
-          <div className="gsap-blog-row relative py-14 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
-            <p className="gsap-blog-title font-display text-[30px] sm:text-[36px] leading-tight text-[var(--fg)]">
+          <div className="border-t border-b border-[var(--border)] py-14 flex flex-col sm:flex-row sm:items-baseline justify-between gap-4">
+            <p className="font-display text-[26px] sm:text-[32px] font-semibold text-[var(--fg)]">
               Dispatches coming soon.
             </p>
-            <p className="gsap-blog-meta text-[14px] text-[var(--muted)] max-w-[420px]">
-              Notes on web architecture, typography, and engineering build logs are currently
+            <p className="text-[14px] text-[var(--muted)] max-w-[420px]">
+              Notes on web architecture, interface systems, and engineering build logs are currently
               being drafted.
             </p>
-            <div
-              aria-hidden="true"
-              className="gsap-blog-row-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
-            />
           </div>
         ) : (
-          <div>
-            {visiblePosts.map((post, idx) => {
-              const globalNum = String(startIdx + idx + 1).padStart(2, "0");
-              return (
-                <Link
-                  key={post.id}
-                  href={`/blog/${post.slug}`}
-                  className="gsap-blog-row relative group py-8 sm:py-9 flex flex-col md:flex-row md:items-baseline justify-between gap-3 md:gap-8 transition-opacity hover:opacity-80"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="gsap-blog-meta editorial-kicker text-[10px] text-[var(--subtle)] mb-2 flex items-center gap-2.5">
-                      <span>No. {globalNum}</span>
-                      {post.category && (
-                        <>
-                          <span aria-hidden="true" className="opacity-40">
-                            ·
-                          </span>
-                          <span>{post.category}</span>
-                        </>
+          <>
+            <div className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+              {visiblePosts.map((post, idx) => {
+                const globalNum = String(startIdx + idx + 1).padStart(2, "0");
+                return (
+                  <Link
+                    key={post.id || post.slug}
+                    href={`/blog/${post.slug}`}
+                    className="group py-7 sm:py-8 flex flex-col md:flex-row md:items-baseline justify-between gap-4 md:gap-8 hover:bg-[var(--bg-elevated)]/60 -mx-3 px-3 transition-colors"
+                  >
+                    <div className="min-w-0 flex-1">
+                      <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-2 flex items-center gap-2.5">
+                        <span>No. {globalNum}</span>
+                        {post.category && (
+                          <>
+                            <span aria-hidden="true" className="opacity-40">
+                              ·
+                            </span>
+                            <span>{post.category}</span>
+                          </>
+                        )}
+                      </div>
+                      <h3 className="font-display text-[24px] sm:text-[32px] font-semibold leading-[1.12] tracking-[-0.02em] text-[var(--fg)] group-hover:opacity-75 transition-opacity">
+                        {post.title}
+                      </h3>
+                      {post.excerpt && (
+                        <p className="text-[14px] text-[var(--muted)] mt-2 leading-[1.68] line-clamp-2 max-w-[680px]">
+                          {post.excerpt}
+                        </p>
                       )}
                     </div>
-                    <h3 className="gsap-blog-title font-display text-[30px] sm:text-[40px] leading-[1.08] tracking-[-0.025em] text-[var(--fg)] group-hover:italic transition-all">
-                      {post.title}
-                    </h3>
-                    {post.excerpt && (
-                      <p className="gsap-blog-meta text-[14px] text-[var(--muted)] mt-2.5 leading-[1.68] line-clamp-2 max-w-[680px]">
-                        {post.excerpt}
-                      </p>
-                    )}
-                  </div>
 
-                  <div className="gsap-blog-meta flex items-center gap-6 shrink-0 editorial-kicker text-[var(--muted)]">
-                    <span>
-                      {new Date(post.createdAt).toLocaleDateString("en-US", {
-                        year: "numeric",
-                        month: "short",
-                        day: "numeric",
-                        timeZone: "UTC",
-                      })}
-                    </span>
-                    <span className="text-[var(--fg)] inline-block group-hover:translate-x-1 transition-transform duration-300">
-                      Read ↗
-                    </span>
-                  </div>
-
-                  <div
-                    aria-hidden="true"
-                    className="gsap-blog-row-rule pointer-events-none absolute bottom-0 inset-x-0 h-px bg-[var(--border)] origin-left"
-                  />
-                </Link>
-              );
-            })}
+                    <div className="flex items-center gap-6 shrink-0 font-mono text-[11px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                      <span suppressHydrationWarning>
+                        {new Date(post.createdAt).toLocaleDateString("en-US", {
+                          year: "numeric",
+                          month: "short",
+                          day: "numeric",
+                          timeZone: "UTC",
+                        })}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[var(--fg)] group-hover:translate-x-0.5 transition-transform">
+                        <span>Read</span>
+                        <ArrowUpRight size={13} />
+                      </span>
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
 
             <Pagination
               currentPage={safePage}
@@ -239,7 +134,7 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
                 setPage(nextPage);
               }}
             />
-          </div>
+          </>
         )}
       </div>
     </section>

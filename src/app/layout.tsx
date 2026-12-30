@@ -1,5 +1,10 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, IBM_Plex_Mono, Newsreader } from "next/font/google";
+import {
+  Space_Grotesk,
+  Plus_Jakarta_Sans,
+  JetBrains_Mono,
+  Newsreader,
+} from "next/font/google";
 import "./globals.css";
 import {
   Navbar,
@@ -16,9 +21,24 @@ import { themeInitScript } from "@/lib/theme";
 
 const scrollbarInitScript = `try{var p=location.pathname||"";if(p.indexOf("/admin")!==0&&p.indexOf("/login")!==0){document.documentElement.dataset.customScrollbar="true";}}catch(e){}`;
 
-const inter = Inter({
+const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
-  variable: "--font-inter",
+  weight: ["500", "600", "700"],
+  variable: "--font-studio-display",
+  display: "swap",
+});
+
+const plusJakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-studio-sans",
+  display: "swap",
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ["latin"],
+  weight: ["400", "500"],
+  variable: "--font-studio-mono",
   display: "swap",
 });
 
@@ -30,19 +50,12 @@ const newsreader = Newsreader({
   display: "swap",
 });
 
-const ibmPlexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  weight: ["400", "500"],
-  variable: "--font-ibm-mono",
-  display: "swap",
-});
-
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f7f7f7" },
-    { media: "(prefers-color-scheme: dark)", color: "#111111" },
+    { media: "(prefers-color-scheme: dark)", color: "#0a0a0a" },
+    { media: "(prefers-color-scheme: light)", color: "#f4f3ef" },
   ],
-  colorScheme: "light dark",
+  colorScheme: "dark light",
   width: "device-width",
   initialScale: 1,
 };
@@ -133,9 +146,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      data-theme="light"
+      data-theme="dark"
       suppressHydrationWarning
-      className={`${inter.variable} ${newsreader.variable} ${ibmPlexMono.variable}`}
+      className={`${spaceGrotesk.variable} ${plusJakarta.variable} ${jetbrainsMono.variable} ${newsreader.variable}`}
     >
       <head>
         <script

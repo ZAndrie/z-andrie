@@ -5,6 +5,7 @@ import {
   Expertise,
   Affiliates,
   Certificates,
+  StackSection,
   BlogSection,
   Contact,
 } from "@/components";
@@ -14,27 +15,35 @@ import {
   fetchGitHubAffiliates,
   fetchGitHubCertificates,
   fetchGitHubBlogPosts,
+  fetchGitHubContributions,
 } from "@/lib/github";
 
 export const revalidate = 120;
 
 export default async function Home() {
-  const [projects, expertise, affiliates, certificates, posts] = await Promise.all([
+  const [projects, expertise, affiliates, certificates, posts, contributions] = await Promise.all([
     fetchGitHubProjects(),
     fetchGitHubExpertise(),
     fetchGitHubAffiliates(),
     fetchGitHubCertificates(),
     fetchGitHubBlogPosts(),
+    fetchGitHubContributions(),
   ]);
 
   return (
     <>
       <Hero />
-      <About />
       <Portfolio projects={projects} />
+      <About
+        projectsCount={projects.length}
+        contributionsCount={contributions.total}
+        certificatesCount={certificates.length}
+        affiliatesCount={affiliates.length}
+      />
       <Expertise initialItems={expertise} />
       <Affiliates initialItems={affiliates} />
       <Certificates certificates={certificates} />
+      <StackSection contributions={contributions} />
       <BlogSection posts={posts} />
       <Contact />
     </>

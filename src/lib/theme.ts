@@ -1,16 +1,16 @@
 export type ThemeMode = "light" | "dark";
 
-export const THEME_STORAGE_KEY = "za:theme:v2";
+export const THEME_STORAGE_KEY = "za:theme:v3";
 export const THEME_CHANGE_EVENT = "za:theme-change";
 
 /**
  * Runs synchronously in <head> before first paint.
- * Defaults to the light gallery canvas (#F7F7F7) with dark inverted footer (#1C1C1C).
+ * Defaults to the monochrome dark studio canvas (#0a0a0a), with warm archival paper (#f4f3ef) light mode.
  */
-export const themeInitScript = `(function(){var r=document.documentElement;try{var saved=localStorage.getItem("${THEME_STORAGE_KEY}");var t=(saved==="light"||saved==="dark")?saved:"light";r.dataset.theme=t;r.style.colorScheme=t;}catch(e){r.dataset.theme="light";r.style.colorScheme="light";}})();`;
+export const themeInitScript = `(function(){var r=document.documentElement;try{var saved=localStorage.getItem("${THEME_STORAGE_KEY}");var t=(saved==="light"||saved==="dark")?saved:"dark";r.dataset.theme=t;r.style.colorScheme=t;}catch(e){r.dataset.theme="dark";r.style.colorScheme="dark";}})();`;
 
 export function getStoredTheme(): ThemeMode {
-  if (typeof document === "undefined") return "light";
+  if (typeof document === "undefined") return "dark";
   const attr = document.documentElement.dataset.theme;
   if (attr === "light" || attr === "dark") return attr;
   try {
@@ -19,7 +19,7 @@ export function getStoredTheme(): ThemeMode {
   } catch {
     // ignore storage errors
   }
-  return "light";
+  return "dark";
 }
 
 export function applyTheme(theme: ThemeMode): void {

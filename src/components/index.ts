@@ -5,6 +5,7 @@ export { default as Portfolio } from "./sections/Portfolio";
 export { default as Expertise } from "./sections/Expertise";
 export { default as Affiliates } from "./sections/Affiliates";
 export { default as Certificates } from "./sections/Certificates";
+export { default as StackSection } from "./sections/StackSection";
 export { default as BlogSection } from "./sections/BlogSection";
 export { default as Contact } from "./sections/Contact";
 

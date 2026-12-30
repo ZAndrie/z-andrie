@@ -2,28 +2,124 @@
 
 import { useState, useEffect, useLayoutEffect, useRef } from "react";
 import Image from "next/image";
+import { X, ArrowUpRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { useGSAP } from "@gsap/react";
 import { certificatesData, Certificate } from "@/data/certificates";
 import Pagination from "@/components/ui/Pagination";
+import ScrubHeading from "@/components/ui/ScrubHeading";
 import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
-
-const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 if (typeof window !== "undefined") {
   gsap.registerPlugin(ScrollTrigger);
 }
 
+const useIsomorphicLayoutEffect = typeof window !== "undefined" ? useLayoutEffect : useEffect;
 const PER_PAGE = 3;
+
+function TiltCertCard({
+  item,
+  indexLabel,
+  imageSrc,
+  isExternal,
+  onImageError,
+  onSelect,
+}: {
+  item: Certificate;
+  indexLabel: string;
+  imageSrc: string;
+  isExternal: boolean;
+  onImageError: () => void;
+  onSelect: () => void;
+}) {
+  const cardRef = useRef<HTMLElement>(null);
+  const sheenRef = useRef<HTMLDivElement>(null);
+
+  const handleMove = (e: React.MouseEvent<HTMLElement>) => {
+    const card = cardRef.current;
+    if (!card || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    const rect = card.getBoundingClientRect();
+    const px = (e.clientX - rect.left) / rect.width;
+    const py = (e.clientY - rect.top) / rect.height;
+    const rx = (0.5 - py) * 7;
+    const ry = (px - 0.5) * 9;
+
+    card.style.transform = `perspective(900px) rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(
+      2
+    )}deg) translateY(-2px)`;
+    if (sheenRef.current) {
+      sheenRef.current.style.opacity = "1";
+      sheenRef.current.style.background = `radial-gradient(circle 220px at ${(px * 100).toFixed(
+        1
+      )}% ${(py * 100).toFixed(1)}%, rgba(255,255,255,0.12), transparent 72%)`;
+    }
+  };
+
+  const handleLeave = () => {
+    if (cardRef.current) {
+      cardRef.current.style.transform = "perspective(900px) rotateX(0deg) rotateY(0deg)";
+    }
+    if (sheenRef.current) {
+      sheenRef.current.style.opacity = "0";
+    }
+  };
+
+  return (
+    <article
+      ref={cardRef}
+      onClick={onSelect}
+      onMouseMove={handleMove}
+      onMouseLeave={handleLeave}
+      className="group relative border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col cursor-pointer transition-[transform,border-color] duration-300 ease-out will-change-transform"
+    >
+      {/* Subtle Cursor-Following Radial Sheen */}
+      <div
+        ref={sheenRef}
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-20 opacity-0 transition-opacity duration-300"
+      />
+
+      <div className="relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-subtle)] border-b border-[var(--border)]">
+        <Image
+          src={imageSrc}
+          alt={item.title}
+          fill
+          unoptimized={isExternal}
+          onError={onImageError}
+          className="object-cover grayscale-[18%] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-500 ease-out"
+        />
+      </div>
+
+      <div className="p-5 flex flex-col flex-1 justify-between gap-4">
+        <div>
+          <div className="flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-2">
+            <span>{indexLabel}</span>
+            <span>{item.date || "Verified"}</span>
+          </div>
+
+          <h3 className="font-display text-[20px] font-semibold leading-[1.2] tracking-[-0.02em] text-[var(--fg)] line-clamp-2">
+            {item.title}
+          </h3>
+        </div>
+
+        <div className="pt-3 border-t border-[var(--border)] flex items-center justify-between gap-2 text-[12px] text-[var(--muted)]">
+          <span className="truncate">{item.issuer}</span>
+          <ArrowUpRight
+            size={14}
+            className="shrink-0 text-[var(--fg)]/70 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform"
+          />
+        </div>
+      </div>
+    </article>
+  );
+}
 
 export default function Certificates({
   certificates = [],
 }: {
   certificates?: Certificate[];
 }) {
-  const items =
-    certificates && certificates.length > 0 ? certificates : certificatesData;
+  const items = certificates && certificates.length > 0 ? certificates : certificatesData;
   const totalPages = Math.max(1, Math.ceil(items.length / PER_PAGE));
 
   const sectionRef = useRef<HTMLElement>(null);
@@ -42,136 +138,9 @@ export default function Certificates({
     const timer = window.setTimeout(() => {
       getLenis()?.resize();
       ScrollTrigger.refresh();
-    }, 240);
+    }, 220);
     return () => window.clearTimeout(timer);
   }, [page]);
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        gsap.fromTo(
-          ".gsap-cert-rule",
-          { scaleX: 0 },
-          {
-            scaleX: 1,
-            duration: 0.55,
-            ease: "power3.out",
-            clearProps: "transform",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 98%",
-              once: true,
-            },
-          }
-        );
-
-        gsap.fromTo(
-          ".gsap-cert-head",
-          { opacity: 0, y: 10 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.42,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 98%",
-              once: true,
-            },
-          }
-        );
-      });
-    },
-    { scope: sectionRef }
-  );
-
-  useGSAP(
-    () => {
-      const mm = gsap.matchMedia();
-
-      mm.add("(prefers-reduced-motion: no-preference)", () => {
-        // Snappy gallery aperture wipe reveal on each certificate image frame
-        gsap.fromTo(
-          ".gsap-cert-frame",
-          { clipPath: "inset(100% 0 0 0)" },
-          {
-            clipPath: "inset(0% 0 0 0)",
-            duration: 0.56,
-            stagger: 0.06,
-            ease: "power3.out",
-            clearProps: "clipPath",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 96%",
-              once: true,
-            },
-          }
-        );
-
-        // Text metadata staggered rise
-        gsap.fromTo(
-          ".gsap-cert-copy",
-          { opacity: 0.2, y: 18 },
-          {
-            opacity: 1,
-            y: 0,
-            duration: 0.48,
-            stagger: 0.06,
-            ease: "power3.out",
-            clearProps: "transform,opacity",
-            scrollTrigger: {
-              trigger: sectionRef.current,
-              start: "top 96%",
-              once: true,
-            },
-          }
-        );
-
-        // 1:1 scroll-locked inner-frame photographic vertical parallax
-        gsap.utils.toArray<HTMLElement>(".gsap-cert-parallax").forEach((imgWrap) => {
-          gsap.fromTo(
-            imgWrap,
-            { yPercent: -6 },
-            {
-              yPercent: 6,
-              ease: "none",
-              scrollTrigger: {
-                trigger: imgWrap,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
-        });
-      });
-
-      // Desktop-only 1:1 stepped vertical depth cascade across the 3 gallery columns
-      mm.add("(min-width: 768px) and (prefers-reduced-motion: no-preference)", () => {
-        gsap.utils.toArray<HTMLElement>(".gsap-cert-track").forEach((card, i) => {
-          const fromY = 12 + i * 18;
-          const toY = -(8 + i * 12);
-          gsap.fromTo(
-            card,
-            { y: fromY },
-            {
-              y: toY,
-              ease: "none",
-              scrollTrigger: {
-                trigger: sectionRef.current,
-                start: "top bottom",
-                end: "bottom top",
-                scrub: true,
-              },
-            }
-          );
-        });
-      });
-    },
-    { scope: sectionRef, dependencies: [page] }
-  );
 
   useEffect(() => {
     if (!activeModalCert) return;
@@ -189,68 +158,47 @@ export default function Certificates({
     <section
       ref={sectionRef}
       id="certificates"
-      className="pt-24 pb-16 sm:py-24 md:py-36 px-5 sm:px-6 md:px-14 bg-transparent text-[var(--fg)] relative z-10 overflow-x-clip"
+      className="py-20 sm:py-28 md:py-32 px-5 sm:px-8 md:px-14 bg-transparent text-[var(--fg)] border-b border-[var(--border)] relative z-10 overflow-x-clip"
     >
-      <div className="max-w-[1160px] mx-auto">
-        {/* Editorial Chapter Folio Header */}
-        <div className="relative pb-3.5 mb-10 sm:mb-14 flex items-baseline justify-between gap-4 text-[var(--muted)]">
-          <span className="gsap-cert-head editorial-kicker">06 · Verified Credentials</span>
-          <div
-            aria-hidden="true"
-            className="gsap-cert-rule pointer-events-none absolute bottom-0 inset-x-0 editorial-rule-double origin-left"
-          />
+      <div className="max-w-[1280px] mx-auto">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 sm:mb-16">
+          <div>
+            <p className="editorial-kicker text-[var(--muted)] mb-2">06 · Proof &amp; Honors</p>
+            <ScrubHeading
+              text="CREDENTIALS"
+              className="text-[clamp(2rem,4.4vw,3.75rem)]"
+            />
+          </div>
+          <span className="editorial-kicker text-[var(--muted)]">
+            {String(items.length).padStart(2, "0")} Verified · Click to inspect
+          </span>
         </div>
 
-        {/* Clean Unboxed 3-Column Editorial Exhibition Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-10">
+        {/* 3-Column 3D Tilt Credential Cards */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-7">
           {visibleCerts.map((item, idx) => {
             const globalIndex = start + idx + 1;
             const imageSrc = imageErrors[item.id]
               ? "/download/Development.jpg"
               : item.imageUrl;
-            const isExternal = imageSrc?.startsWith("http");
+            const isExternal = Boolean(imageSrc?.startsWith("http"));
 
             return (
-              <article
+              <TiltCertCard
                 key={item.id || idx}
-                onClick={() => setActiveModalCert(item)}
-                className="gsap-cert-track group cursor-pointer flex flex-col will-change-transform"
-              >
-                <div className="gsap-cert-frame relative w-full aspect-[4/3] overflow-hidden bg-[var(--bg-elevated)] border border-[var(--border)] mb-5">
-                  <div className="gsap-cert-parallax relative w-full h-full scale-[1.14] will-change-transform">
-                    <Image
-                      src={imageSrc}
-                      alt={item.title}
-                      fill
-                      unoptimized={isExternal}
-                      onError={() =>
-                        setImageErrors((prev) => ({ ...prev, [item.id]: true }))
-                      }
-                      className="object-cover grayscale-[20%] group-hover:grayscale-0 group-hover:scale-[1.03] transition-all duration-700 ease-out"
-                    />
-                  </div>
-                </div>
-
-                <div className="gsap-cert-copy">
-                  <div className="flex items-baseline justify-between gap-2 editorial-kicker text-[10px] text-[var(--subtle)] mb-2.5">
-                    <span>Plate {String(globalIndex).padStart(2, "0")}</span>
-                    <span>{item.date || "Verified"}</span>
-                  </div>
-
-                  <h3 className="font-display text-[25px] leading-[1.14] tracking-[-0.02em] text-[var(--fg)] group-hover:italic transition-all line-clamp-2">
-                    {item.title}
-                  </h3>
-
-                  <p className="text-[13px] text-[var(--muted)] mt-2 line-clamp-1">
-                    {item.issuer}
-                  </p>
-                </div>
-              </article>
+                item={item}
+                indexLabel={`Plate ${String(globalIndex).padStart(2, "0")}`}
+                imageSrc={imageSrc}
+                isExternal={isExternal}
+                onImageError={() =>
+                  setImageErrors((prev) => ({ ...prev, [item.id]: true }))
+                }
+                onSelect={() => setActiveModalCert(item)}
+              />
             );
           })}
         </div>
 
-        {/* Unified Editorial Pagination */}
         <Pagination
           currentPage={page + 1}
           totalPages={totalPages}
@@ -263,39 +211,40 @@ export default function Certificates({
         />
       </div>
 
-      {/* Minimalist Lightbox Modal */}
+      {/* Dark-Locked Architectural Lightbox Modal */}
       {activeModalCert && (
         <div
           role="dialog"
           aria-modal="true"
           aria-label={activeModalCert.title}
           onClick={() => setActiveModalCert(null)}
-          className="fixed inset-0 z-[9999] bg-black/75 flex items-center justify-center p-4 sm:p-8"
+          className="fixed inset-0 z-[9999] bg-black/85 flex items-center justify-center p-4 sm:p-8"
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="relative w-full max-w-[780px] max-h-[90dvh] overflow-y-auto bg-[var(--bg)] text-[var(--fg)] p-5 sm:p-8 rounded-[20px] shadow-2xl flex flex-col gap-5"
+            className="relative w-full max-w-[820px] max-h-[90dvh] overflow-y-auto bg-[#0e0e0e] text-[#f2f2f0] border border-white/15 p-5 sm:p-8 shadow-2xl flex flex-col gap-5"
           >
-            <div className="flex items-start justify-between gap-4 pb-4 border-b border-[var(--border)]">
+            <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
               <div className="min-w-0">
-                <h3 className="font-display text-[24px] sm:text-[34px] leading-[1.08] tracking-[-0.02em] break-words">
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8c8c88] mb-1.5">
+                  Verified Credential · {activeModalCert.date}
+                </p>
+                <h3 className="font-display text-[22px] sm:text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] break-words">
                   {activeModalCert.title}
                 </h3>
-                <p className="text-[13px] text-[var(--muted)] mt-1">
-                  {activeModalCert.issuer} · {activeModalCert.date}
-                </p>
+                <p className="text-[13px] text-[#8c8c88] mt-1">{activeModalCert.issuer}</p>
               </div>
               <button
                 type="button"
                 onClick={() => setActiveModalCert(null)}
                 aria-label="Close modal"
-                className="w-11 h-11 rounded-full border border-[var(--border-strong)] flex items-center justify-center text-sm hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors shrink-0 cursor-pointer"
+                className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-[#f2f2f0] hover:bg-[#f2f2f0] hover:text-[#0a0a0a] transition-colors shrink-0 cursor-pointer"
               >
-                ✕
+                <X size={16} />
               </button>
             </div>
 
-            <div className="relative w-full aspect-[4/3] bg-[var(--bg-elevated)] overflow-hidden">
+            <div className="relative w-full aspect-[4/3] bg-[#141414] border border-white/10 overflow-hidden">
               <Image
                 src={
                   imageErrors[activeModalCert.id]
@@ -305,7 +254,7 @@ export default function Certificates({
                 alt={activeModalCert.title}
                 fill
                 unoptimized={activeModalCert.imageUrl?.startsWith("http")}
-                className="object-contain"
+                className="object-contain p-2"
               />
             </div>
           </div>

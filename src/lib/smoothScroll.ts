@@ -10,12 +10,13 @@ let scrollSpyLockUntil = 0;
 
 export const HOME_SECTION_IDS = [
   "home",
-  "about",
   "works",
+  "about",
   "skills",
   "expertise",
   "affiliates",
   "certificates",
+  "stack",
   "blog",
   "contact",
 ] as const;
