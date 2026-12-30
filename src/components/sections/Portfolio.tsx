@@ -3,7 +3,7 @@
 import { useState, useRef, useEffect, useLayoutEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ArrowRight, ArrowUpRight, Plus, Minus, ExternalLink, Code2 } from "lucide-react";
+import { ArrowRight, ArrowUpRight, Plus, Minus, ExternalLink, Code2 } from "lucide-react";
 import {
   buildLiveSitePreviewUrl,
   getDeployedSiteUrl,
@@ -12,7 +12,7 @@ import {
 } from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
 import ScrubHeading from "@/components/ui/ScrubHeading";
-import { anchorSectionOnPageChange, getLenis } from "@/lib/smoothScroll";
+import { anchorSectionOnPageChange, getLenis, scrollToTarget } from "@/lib/smoothScroll";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import gsap from "gsap";
 
@@ -77,17 +77,22 @@ export default function Portfolio({
 }) {
   const allItems: PortfolioItem[] =
     projects && projects.length > 0 ? projects : DEFAULT_FALLBACK_PROJECTS;
+  const count = allItems.length;
 
   const sectionRef = useRef<HTMLElement>(null);
-  const touchStartXRef = useRef<number | null>(null);
+  const desktopRunwayRef = useRef<HTMLDivElement>(null);
+  const cardRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const progressBarRef = useRef<HTMLDivElement>(null);
+  const mobileTrackRef = useRef<HTMLDivElement>(null);
 
-  // Interactive Deck state (Homepage showcase)
+  // Active slide index (synced from desktop vertical scroll OR mobile horizontal scroll)
   const [activeIndex, setActiveIndex] = useState(0);
+  const activeIndexRef = useRef(0);
   const [behindOpen, setBehindOpen] = useState(false);
 
   // Archive Grid state (/works standalone page)
   const perPage = 6;
-  const totalPages = Math.max(1, Math.ceil(allItems.length / perPage));
+  const totalPages = Math.max(1, Math.ceil(count / perPage));
   const [page, setPage] = useState(1);
   const hasPaginatedRef = useRef(false);
 
@@ -97,17 +102,15 @@ export default function Portfolio({
   const [liveHeightMap, setLiveHeightMap] = useState<Record<string, number>>({});
   const [liveGeneratingMap, setLiveGeneratingMap] = useState<Record<string, boolean>>({});
 
-  const safeIndex = activeIndex % allItems.length;
+  const safeIndex = Math.max(0, Math.min(count - 1, activeIndex));
   const activeItem = allItems[safeIndex] || allItems[0];
-  const prevIndex = (safeIndex - 1 + allItems.length) % allItems.length;
-  const nextIndex = (safeIndex + 1) % allItems.length;
 
-  // Preload live deployed screenshots for active & adjacent cards so deck flips feel instant
+  // Preload live deployed screenshots across all visible projects so scroll transitions have 0ms pop-in
   useEffect(() => {
     if (typeof window === "undefined") return;
     const targets = showAllByDefault
       ? allItems.slice((page - 1) * perPage, page * perPage)
-      : [allItems[safeIndex], allItems[nextIndex], allItems[prevIndex]].filter(Boolean);
+      : allItems;
 
     const timers: number[] = [];
 
@@ -142,7 +145,131 @@ export default function Portfolio({
 
     return () => timers.forEach((t) => window.clearTimeout(t));
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [safeIndex, page, showAllByDefault, allItems.length]);
+  }, [page, showAllByDefault, count]);
+
+  // Desktop 1:1 scroll-driven 3D carousel engine (zero React re-renders per scroll pixel!)
+  useEffect(() => {
+    if (showAllByDefault || typeof window === "undefined" || count <= 1) return;
+
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let rafId: number | null = null;
+
+    const applyCarouselFrame = () => {
+      rafId = null;
+      const runway = desktopRunwayRef.current;
+      if (!runway) return;
+      if (window.innerWidth < 1024) return;
+
+      const rect = runway.getBoundingClientRect();
+      const scrollable = Math.max(1, rect.height - window.innerHeight);
+      const progress = Math.max(0, Math.min(1, -rect.top / scrollable));
+      const floatIdx = progress * (count - 1);
+
+      if (progressBarRef.current) {
+        progressBarRef.current.style.transform = `scaleX(${Math.max(
+          1 / count,
+          (floatIdx + 1) / count
+        ).toFixed(4)})`;
+      }
+
+      for (let i = 0; i < count; i++) {
+        const el = cardRefs.current[i];
+        if (!el) continue;
+
+        const delta = i - floatIdx;
+        const abs = Math.abs(delta);
+
+        if (abs > 2.35) {
+          el.style.opacity = "0";
+          el.style.pointerEvents = "none";
+          el.style.visibility = "hidden";
+          continue;
+        }
+
+        el.style.visibility = "visible";
+        const txPct = delta * 54;
+        const tz = reducedMotion ? 0 : -abs * 110;
+        const rotY = reducedMotion ? 0 : Math.max(-20, Math.min(20, -delta * 14));
+        const scale = Math.max(0.74, 1 - abs * 0.13);
+        // Keep the foreground card 100% solid opaque (no ghost bleed-through),
+        // tapering opacity only as cards recede into the side slots.
+        const opacity = abs <= 0.55 ? 1 : Math.max(0, 1 - (abs - 0.55) * 0.95);
+
+        el.style.transform = `translate3d(${txPct.toFixed(2)}%, 0px, ${tz.toFixed(
+          1
+        )}px) rotateY(${rotY.toFixed(2)}deg) scale(${scale.toFixed(4)})`;
+        el.style.opacity = opacity.toFixed(3);
+        el.style.zIndex = String(Math.round(50 - abs * 10));
+        el.style.pointerEvents = abs < 1.35 ? "auto" : "none";
+      }
+
+      const nearest = Math.max(0, Math.min(count - 1, Math.round(floatIdx)));
+      if (nearest !== activeIndexRef.current) {
+        activeIndexRef.current = nearest;
+        setActiveIndex(nearest);
+        setBehindOpen(false);
+      }
+    };
+
+    const scheduleFrame = () => {
+      if (rafId === null) {
+        rafId = window.requestAnimationFrame(applyCarouselFrame);
+      }
+    };
+
+    applyCarouselFrame();
+    window.addEventListener("scroll", scheduleFrame, { passive: true });
+    window.addEventListener("resize", scheduleFrame, { passive: true });
+    return () => {
+      if (rafId !== null) window.cancelAnimationFrame(rafId);
+      window.removeEventListener("scroll", scheduleFrame);
+      window.removeEventListener("resize", scheduleFrame);
+    };
+  }, [showAllByDefault, count]);
+
+  // Smoothly scroll the desktop runway (or mobile horizontal track) when clicking a thumbnail or side card
+  const scrollToProjectIndex = useCallback(
+    (idx: number) => {
+      const clamped = Math.max(0, Math.min(count - 1, idx));
+      setBehindOpen(false);
+
+      if (typeof window !== "undefined" && window.innerWidth >= 1024 && desktopRunwayRef.current) {
+        const runway = desktopRunwayRef.current;
+        const rect = runway.getBoundingClientRect();
+        const runwayTop = rect.top + window.scrollY;
+        const scrollable = Math.max(1, rect.height - window.innerHeight);
+        const targetY =
+          count <= 1 ? runwayTop : runwayTop + (clamped / (count - 1)) * scrollable;
+        scrollToTarget(Math.round(targetY), { duration: 0.48 });
+        return;
+      }
+
+      // Mobile / Tablet: scroll horizontal snap carousel directly to slide
+      const track = mobileTrackRef.current;
+      if (track) {
+        const slide = track.children[clamped] as HTMLElement | undefined;
+        if (slide) {
+          track.scrollTo({ left: slide.offsetLeft, behavior: "smooth" });
+        }
+      }
+      activeIndexRef.current = clamped;
+      setActiveIndex(clamped);
+    },
+    [count]
+  );
+
+  // Mobile horizontal scroll listener syncing active project spec panel
+  const handleMobileTrackScroll = useCallback(() => {
+    const track = mobileTrackRef.current;
+    if (!track || count <= 1) return;
+    const width = track.clientWidth || 1;
+    const idx = Math.max(0, Math.min(count - 1, Math.round(track.scrollLeft / width)));
+    if (idx !== activeIndexRef.current) {
+      activeIndexRef.current = idx;
+      setActiveIndex(idx);
+      setBehindOpen(false);
+    }
+  }, [count]);
 
   useIsomorphicLayoutEffect(() => {
     if (!showAllByDefault || !hasPaginatedRef.current) return;
@@ -157,21 +284,6 @@ export default function Portfolio({
     }, 220);
     return () => window.clearTimeout(timer);
   }, [page, showAllByDefault]);
-
-  const goPrev = useCallback(() => {
-    setBehindOpen(false);
-    setActiveIndex((curr) => (curr - 1 + allItems.length) % allItems.length);
-  }, [allItems.length]);
-
-  const goNext = useCallback(() => {
-    setBehindOpen(false);
-    setActiveIndex((curr) => (curr + 1) % allItems.length);
-  }, [allItems.length]);
-
-  const selectIndex = useCallback((idx: number) => {
-    setBehindOpen(false);
-    setActiveIndex(idx);
-  }, []);
 
   const renderCardMedia = (item: PortfolioItem, compact = false) => {
     const deployedUrl = getDeployedSiteUrl(item.projectUrl, item.githubUrl);
@@ -247,7 +359,7 @@ export default function Portfolio({
               />
             </div>
             <span className="editorial-kicker text-[var(--muted)]">
-              {String(allItems.length).padStart(2, "0")} Shipped
+              {String(count).padStart(2, "0")} Shipped
             </span>
           </div>
 
@@ -256,7 +368,9 @@ export default function Portfolio({
               const globalNum = String(startIdx + idx + 1).padStart(2, "0");
               const deployedUrl = getDeployedSiteUrl(item.projectUrl, item.githubUrl);
               const primaryHref =
-                deployedUrl || toSafeExternalUrl(item.githubUrl) || toSafeExternalUrl(item.projectUrl);
+                deployedUrl ||
+                toSafeExternalUrl(item.githubUrl) ||
+                toSafeExternalUrl(item.projectUrl);
               const githubHref = toSafeExternalUrl(item.githubUrl);
 
               return (
@@ -264,7 +378,6 @@ export default function Portfolio({
                   key={item.id}
                   className="group border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col transition-colors"
                 >
-                  {/* Minimal Monochrome Browser Frame Header */}
                   <div className="h-8 px-3 border-b border-[var(--border)] bg-[var(--bg)] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
                       <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
@@ -328,8 +441,8 @@ export default function Portfolio({
           <Pagination
             currentPage={safePage}
             totalPages={totalPages}
-            totalItems={allItems.length}
-            itemLabel={allItems.length === 1 ? "project" : "projects"}
+            totalItems={count}
+            itemLabel={count === 1 ? "project" : "projects"}
             onPageChange={(nextPage) => {
               hasPaginatedRef.current = true;
               setPage(nextPage);
@@ -340,177 +453,263 @@ export default function Portfolio({
     );
   }
 
-  // ── HOMEPAGE INTERACTIVE 3D FANNED SHOWCASE DECK (`#works`) ──
+  // ── HOMEPAGE SCROLL-DRIVEN 3D CAROUSEL (`#works`) ──
   const activeDeployedUrl = getDeployedSiteUrl(activeItem.projectUrl, activeItem.githubUrl);
   const activeGithubUrl = toSafeExternalUrl(activeItem.githubUrl);
-  const activePrimaryUrl =
-    activeDeployedUrl || activeGithubUrl || toSafeExternalUrl(activeItem.projectUrl);
   const details = buildProjectDetails(activeItem, activeDeployedUrl);
+  // Generous yet snappy scroll runway on desktop (~48vh per project transition)
+  const desktopRunwayVh = 100 + Math.max(0, count - 1) * 48;
 
-  const deckCards: Array<{
-    item: PortfolioItem;
-    index: number;
-    role: "prev" | "front" | "next";
-  }> = [];
+  const renderProjectSpecPanel = () => (
+    <div className="flex flex-col gap-4">
+      <div className="flex items-center justify-between gap-3 pb-3 border-b border-[var(--border)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+        <span className="tabular-nums">
+          Project{" "}
+          <strong className="text-[var(--fg)] font-medium">
+            {String(safeIndex + 1).padStart(2, "0")}
+          </strong>{" "}
+          / {String(count).padStart(2, "0")}
+        </span>
+        <span className="inline-flex items-center gap-1.5 text-[var(--fg)]">
+          <span
+            className={`w-1.5 h-1.5 rounded-full ${
+              activeDeployedUrl ? "bg-[var(--fg)]" : "bg-[var(--muted)]"
+            }`}
+          />
+          {activeDeployedUrl ? "Live deployment" : "Open source"}
+        </span>
+      </div>
 
-  if (allItems.length >= 3) {
-    deckCards.push({ item: allItems[prevIndex], index: prevIndex, role: "prev" });
-    deckCards.push({ item: allItems[nextIndex], index: nextIndex, role: "next" });
-  } else if (allItems.length === 2) {
-    deckCards.push({ item: allItems[nextIndex], index: nextIndex, role: "next" });
-  }
-  deckCards.push({ item: activeItem, index: safeIndex, role: "front" });
+      <div key={activeItem.id} className="transition-opacity duration-200">
+        <h3 className="font-display text-[clamp(1.65rem,2.5vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
+          {activeItem.title}
+        </h3>
+
+        <p className="text-[14px] sm:text-[15px] leading-[1.62] text-[var(--muted)] mt-2.5">
+          {activeItem.subtitle}
+        </p>
+      </div>
+
+      {details.stack.length > 0 && (
+        <div className="flex flex-wrap gap-1.5">
+          {details.stack.map((tag) => (
+            <span
+              key={tag}
+              className="px-2.5 py-1 border border-[var(--border)] bg-[var(--bg-elevated)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--fg)]/85"
+            >
+              {tag}
+            </span>
+          ))}
+        </div>
+      )}
+
+      <div className="flex flex-wrap items-center gap-3 pt-0.5">
+        {activeDeployedUrl && (
+          <a
+            href={activeDeployedUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-studio-primary"
+          >
+            <ExternalLink size={13} />
+            <span>Visit live site</span>
+          </a>
+        )}
+        {activeGithubUrl && (
+          <a
+            href={activeGithubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={activeDeployedUrl ? "btn-studio-ghost" : "btn-studio-primary"}
+          >
+            <Code2 size={13} />
+            <span>Source code</span>
+          </a>
+        )}
+      </div>
+
+      {/* Expandable '+ BEHIND THE BUILD' Accordion */}
+      <div className="border-t border-b border-[var(--border)]">
+        <button
+          type="button"
+          onClick={() => setBehindOpen((v) => !v)}
+          aria-expanded={behindOpen}
+          className="w-full py-3 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg)] hover:opacity-75 transition-opacity cursor-pointer"
+        >
+          <span>Behind the build</span>
+          {behindOpen ? <Minus size={14} /> : <Plus size={14} />}
+        </button>
+
+        {behindOpen && (
+          <dl className="pb-3.5 pt-1 flex flex-col gap-2.5 text-[13px] border-t border-[var(--border)]/60">
+            <div>
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-0.5">
+                Role &amp; Focus
+              </dt>
+              <dd className="text-[var(--fg)]/90 leading-relaxed">{details.role}</dd>
+            </div>
+            <div>
+              <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-0.5">
+                Delivery
+              </dt>
+              <dd className="text-[var(--fg)]/90 leading-relaxed">{details.delivery}</dd>
+            </div>
+          </dl>
+        )}
+      </div>
+    </div>
+  );
 
   return (
     <section
       ref={sectionRef}
       id="works"
-      className="py-20 sm:py-28 md:py-32 px-5 sm:px-8 md:px-14 bg-transparent text-[var(--fg)] border-b border-[var(--border)] relative z-10 overflow-x-clip"
+      className="bg-transparent text-[var(--fg)] border-b border-[var(--border)] relative z-10 overflow-x-clip"
     >
-      <div className="max-w-[1280px] mx-auto">
-        {/* Section Header */}
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-12 sm:mb-16">
-          <div>
-            <p className="editorial-kicker text-[var(--muted)] mb-2">01 · Featured Builds</p>
-            <ScrubHeading
-              text="SELECTED WORK"
-              className="text-[clamp(2rem,4.4vw,3.75rem)]"
-            />
-          </div>
-          <p className="text-[14px] text-[var(--muted)] max-w-[360px] leading-relaxed">
-            Deployed applications and full-stack software systems—browse the deck or open any live
-            build directly.
-          </p>
-        </div>
-
-        {/* 2-Column Interactive Studio Deck (`1.45fr 1fr`) */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start">
-          {/* LEFT: 3D Fanned Browser-Framed Deck + Glass Controls + Thumbnail Strip */}
-          <div className="lg:col-span-7 flex flex-col gap-6">
-            <div
-              tabIndex={0}
-              onKeyDown={(e) => {
-                if (e.key === "ArrowLeft") goPrev();
-                if (e.key === "ArrowRight") goNext();
-              }}
-              onTouchStart={(e) => {
-                touchStartXRef.current = e.touches[0]?.clientX ?? null;
-              }}
-              onTouchEnd={(e) => {
-                if (touchStartXRef.current === null) return;
-                const endX = e.changedTouches[0]?.clientX ?? touchStartXRef.current;
-                const delta = endX - touchStartXRef.current;
-                touchStartXRef.current = null;
-                if (Math.abs(delta) > 45) {
-                  if (delta < 0) goNext();
-                  else goPrev();
-                }
-              }}
-              aria-label="Selected projects showcase deck"
-              className="relative w-full aspect-[16/11] sm:aspect-[16/10.5] flex items-center justify-center focus:outline-none"
-              style={{ perspective: "1500px" }}
-            >
-              {deckCards.map(({ item, index, role }) => {
-                const isFront = role === "front";
-                const deployed = getDeployedSiteUrl(item.projectUrl, item.githubUrl);
-
-                const transformStyle = isFront
-                  ? "translate3d(0, 0, 32px) rotateY(0deg) scale(1)"
-                  : role === "next"
-                  ? "translate3d(10%, 10px, -60px) rotateY(-10deg) scale(0.9)"
-                  : "translate3d(-10%, 10px, -60px) rotateY(10deg) scale(0.9)";
-
-                return (
-                  <div
-                    key={item.id}
-                    onClick={() => {
-                      if (!isFront) {
-                        selectIndex(index);
-                      } else if (activePrimaryUrl) {
-                        window.open(activePrimaryUrl, "_blank", "noopener,noreferrer");
-                      }
-                    }}
-                    style={{
-                      transform: transformStyle,
-                      transformStyle: "preserve-3d",
-                    }}
-                    className={`absolute inset-x-0 sm:inset-x-5 md:inset-x-7 top-0 bottom-0 border bg-[var(--bg-elevated)] flex flex-col overflow-hidden transition-[transform,opacity,border-color] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform cursor-pointer ${
-                      isFront
-                        ? "z-30 opacity-100 border-[var(--border-strong)] shadow-[0_26px_64px_rgba(0,0,0,0.35)]"
-                        : role === "next"
-                        ? "z-20 opacity-45 hover:opacity-70 border-[var(--border)]"
-                        : "z-10 opacity-35 hover:opacity-60 border-[var(--border)]"
-                    }`}
-                  >
-                    {/* Minimal Monochrome Browser Window Top Chrome */}
-                    <div className="h-8 shrink-0 px-3.5 border-b border-[var(--border)] bg-[var(--bg)] flex items-center justify-between gap-2 select-none">
-                      <div className="flex items-center gap-1.5" aria-hidden="true">
-                        <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
-                        <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
-                        <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
-                      </div>
-                      <span className="font-mono text-[10px] tracking-[0.04em] text-[var(--muted)] truncate">
-                        {deployed ? getDisplayHost(deployed) : `github.com/ZAndrie/${item.title.replace(/\s+/g, "-")}`}
-                      </span>
-                      <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--subtle)] shrink-0">
-                        {deployed ? "LIVE" : "REPO"}
-                      </span>
-                    </div>
-
-                    {/* Full-Bleed Live Website / Cover Stage */}
-                    <div className="relative flex-1 bg-[var(--bg-subtle)] overflow-hidden">
-                      {renderCardMedia(item)}
-                    </div>
-                  </div>
-                );
-              })}
+      {/* ── DESKTOP (`>= 1024px`): STICKY SCROLL-DRIVEN 3D CAROUSEL ── */}
+      <div
+        ref={desktopRunwayRef}
+        className="hidden lg:block relative w-full"
+        style={{ height: `${desktopRunwayVh}vh` }}
+      >
+        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pl-20 pr-12 xl:px-16 pt-20 xl:pt-24 pb-6 xl:pb-8 overflow-x-clip">
+          {/* Top Header */}
+          <div className="w-full max-w-[1280px] mx-auto flex items-end justify-between gap-6">
+            <div>
+              <p className="editorial-kicker text-[var(--muted)] mb-1">01 · Featured Builds</p>
+              <ScrubHeading
+                text="SELECTED WORK"
+                className="text-[clamp(1.8rem,3.2vw,3.15rem)]"
+              />
             </div>
 
-            {/* Liquid-Glass Deck Controls + Thumbnail Switcher Strip */}
-            <div className="flex flex-col items-center gap-4 pt-2">
-              {allItems.length > 1 && (
-                <div className="inline-flex items-center gap-2 px-2 py-1.5 rounded-full studio-glass">
-                  <button
-                    type="button"
-                    onClick={goPrev}
-                    aria-label="Previous project"
-                    className="w-9 h-9 rounded-full inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] active:scale-95 transition-colors cursor-pointer"
-                  >
-                    <ArrowLeft size={15} />
-                  </button>
-                  <span className="px-3 font-mono text-[11px] tabular-nums tracking-[0.14em] text-[var(--muted)]">
-                    <strong className="text-[var(--fg)] font-medium">
-                      {String(safeIndex + 1).padStart(2, "0")}
-                    </strong>{" "}
-                    / {String(allItems.length).padStart(2, "0")}
-                  </span>
-                  <button
-                    type="button"
-                    onClick={goNext}
-                    aria-label="Next project"
-                    className="w-9 h-9 rounded-full inline-flex items-center justify-center text-[var(--fg)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] active:scale-95 transition-colors cursor-pointer"
-                  >
-                    <ArrowRight size={15} />
-                  </button>
-                </div>
-              )}
+            <div className="flex items-center gap-6">
+              <span className="font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--muted)]">
+                Scroll to glide ·{" "}
+                <strong className="text-[var(--fg)] font-medium tabular-nums">
+                  {String(safeIndex + 1).padStart(2, "0")} / {String(count).padStart(2, "0")}
+                </strong>
+              </span>
+              <Link
+                href="/works"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg)] transition-colors"
+              >
+                <span>See all ({count})</span>
+                <ArrowRight size={12} />
+              </Link>
+            </div>
+          </div>
 
-              {/* Compact Thumbnail Switcher Strip */}
-              {allItems.length > 1 && (
-                <div className="w-full flex items-center justify-center flex-wrap gap-2">
+          {/* Middle 2-Column Scroll-Synced Carousel Stage */}
+          <div className="w-full max-w-[1280px] mx-auto my-auto grid grid-cols-12 gap-8 xl:gap-12 items-center">
+            {/* LEFT: Clipped & Edge-Faded 3D Horizontal Carousel driven directly by vertical scroll */}
+            <div className="col-span-7 relative">
+              <div
+                aria-label="Scroll-driven project carousel"
+                className="relative w-full h-[min(48vh,400px)] flex items-center justify-center overflow-hidden"
+                style={{
+                  perspective: "1400px",
+                  WebkitMaskImage:
+                    "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
+                  maskImage:
+                    "linear-gradient(to right, transparent 0%, black 7%, black 93%, transparent 100%)",
+                }}
+              >
+                {allItems.map((item, idx) => {
+                  const deployed = getDeployedSiteUrl(item.projectUrl, item.githubUrl);
+                  const openUrl =
+                    deployed ||
+                    toSafeExternalUrl(item.githubUrl) ||
+                    toSafeExternalUrl(item.projectUrl);
+                  const isActive = idx === safeIndex;
+
+                  return (
+                    <div
+                      key={item.id}
+                      ref={(el) => {
+                        cardRefs.current[idx] = el;
+                      }}
+                      onClick={() => {
+                        if (!isActive) {
+                          scrollToProjectIndex(idx);
+                        } else if (openUrl) {
+                          window.open(openUrl, "_blank", "noopener,noreferrer");
+                        }
+                      }}
+                      style={{
+                        width: "min(78%, 545px, 66vh)",
+                        opacity: idx === 0 ? 1 : idx === 1 ? 0.57 : 0,
+                        transform:
+                          idx === 0
+                            ? "translate3d(0%, 0px, 0px) rotateY(0deg) scale(1)"
+                            : idx === 1
+                            ? "translate3d(54%, 0px, -110px) rotateY(-14deg) scale(0.87)"
+                            : "translate3d(108%, 0px, -220px) rotateY(-20deg) scale(0.74)",
+                        zIndex: idx === 0 ? 50 : idx === 1 ? 40 : 10,
+                      }}
+                      className={`absolute aspect-[16/10] border bg-[var(--bg-elevated)] flex flex-col overflow-hidden will-change-[transform,opacity] cursor-pointer ${
+                        isActive
+                          ? "border-[var(--border-strong)] shadow-[0_18px_42px_rgba(0,0,0,0.38)]"
+                          : "border-[var(--border)]"
+                      }`}
+                    >
+                      {/* Minimal Monochrome Studio Window Bar */}
+                      <div className="h-8 shrink-0 px-3.5 border-b border-[var(--border)] bg-[var(--bg)] flex items-center justify-between gap-2 select-none">
+                        <div className="flex items-center gap-1.5" aria-hidden="true">
+                          <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
+                          <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
+                          <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
+                        </div>
+                        <span className="font-mono text-[10px] tracking-[0.04em] text-[var(--muted)] truncate">
+                          {deployed
+                            ? getDisplayHost(deployed)
+                            : `github.com/ZAndrie/${item.title.replace(/\s+/g, "-")}`}
+                        </span>
+                        <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--subtle)] shrink-0">
+                          {deployed ? "LIVE" : "REPO"}
+                        </span>
+                      </div>
+
+                      <div className="relative flex-1 bg-[var(--bg-subtle)] overflow-hidden">
+                        {renderCardMedia(item)}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* RIGHT: Active Project Spec Panel */}
+            <div className="col-span-5 relative z-20">{renderProjectSpecPanel()}</div>
+          </div>
+
+          {/* Bottom Hairline Progress Scrubber + Clickable Thumbnail Strip */}
+          <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-3">
+            {/* Continuous Hairline Carousel Progress Track */}
+            <div className="w-full h-[2px] bg-[var(--border)] overflow-hidden">
+              <div
+                ref={progressBarRef}
+                className="h-full w-full bg-[var(--fg)] origin-left will-change-transform"
+                style={{ transform: `scaleX(${(1 / Math.max(1, count)).toFixed(4)})` }}
+              />
+            </div>
+
+            {count > 1 && (
+              <div className="flex items-center justify-between gap-4">
+                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-0.5">
                   {allItems.map((item, idx) => {
                     const isCurrent = idx === safeIndex;
                     return (
                       <button
                         key={item.id}
                         type="button"
-                        onClick={() => selectIndex(idx)}
-                        aria-label={`Show ${item.title}`}
+                        onClick={() => scrollToProjectIndex(idx)}
+                        aria-label={`Jump to ${item.title}`}
                         title={item.title}
-                        className={`relative w-[68px] sm:w-[78px] aspect-[16/10] overflow-hidden border transition-all duration-200 cursor-pointer ${
+                        className={`relative shrink-0 w-[64px] aspect-[16/10] overflow-hidden border transition-all duration-200 cursor-pointer ${
                           isCurrent
-                            ? "border-[var(--fg)] opacity-100 scale-[1.03]"
-                            : "border-[var(--border)] opacity-45 hover:opacity-85"
+                            ? "border-[var(--fg)] opacity-100"
+                            : "border-[var(--border)] opacity-40 hover:opacity-80"
                         }`}
                       >
                         {renderCardMedia(item, true)}
@@ -518,124 +717,103 @@ export default function Portfolio({
                     );
                   })}
                 </div>
-              )}
-            </div>
-          </div>
 
-          {/* RIGHT: Active Project Spec Panel + Expandable 'Behind the Build' Accordion */}
-          <div className="lg:col-span-5 flex flex-col gap-5 lg:pt-2">
-            <div className="flex items-center justify-between gap-3 pb-4 border-b border-[var(--border)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
-              <span>
-                Project {String(safeIndex + 1).padStart(2, "0")} /{" "}
-                {String(allItems.length).padStart(2, "0")}
-              </span>
-              <span className="inline-flex items-center gap-1.5 text-[var(--fg)]">
-                <span
-                  className={`w-1.5 h-1.5 rounded-full ${
-                    activeDeployedUrl ? "bg-[var(--fg)]" : "bg-[var(--muted)]"
-                  }`}
-                />
-                {activeDeployedUrl ? "Live deployment" : "Open source"}
-              </span>
-            </div>
-
-            <div>
-              <h3 className="font-display text-[clamp(1.85rem,3vw,2.6rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
-                {activeItem.title}
-              </h3>
-
-              <p className="text-[15px] leading-[1.68] text-[var(--muted)] mt-3.5">
-                {activeItem.subtitle}
-              </p>
-            </div>
-
-            {/* Monochrome Tech Tags */}
-            {details.stack.length > 0 && (
-              <div className="flex flex-wrap gap-1.5">
-                {details.stack.map((tag) => (
-                  <span
-                    key={tag}
-                    className="px-2.5 py-1 border border-[var(--border)] bg-[var(--bg-elevated)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--fg)]/85"
-                  >
-                    {tag}
-                  </span>
-                ))}
+                <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--subtle)] shrink-0 pr-14 2xl:pr-0">
+                  Scroll down to advance ↓
+                </span>
               </div>
             )}
-
-            {/* Primary Sharp Action Buttons */}
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              {activeDeployedUrl && (
-                <a
-                  href={activeDeployedUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-studio-primary"
-                >
-                  <ExternalLink size={13} />
-                  <span>Visit live site</span>
-                </a>
-              )}
-              {activeGithubUrl && (
-                <a
-                  href={activeGithubUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={activeDeployedUrl ? "btn-studio-ghost" : "btn-studio-primary"}
-                >
-                  <Code2 size={13} />
-                  <span>Source code</span>
-                </a>
-              )}
-            </div>
-
-            {/* Expandable '+ BEHIND THE BUILD' Studio Accordion */}
-            <div className="mt-2 border-t border-b border-[var(--border)]">
-              <button
-                type="button"
-                onClick={() => setBehindOpen((v) => !v)}
-                aria-expanded={behindOpen}
-                className="w-full py-3.5 flex items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-[0.15em] text-[var(--fg)] hover:opacity-75 transition-opacity cursor-pointer"
-              >
-                <span>Behind the build</span>
-                {behindOpen ? <Minus size={14} /> : <Plus size={14} />}
-              </button>
-
-              {behindOpen && (
-                <dl className="pb-4 pt-1 flex flex-col gap-3.5 text-[13px] border-t border-[var(--border)]/60">
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-1">
-                      Role &amp; Focus
-                    </dt>
-                    <dd className="text-[var(--fg)]/90 leading-relaxed">{details.role}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-1">
-                      Delivery
-                    </dt>
-                    <dd className="text-[var(--fg)]/90 leading-relaxed">{details.delivery}</dd>
-                  </div>
-                  <div>
-                    <dt className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-1">
-                      Overview
-                    </dt>
-                    <dd className="text-[var(--muted)] leading-relaxed">{activeItem.subtitle}</dd>
-                  </div>
-                </dl>
-              )}
-            </div>
           </div>
         </div>
+      </div>
 
-        {/* Bottom Centered Pill CTA ("See all projects") */}
-        <div className="mt-14 flex justify-center">
-          <Link
-            href="/works"
-            className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg)] transition-colors"
+      {/* ── MOBILE & TABLET (`< 1024px`): NATIVE SWIPE-SCROLL SNAP CAROUSEL ── */}
+      <div className="lg:hidden py-20 sm:py-24 px-5 sm:px-8">
+        <div className="max-w-[780px] mx-auto flex flex-col gap-8">
+          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
+            <div>
+              <p className="editorial-kicker text-[var(--muted)] mb-2">01 · Featured Builds</p>
+              <ScrubHeading
+                text="SELECTED WORK"
+                className="text-[clamp(2rem,8vw,3rem)]"
+              />
+            </div>
+            <span className="font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)]">
+              Swipe to explore · {String(safeIndex + 1).padStart(2, "0")} /{" "}
+              {String(count).padStart(2, "0")}
+            </span>
+          </div>
+
+          {/* Horizontal Scroll-Snap Track */}
+          <div
+            ref={mobileTrackRef}
+            onScroll={handleMobileTrackScroll}
+            className="flex overflow-x-auto snap-x snap-mandatory gap-4 no-scrollbar -mx-5 px-5 sm:-mx-8 sm:px-8"
           >
-            <span>See all projects ({allItems.length})</span>
-            <ArrowRight size={13} />
-          </Link>
+            {allItems.map((item) => {
+              const deployed = getDeployedSiteUrl(item.projectUrl, item.githubUrl);
+              const openUrl =
+                deployed ||
+                toSafeExternalUrl(item.githubUrl) ||
+                toSafeExternalUrl(item.projectUrl);
+
+              return (
+                <div
+                  key={item.id}
+                  onClick={() => {
+                    if (openUrl) window.open(openUrl, "_blank", "noopener,noreferrer");
+                  }}
+                  className="snap-center shrink-0 w-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col overflow-hidden cursor-pointer"
+                >
+                  <div className="h-8 px-3 border-b border-[var(--border)] bg-[var(--bg)] flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5" aria-hidden="true">
+                      <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
+                      <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
+                      <span className="w-2 h-2 rounded-full border border-[var(--border-strong)]" />
+                    </div>
+                    <span className="font-mono text-[10px] text-[var(--muted)] truncate">
+                      {deployed ? getDisplayHost(deployed) : item.title}
+                    </span>
+                    <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--subtle)]">
+                      {deployed ? "LIVE" : "REPO"}
+                    </span>
+                  </div>
+                  <div className="relative w-full aspect-[16/10] bg-[var(--bg-subtle)] overflow-hidden">
+                    {renderCardMedia(item)}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Clickable Dots Strip */}
+          {count > 1 && (
+            <div className="flex items-center justify-center gap-2">
+              {allItems.map((item, idx) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => scrollToProjectIndex(idx)}
+                  aria-label={`Show ${item.title}`}
+                  className={`h-1.5 rounded-full transition-all duration-200 cursor-pointer ${
+                    idx === safeIndex ? "w-7 bg-[var(--fg)]" : "w-1.5 bg-[var(--border-strong)]"
+                  }`}
+                />
+              ))}
+            </div>
+          )}
+
+          {renderProjectSpecPanel()}
+
+          <div className="pt-2 flex justify-center">
+            <Link
+              href="/works"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-full border border-[var(--border-strong)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg)] transition-colors"
+            >
+              <span>See all projects ({count})</span>
+              <ArrowRight size={13} />
+            </Link>
+          </div>
         </div>
       </div>
     </section>
