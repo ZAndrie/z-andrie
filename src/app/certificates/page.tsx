@@ -8,7 +8,7 @@ export default async function CertificatesPage() {
 
   return (
     <>
-      <Certificates certificates={certificates} />
+      <Certificates certificates={certificates} showAllByDefault />
     </>
   );
 }
