@@ -167,9 +167,9 @@ export default function About({
             </p>
 
             <p className="text-[15px] sm:text-[16px] leading-[1.75] text-[var(--muted)] max-w-[64ch]">
-              Based in Digos City, Philippines. I&apos;m currently pursuing a BS in Information
-              Technology and serving as an IT Laboratory Student Assistant at Cor Jesu College,
-              building web platforms, POS workflows, booking systems, and personal finance tools.
+              Based in Digos City, Philippines. A BS in Information Technology student and working
+              as a Student Assistant at Cor Jesu College. Meanwhile, building web platforms, POS
+              workflows, booking systems, personal finance tools, and more.
             </p>
 
             <dl className="pt-6 border-t border-[var(--border)] grid grid-cols-2 sm:grid-cols-3 gap-x-8 gap-y-4">
