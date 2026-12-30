@@ -150,7 +150,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
       )}
 
       {viewMode === "table" ? (
-        <div className="border border-[var(--border)] overflow-hidden">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -166,7 +166,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
                 {paginatedCerts.map((c) => (
                   <tr key={c.id} className="hover:bg-[var(--bg-elevated)]/60 transition-colors">
                     <td className="py-3.5 px-4">
-                      <div className="w-14 h-10 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
+                      <div className="w-14 h-10 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
                         {c.imageUrl?.includes("type=pdf") ? (
                           <div className="w-full h-full flex items-center justify-center text-[var(--muted)]">
                             <FileText size={16} />
@@ -233,9 +233,9 @@ export default function CertificateList({ certificates }: { certificates: any[] 
           {paginatedCerts.map((c) => (
             <div
               key={c.id}
-              className="border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col gap-4 transition-colors"
+              className="rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5 flex flex-col gap-4 transition-colors"
             >
-              <div className="w-full h-40 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden relative">
+              <div className="w-full h-40 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden relative">
                 {c.imageUrl?.includes("type=pdf") ? (
                   <iframe
                     src={`${c.imageUrl}#toolbar=0&navpanes=0&scrollbar=0`}
@@ -309,7 +309,7 @@ export default function CertificateList({ certificates }: { certificates: any[] 
       )}
 
       {filteredCerts.length === 0 && (
-        <div className="py-14 text-center border border-dashed border-[var(--border-strong)] flex flex-col items-center gap-2">
+        <div className="py-14 rounded-2xl text-center border border-dashed border-[var(--border-strong)] bg-[var(--surface)] flex flex-col items-center gap-2">
           <Award size={22} strokeWidth={1.5} className="text-[var(--muted)]" />
           <p className="font-display text-[22px] text-[var(--fg)]">No matching credentials</p>
           {searchQuery && (

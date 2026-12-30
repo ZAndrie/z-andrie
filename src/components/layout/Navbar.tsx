@@ -162,7 +162,7 @@ export default function Navbar() {
           <Link
             href={isResumePage ? "/" : "/resume"}
             prefetch
-            className="pointer-events-auto min-h-[38px] px-3.5 inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--muted)] hover:text-[var(--fg)] border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)]/60 transition-colors"
+            className="pointer-events-auto min-h-[38px] px-4 rounded-full inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.14em] text-[var(--fg)] border border-[var(--border-strong)] bg-[var(--surface)]/80 backdrop-blur-sm hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] hover:border-[var(--inverse-bg)] transition-colors"
           >
             <span>{isResumePage ? "← Portfolio" : "CV / Resume"}</span>
             {!isResumePage && <span aria-hidden="true">↗</span>}

@@ -376,7 +376,7 @@ export default function Portfolio({
               return (
                 <article
                   key={item.id}
-                  className="group border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col transition-colors"
+                  className="group rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] flex flex-col overflow-hidden transition-colors"
                 >
                   <div className="h-8 px-3 border-b border-[var(--border)] bg-[var(--bg)] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5" aria-hidden="true">
@@ -495,7 +495,7 @@ export default function Portfolio({
           {details.stack.map((tag) => (
             <span
               key={tag}
-              className="px-2.5 py-1 border border-[var(--border)] bg-[var(--bg-elevated)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--fg)]/85"
+              className="px-2.5 py-1 rounded-lg border border-[var(--border)] bg-[var(--surface)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--fg)]/85"
             >
               {tag}
             </span>
@@ -647,7 +647,7 @@ export default function Portfolio({
                             : "translate3d(108%, 0px, -220px) rotateY(-20deg) scale(0.74)",
                         zIndex: idx === 0 ? 50 : idx === 1 ? 40 : 10,
                       }}
-                      className={`absolute aspect-[16/10] border bg-[var(--bg-elevated)] flex flex-col overflow-hidden will-change-[transform,opacity] cursor-pointer ${
+                      className={`absolute aspect-[16/10] rounded-2xl border bg-[var(--surface)] flex flex-col overflow-hidden will-change-[transform,opacity] cursor-pointer ${
                         isActive
                           ? "border-[var(--border-strong)] shadow-[0_18px_42px_rgba(0,0,0,0.38)]"
                           : "border-[var(--border)]"
@@ -686,7 +686,7 @@ export default function Portfolio({
           {/* Bottom Hairline Progress Scrubber + Clickable Thumbnail Strip */}
           <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-3">
             {/* Continuous Hairline Carousel Progress Track */}
-            <div className="w-full h-[2px] bg-[var(--border)] overflow-hidden">
+            <div className="w-full h-[2px] rounded-full bg-[var(--border)] overflow-hidden">
               <div
                 ref={progressBarRef}
                 className="h-full w-full bg-[var(--fg)] origin-left will-change-transform"
@@ -706,7 +706,7 @@ export default function Portfolio({
                         onClick={() => scrollToProjectIndex(idx)}
                         aria-label={`Jump to ${item.title}`}
                         title={item.title}
-                        className={`relative shrink-0 w-[64px] aspect-[16/10] overflow-hidden border transition-all duration-200 cursor-pointer ${
+                        className={`relative shrink-0 w-[64px] aspect-[16/10] rounded-lg overflow-hidden border transition-all duration-200 cursor-pointer ${
                           isCurrent
                             ? "border-[var(--fg)] opacity-100"
                             : "border-[var(--border)] opacity-40 hover:opacity-80"
@@ -763,7 +763,7 @@ export default function Portfolio({
                   onClick={() => {
                     if (openUrl) window.open(openUrl, "_blank", "noopener,noreferrer");
                   }}
-                  className="snap-center shrink-0 w-full border border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col overflow-hidden cursor-pointer"
+                  className="snap-center shrink-0 w-full rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] flex flex-col overflow-hidden cursor-pointer"
                 >
                   <div className="h-8 px-3 border-b border-[var(--border)] bg-[var(--bg)] flex items-center justify-between gap-2">
                     <div className="flex items-center gap-1.5" aria-hidden="true">

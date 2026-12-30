@@ -151,7 +151,7 @@ function AdminToastCard({
       onMouseLeave={handleResume}
       onFocus={handlePause}
       onBlur={handleResume}
-      className={`pointer-events-auto relative overflow-hidden border shadow-[0_14px_34px_rgba(0,0,0,0.16)] transition-[opacity,transform] duration-200 ease-out ${surfaceClass} ${
+      className={`pointer-events-auto relative rounded-2xl overflow-hidden border shadow-[0_14px_34px_rgba(0,0,0,0.16)] transition-[opacity,transform] duration-200 ease-out ${surfaceClass} ${
         closing ? "opacity-0 translate-y-1.5 scale-[0.98]" : "admin-toast-enter"
       }`}
     >

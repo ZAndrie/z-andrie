@@ -37,7 +37,7 @@ export default function AppErrorBoundary({
 
   return (
     <div className="min-h-[75vh] flex items-center justify-center px-6 py-24 bg-[var(--bg)] text-[var(--fg)]">
-      <div className="max-w-md w-full border border-[var(--border)] bg-[var(--bg)] p-8 sm:p-10 text-center flex flex-col items-center gap-4">
+      <div className="max-w-md w-full rounded-[22px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-8 sm:p-10 text-center flex flex-col items-center gap-4">
         <p className="editorial-kicker text-[var(--muted)]">Notice</p>
         <h1 className="font-display text-[32px] leading-[1.08] tracking-[-0.02em] text-[var(--fg)]">
           Something interrupted <span className="italic">this view.</span>

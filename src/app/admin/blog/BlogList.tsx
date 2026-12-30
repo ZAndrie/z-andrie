@@ -214,10 +214,10 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
 
         {feedback && (
           <div
-            className={`p-3.5 border text-[13px] flex items-center justify-between gap-3 ${
+            className={`p-3.5 rounded-xl border text-[13px] flex items-center justify-between gap-3 ${
               feedback.type === "error"
-                ? "border-red-500/60 text-red-600 dark:text-red-400 bg-[var(--bg-elevated)]"
-                : "border-[var(--border-strong)] text-[var(--fg)] bg-[var(--bg-elevated)]"
+                ? "border-red-500/60 text-red-600 dark:text-red-400 bg-[var(--surface)]"
+                : "border-[var(--border-strong)] text-[var(--fg)] bg-[var(--surface)]"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -241,7 +241,7 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
       </div>
 
       {filteredPosts.length === 0 ? (
-        <div className="border border-dashed border-[var(--border-strong)] p-14 flex flex-col items-center justify-center text-center gap-3">
+        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-14 flex flex-col items-center justify-center text-center gap-3">
           <FileText size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
           <h3 className="font-display text-[24px] text-[var(--fg)]">
             {posts.length === 0 ? "No articles yet" : "No matching articles"}
@@ -254,7 +254,7 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
         </div>
       ) : (
         <>
-          <div className="border border-[var(--border)] overflow-hidden">
+          <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
@@ -280,7 +280,7 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
                         }`}
                       >
                         <td className="py-3.5 px-4">
-                          <div className="w-16 h-10 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0 flex items-center justify-center">
+                          <div className="w-16 h-10 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0 flex items-center justify-center">
                             {safeCover ? (
                               /* eslint-disable-next-line @next/next/no-img-element */
                               <img

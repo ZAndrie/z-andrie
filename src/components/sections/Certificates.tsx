@@ -70,7 +70,7 @@ function TiltCertCard({
       onClick={onSelect}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
-      className="group relative border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col cursor-pointer transition-[transform,border-color] duration-300 ease-out will-change-transform"
+      className="group relative rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] flex flex-col overflow-hidden cursor-pointer transition-[transform,border-color] duration-300 ease-out will-change-transform"
     >
       <div
         ref={sheenRef}
@@ -315,7 +315,7 @@ export default function Certificates({
       >
         <div
           onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-[820px] max-h-[90dvh] overflow-y-auto bg-[#0e0e0e] text-[#f2f2f0] border border-white/15 p-5 sm:p-8 shadow-2xl flex flex-col gap-5"
+          className="relative w-full max-w-[820px] max-h-[90dvh] overflow-y-auto rounded-[22px] bg-[#0e0e0e] text-[#f2f2f0] border border-white/15 p-5 sm:p-8 shadow-2xl flex flex-col gap-5"
         >
           <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
             <div className="min-w-0">
@@ -337,7 +337,7 @@ export default function Certificates({
             </button>
           </div>
 
-          <div className="relative w-full aspect-[4/3] bg-[#141414] border border-white/10 overflow-hidden">
+          <div className="relative w-full aspect-[4/3] rounded-xl bg-[#141414] border border-white/10 overflow-hidden">
             <Image
               src={getCertImage(activeModalCert)}
               alt={activeModalCert.title}
@@ -493,7 +493,7 @@ export default function Certificates({
                           : "translate3d(148%, 0px, -230px) rotateY(-24deg) scale(0.74)",
                       zIndex: idx === 0 ? 50 : idx === 1 ? 40 : idx === 2 ? 30 : 10,
                     }}
-                    className={`group absolute aspect-[4/3] border bg-[var(--bg-elevated)] overflow-hidden will-change-[transform,opacity] cursor-pointer ${
+                    className={`group absolute aspect-[4/3] rounded-2xl border bg-[var(--surface)] overflow-hidden will-change-[transform,opacity] cursor-pointer ${
                       isActive
                         ? "border-[var(--border-strong)] shadow-[0_22px_50px_rgba(0,0,0,0.42)]"
                         : "border-[var(--border)]"
@@ -551,7 +551,7 @@ export default function Certificates({
 
           {/* Bottom Hairline Progress Track + Clickable Micro-Thumbnails */}
           <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-3">
-            <div className="w-full h-[2px] bg-[var(--border)] overflow-hidden">
+            <div className="w-full h-[2px] rounded-full bg-[var(--border)] overflow-hidden">
               <div
                 ref={progressBarRef}
                 className="h-full w-full bg-[var(--fg)] origin-left will-change-transform"
@@ -574,7 +574,7 @@ export default function Certificates({
                         onClick={() => scrollToCertIndex(idx)}
                         aria-label={`Jump to ${item.title}`}
                         title={item.title}
-                        className={`relative shrink-0 w-[56px] aspect-[4/3] overflow-hidden border transition-all duration-200 cursor-pointer ${
+                        className={`relative shrink-0 w-[56px] aspect-[4/3] rounded-lg overflow-hidden border transition-all duration-200 cursor-pointer ${
                           isCurrent
                             ? "border-[var(--fg)] opacity-100"
                             : "border-[var(--border)] opacity-40 hover:opacity-80"
@@ -631,7 +631,7 @@ export default function Certificates({
                 <article
                   key={item.id || idx}
                   onClick={() => setActiveModalCert(item)}
-                  className="snap-center shrink-0 w-[86%] sm:w-[74%] border border-[var(--border-strong)] bg-[var(--bg-elevated)] flex flex-col overflow-hidden cursor-pointer"
+                  className="snap-center shrink-0 w-[86%] sm:w-[74%] rounded-2xl border border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] flex flex-col overflow-hidden cursor-pointer"
                 >
                   <div className="relative w-full aspect-[4/3] bg-[var(--bg-subtle)] border-b border-[var(--border)] overflow-hidden">
                     <Image

@@ -32,7 +32,7 @@ export default function ClassicEditor({ value, onChange }: ClassicEditorProps) {
 
   if (!mounted) {
     return (
-      <div className="h-[480px] bg-neutral-50 border border-neutral-200 animate-pulse" />
+      <div className="h-[480px] rounded-xl bg-neutral-50 border border-neutral-200 animate-pulse" />
     );
   }
 

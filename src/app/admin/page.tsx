@@ -132,7 +132,7 @@ export default async function AdminDashboard() {
             <Link
               key={card.num}
               href={card.href}
-              className="group border border-[var(--border)] hover:border-[var(--fg)] bg-[var(--bg)] p-7 flex flex-col justify-between transition-colors"
+              className="group rounded-2xl border border-[var(--border)] hover:border-[var(--fg)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-7 flex flex-col justify-between transition-colors"
             >
               <div>
                 <div className="flex items-center justify-between text-[12px] text-[var(--muted)] mb-6">

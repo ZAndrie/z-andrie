@@ -383,10 +383,10 @@ export default function ProjectList({
 
         {feedbackMessage && (
           <div
-            className={`p-3.5 border text-[13px] flex items-center justify-between gap-3 ${
+            className={`p-3.5 rounded-xl border text-[13px] flex items-center justify-between gap-3 ${
               feedbackMessage.type === "error"
-                ? "border-red-500/60 text-red-600 dark:text-red-400 bg-[var(--bg-elevated)]"
-                : "border-[var(--border-strong)] text-[var(--fg)] bg-[var(--bg-elevated)]"
+                ? "border-red-500/60 text-red-600 dark:text-red-400 bg-[var(--surface)]"
+                : "border-[var(--border-strong)] text-[var(--fg)] bg-[var(--surface)]"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -425,7 +425,7 @@ export default function ProjectList({
       )}
 
       {viewMode === "table" ? (
-        <div className="border border-[var(--border)] overflow-hidden">
+        <div className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse">
               <thead>
@@ -464,7 +464,7 @@ export default function ProjectList({
                         }`}
                       >
                       <td className="py-3.5 px-4">
-                        <div className="w-16 h-10 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
+                        <div className="w-16 h-10 rounded-lg bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden shrink-0">
                           {/* eslint-disable-next-line @next/next/no-img-element */}
                           <img
                             src={p.imageUrl}
@@ -604,11 +604,11 @@ export default function ProjectList({
                   </div>
                 )}
                 <div
-                  className={`border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col gap-4 transition-colors ${
+                  className={`rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5 flex flex-col gap-4 transition-colors ${
                     isHidden ? "opacity-65" : ""
                   }`}
                 >
-                <div className="relative w-full h-40 bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
+                <div className="relative w-full h-40 rounded-xl bg-[var(--bg-elevated)] border border-[var(--border)] overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
                   <img
                     src={p.imageUrl}
@@ -705,7 +705,7 @@ export default function ProjectList({
       )}
 
       {filteredProjects.length === 0 && (
-        <div className="py-14 text-center border border-dashed border-[var(--border-strong)] flex flex-col items-center gap-2">
+        <div className="py-14 rounded-2xl text-center border border-dashed border-[var(--border-strong)] bg-[var(--surface)] flex flex-col items-center gap-2">
           <p className="font-display text-[22px] text-[var(--fg)]">No matching projects</p>
           <p className="text-[13px] text-[var(--muted)]">
             Try switching filters or clearing your search query.

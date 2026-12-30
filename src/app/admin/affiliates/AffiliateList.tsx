@@ -22,7 +22,7 @@ import { useAdminToast } from "@/components/admin/AdminToast";
 const ITEMS_PER_PAGE = 8;
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateItem[] }) {
@@ -182,7 +182,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
 
       {/* List or Empty State */}
       {filteredItems.length === 0 ? (
-        <div className="border border-dashed border-[var(--border-strong)] p-12 text-center flex flex-col items-center gap-3">
+        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-12 text-center flex flex-col items-center gap-3">
           <Users size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
           <h3 className="font-display text-[24px] text-[var(--fg)]">
             {items.length === 0 ? "No affiliations yet" : "No matching affiliations"}
@@ -297,7 +297,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="w-full max-w-xl bg-[var(--bg)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl rounded-[22px] bg-[var(--surface)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="font-display text-[26px] text-[var(--fg)]">Edit affiliation</h3>
@@ -311,7 +311,7 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
             </div>
 
             {editStatus && (
-              <p className="text-[13px] px-3.5 py-2.5 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[var(--fg)]">
+              <p className="text-[13px] px-3.5 py-2.5 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] text-[var(--fg)]">
                 {editStatus}
               </p>
             )}

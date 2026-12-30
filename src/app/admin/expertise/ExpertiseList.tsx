@@ -22,7 +22,7 @@ import { useAdminToast } from "@/components/admin/AdminToast";
 const ITEMS_PER_PAGE = 8;
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function ExpertiseList({ items = [] }: { items?: any[] }) {
@@ -194,7 +194,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {data.length === 0 ? (
-          <div className="col-span-full text-[13px] text-[var(--muted)] py-6 px-5 border border-dashed border-[var(--border)]">
+          <div className="col-span-full text-[13px] text-[var(--muted)] py-6 px-5 rounded-2xl border border-dashed border-[var(--border)] bg-[var(--surface)]">
             No entries in this category yet.
           </div>
         ) : (
@@ -214,7 +214,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
             return (
               <div
                 key={item.id}
-                className="border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--bg)] p-5 flex flex-col justify-between gap-4 transition-colors"
+                className="rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-5 flex flex-col justify-between gap-4 transition-colors"
               >
                 <div className="flex justify-between items-start gap-3">
                   <div className="min-w-0">
@@ -263,7 +263,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
                     {itemCredentials.map((ach, idx) => (
                       <span
                         key={idx}
-                        className="text-[12px] text-[var(--fg)]/85 bg-[var(--bg-elevated)] border border-[var(--border)] px-2.5 py-1"
+                        className="text-[12px] text-[var(--fg)]/85 bg-[var(--bg)] border border-[var(--border)] rounded-lg px-2.5 py-1"
                       >
                         {ach}
                       </span>
@@ -369,7 +369,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
       )}
 
       {filteredItems.length === 0 ? (
-        <div className="py-14 text-center border border-dashed border-[var(--border-strong)] flex flex-col items-center gap-2">
+        <div className="py-14 rounded-2xl text-center border border-dashed border-[var(--border-strong)] bg-[var(--surface)] flex flex-col items-center gap-2">
           <p className="font-display text-[22px] text-[var(--fg)]">No matching entries</p>
           {searchQuery && (
             <button
@@ -415,7 +415,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
       {/* Edit Modal */}
       {editingItem && (
         <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
-          <div className="bg-[var(--bg)] border border-[var(--border-strong)] shadow-2xl w-full max-w-lg p-6 md:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
+          <div className="rounded-[22px] bg-[var(--surface)] border border-[var(--border-strong)] shadow-2xl w-full max-w-lg p-6 md:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="font-display text-[26px] text-[var(--fg)]">Edit entry</h3>
               <button
@@ -428,7 +428,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
             </div>
 
             {editStatus && (
-              <div className="p-3 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[13px] text-[var(--fg)] flex items-center gap-2">
+              <div className="p-3 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] text-[13px] text-[var(--fg)] flex items-center gap-2">
                 {editStatus.includes("success") && <Check size={14} />}
                 <span>{editStatus}</span>
               </div>
@@ -509,7 +509,7 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
                         {editAchievements.map((item, idx) => (
                           <span
                             key={idx}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 bg-[var(--bg-elevated)] border border-[var(--border)] text-[12px] text-[var(--fg)]"
+                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg)] border border-[var(--border)] text-[12px] text-[var(--fg)]"
                           >
                             <span>{item}</span>
                             <button

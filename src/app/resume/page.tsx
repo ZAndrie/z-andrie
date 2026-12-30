@@ -128,7 +128,7 @@ export default async function ResumePage() {
     <div className="resume-page relative z-10 min-h-screen pt-24 sm:pt-28 md:pt-32 pb-20 sm:pb-24 px-4 sm:px-8 md:px-14 print:p-0 print:min-h-0">
       <ResumeActions />
 
-      <article className="resume-sheet max-w-[920px] mx-auto bg-[var(--bg)]/88 backdrop-blur-[2px] border border-[var(--border)] px-5 py-8 sm:px-12 sm:py-14 md:px-16 md:py-16 text-[var(--fg)] print:bg-white print:text-[#111111] print:border-0 print:p-0 print:max-w-none">
+      <article className="resume-sheet max-w-[920px] mx-auto rounded-[22px] bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] px-5 py-8 sm:px-12 sm:py-14 md:px-16 md:py-16 text-[var(--fg)] print:bg-white print:text-[#111111] print:border-0 print:rounded-none print:shadow-none print:p-0 print:max-w-none">
         {/* ── MASTHEAD ── */}
         <header className="pb-8 border-b border-[var(--border)] print:border-[#cccccc] flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>

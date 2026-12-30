@@ -21,7 +21,7 @@ function LoginCard() {
   };
 
   return (
-    <div className="w-full max-w-[440px] bg-[var(--bg)]/90 backdrop-blur-md p-8 sm:p-11 border border-[var(--border)] relative z-10">
+    <div className="w-full max-w-[440px] rounded-[22px] bg-[var(--surface)] shadow-[var(--card-shadow)] backdrop-blur-md p-8 sm:p-11 border border-[var(--border)] relative z-10">
       <div className="flex items-center justify-between pb-5 mb-7 border-b border-[var(--border)] text-[12px] text-[var(--muted)]">
         <span className="font-display text-[18px] text-[var(--fg)] tracking-[-0.02em]">
           z. andrie.
@@ -40,7 +40,7 @@ function LoginCard() {
       </div>
 
       {(error === "OAuthSignin" || error === "Configuration" || error === "OAuthCallback") && (
-        <div className="mb-6 p-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[13px] text-[var(--fg)] flex items-start gap-3">
+        <div className="mb-6 p-4 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] text-[13px] text-[var(--fg)] flex items-start gap-3">
           <AlertCircle size={16} className="text-[var(--fg)] shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <strong className="font-medium block mb-0.5">Sign-in unavailable</strong>
@@ -53,7 +53,7 @@ function LoginCard() {
       )}
 
       {error === "AccessDenied" && (
-        <div className="mb-6 p-4 border border-[var(--border-strong)] bg-[var(--bg-elevated)] text-[13px] text-[var(--fg)] flex items-start gap-3">
+        <div className="mb-6 p-4 rounded-xl border border-[var(--border-strong)] bg-[var(--bg)] text-[13px] text-[var(--fg)] flex items-start gap-3">
           <ShieldAlert size={16} className="text-[var(--fg)] shrink-0 mt-0.5" />
           <div className="leading-relaxed">
             <strong className="font-medium block mb-0.5">Access restricted</strong>
@@ -108,7 +108,7 @@ export default function LoginPage() {
 
       <Suspense
         fallback={
-          <div className="w-full max-w-[440px] p-10 bg-[var(--bg)]/90 border border-[var(--border)] text-center text-[13px] text-[var(--muted)]">
+          <div className="w-full max-w-[440px] rounded-[22px] p-10 bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] text-center text-[13px] text-[var(--muted)]">
             Loading sign-in…
           </div>
         }

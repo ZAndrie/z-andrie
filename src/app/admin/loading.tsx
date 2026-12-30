@@ -36,7 +36,7 @@ export default function AdminLoading() {
         {Array.from({ length: 6 }).map((_, i) => (
           <div
             key={i}
-            className="h-44 border border-[var(--border)] bg-[var(--bg)] p-6 flex flex-col justify-between"
+            className="h-44 rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-6 flex flex-col justify-between"
           >
             <div className="flex items-center justify-between">
               <div className="editorial-skeleton h-3 w-10" style={delay(160 + i * 70)} />

@@ -149,7 +149,7 @@ export default function StackSection({
 
         {/* Monochrome Dot-Matrix GitHub Contributions Card */}
         {weeks.length > 0 && (
-          <div className="border border-[var(--border)] bg-[var(--bg-elevated)] p-5 sm:p-7 flex flex-col gap-5">
+          <div className="rounded-[22px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-6 sm:p-8 flex flex-col gap-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
               <div>
                 <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)]">

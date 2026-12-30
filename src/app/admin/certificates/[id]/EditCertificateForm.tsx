@@ -7,7 +7,7 @@ import { useRouter } from "next/navigation";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function EditCertificateForm({ certificate }: { certificate: any }) {
@@ -104,11 +104,11 @@ export default function EditCertificateForm({ certificate }: { certificate: any 
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 md:p-8 flex flex-col gap-5 max-w-2xl w-full"
+      className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-5 max-w-2xl w-full"
     >
       {statusMessage && (
         <div
-          className={`p-3.5 border text-[13px] flex items-start gap-2.5 ${
+          className={`p-3.5 rounded-xl border text-[13px] flex items-start gap-2.5 ${
             statusMessage.type === "success"
               ? "bg-[var(--bg)] border-[var(--fg)] text-[var(--fg)]"
               : "bg-[var(--bg)] border-red-500/60 text-red-600 dark:text-red-400"
@@ -127,7 +127,7 @@ export default function EditCertificateForm({ certificate }: { certificate: any 
         <label className={LABEL_CLASS}>Document Preview</label>
 
         {previewUrl ? (
-          <div className="relative h-60 w-full bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
+          <div className="relative h-60 w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
             {previewUrl.includes("type=pdf") || previewUrl.includes(".pdf") ? (
               <iframe src={previewUrl} className="w-full h-full object-cover" title="PDF Preview" />
             ) : (
@@ -143,7 +143,7 @@ export default function EditCertificateForm({ certificate }: { certificate: any 
             </button>
           </div>
         ) : (
-          <label className="border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-8 flex flex-col items-center justify-center cursor-pointer transition-colors">
+          <label className="rounded-xl border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-8 flex flex-col items-center justify-center cursor-pointer transition-colors">
             <UploadCloud size={22} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
             <span className="text-[13px] text-[var(--fg)]">Choose a new certificate file</span>
             <span className="text-[11px] text-[var(--muted)] mt-0.5">PNG, JPG, WEBP, or PDF</span>

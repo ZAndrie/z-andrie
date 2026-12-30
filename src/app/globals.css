@@ -29,6 +29,7 @@ html[data-theme="dark"] {
   --scrollbar-thumb-hover: #f2f2f0;
   --skeleton-base: rgba(242, 242, 240, 0.07);
   --skeleton-sheen: rgba(242, 242, 240, 0.16);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 14px 36px rgba(0, 0, 0, 0.34);
 
   /* Legacy aliases for admin / subpage compatibility */
   --color-primary: var(--fg);
@@ -68,6 +69,8 @@ html[data-theme="light"] {
   --scrollbar-thumb-hover: #141413;
   --skeleton-base: rgba(20, 20, 19, 0.08);
   --skeleton-sheen: rgba(255, 255, 255, 0.65);
+  --card-shadow: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 1px 2px rgba(20, 20, 19, 0.04),
+    0 12px 32px rgba(20, 20, 19, 0.055);
 
   /* Legacy aliases */
   --color-primary: var(--fg);
@@ -154,13 +157,13 @@ html[data-theme="light"] {
   will-change: clip-path;
 }
 
-/* Studio monochrome architectural buttons (sharp 0px corners, mono uppercase) */
+/* Studio monochrome modern buttons (refined rounded-xl geometry, mono uppercase) */
 .btn-studio-primary {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0px;
+  border-radius: 12px;
   padding: 0.875rem 1.5rem;
   background-color: var(--inverse-bg);
   color: var(--inverse-fg);
@@ -172,11 +175,11 @@ html[data-theme="light"] {
   text-transform: uppercase;
   touch-action: manipulation;
   transition: transform 0.14s ease-out, opacity 0.15s ease, background-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .btn-studio-primary:hover {
-  opacity: 0.84;
+  opacity: 0.88;
 }
 
 .btn-studio-primary:active {
@@ -188,7 +191,7 @@ html[data-theme="light"] {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  border-radius: 0px;
+  border-radius: 12px;
   padding: 0.875rem 1.5rem;
   background-color: transparent;
   color: var(--fg);
@@ -597,6 +600,7 @@ html.lenis body {
 .editorial-skeleton {
   position: relative;
   overflow: hidden;
+  border-radius: 8px;
   background-color: var(--skeleton-base);
 }
 

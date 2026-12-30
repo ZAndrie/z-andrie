@@ -12,7 +12,7 @@ import { useAdminToast } from "@/components/admin/AdminToast";
 const ClassicEditor = dynamic(() => import("@/components/admin/ClassicEditor"), { ssr: false });
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS =
   "block text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium mb-2";
 
@@ -156,10 +156,10 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
     <form onSubmit={handleSave} className="flex flex-col gap-6 max-w-4xl">
       {feedback && (
         <div
-          className={`p-3.5 border text-[13px] flex items-center gap-2 ${
+          className={`p-3.5 rounded-xl border text-[13px] flex items-center gap-2 ${
             feedback.type === "error"
-              ? "border-red-500/60 bg-[var(--bg-elevated)] text-red-600 dark:text-red-400"
-              : "border-[var(--fg)] bg-[var(--bg-elevated)] text-[var(--fg)]"
+              ? "border-red-500/60 bg-[var(--surface)] text-red-600 dark:text-red-400"
+              : "border-[var(--fg)] bg-[var(--surface)] text-[var(--fg)]"
           }`}
         >
           {feedback.type === "success" ? (
@@ -171,7 +171,7 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
         </div>
       )}
 
-      <div className="bg-[var(--bg-elevated)] p-6 md:p-8 border border-[var(--border)] flex flex-col gap-5">
+      <div className="rounded-2xl bg-[var(--surface)] p-6 md:p-8 border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-col gap-5">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
           <div className="md:col-span-2">
             <label className={LABEL_CLASS}>Article Title *</label>
@@ -209,7 +209,7 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
         <div>
           <label className={LABEL_CLASS}>Cover Image</label>
           {activePreview ? (
-            <div className="relative w-full h-[240px] overflow-hidden border border-[var(--border)] bg-[var(--bg)]">
+            <div className="relative w-full h-[240px] rounded-xl overflow-hidden border border-[var(--border)] bg-[var(--bg)]">
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img src={activePreview} alt="Cover preview" className="object-cover w-full h-full" />
               <button
@@ -223,7 +223,7 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
           ) : (
             <div className="flex flex-col gap-3">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <label className="p-5 border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] flex flex-col items-center justify-center text-center cursor-pointer transition-colors">
+                <label className="p-5 rounded-xl border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] flex flex-col items-center justify-center text-center cursor-pointer transition-colors">
                   <UploadCloud size={20} strokeWidth={1.5} className="text-[var(--muted)] mb-1.5" />
                   <span className="text-[13px] text-[var(--fg)]">Upload replacement cover</span>
                   <span className="text-[11px] text-[var(--muted)] mt-0.5">
@@ -238,7 +238,7 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
                   />
                 </label>
 
-                <div className="p-5 border border-dashed border-[var(--border)] bg-[var(--bg)] flex flex-col items-center justify-center gap-1.5">
+                <div className="p-5 rounded-xl border border-dashed border-[var(--border)] bg-[var(--bg)] flex flex-col items-center justify-center gap-1.5">
                   <UploadButton
                     endpoint="imageUploader"
                     onClientUploadComplete={(res) => {
@@ -274,14 +274,14 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
         </div>
       </div>
 
-      <div className="bg-[var(--bg-elevated)] p-6 md:p-8 border border-[var(--border)]">
+      <div className="rounded-2xl bg-[var(--surface)] p-6 md:p-8 border border-[var(--border)] shadow-[var(--card-shadow)]">
         <label className={LABEL_CLASS}>Article Body</label>
-        <div className="bg-white text-black border border-[var(--border)] overflow-hidden">
+        <div className="rounded-xl bg-white text-black border border-[var(--border)] overflow-hidden">
           <ClassicEditor value={content} onChange={setContent} />
         </div>
       </div>
 
-      <div className="bg-[var(--bg-elevated)] p-6 border border-[var(--border)] flex flex-wrap items-center justify-between gap-4">
+      <div className="rounded-2xl bg-[var(--surface)] p-6 border border-[var(--border)] shadow-[var(--card-shadow)] flex flex-wrap items-center justify-between gap-4">
         <label className="flex items-center gap-3 cursor-pointer select-none">
           <input
             type="checkbox"

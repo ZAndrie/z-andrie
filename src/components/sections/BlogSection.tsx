@@ -81,7 +81,7 @@ export default function BlogSection({ posts = [] }: { posts?: any[] }) {
                   <Link
                     key={post.id || post.slug}
                     href={`/blog/${post.slug}`}
-                    className="group py-7 sm:py-8 flex flex-col md:flex-row md:items-baseline justify-between gap-4 md:gap-8 hover:bg-[var(--bg-elevated)]/60 -mx-3 px-3 transition-colors"
+                    className="group py-7 sm:py-8 flex flex-col md:flex-row md:items-baseline justify-between gap-4 md:gap-8 hover:bg-[var(--surface)] rounded-2xl -mx-4 px-4 transition-colors"
                   >
                     <div className="min-w-0 flex-1">
                       <div className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--subtle)] mb-2 flex items-center gap-2.5">

@@ -180,17 +180,17 @@ function ServiceObject3D({ kind }: { kind: SkillPillar["kind"] }) {
         {kind === "design" && (
           <>
             <div
-              className="absolute inset-1 border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
+              className="absolute inset-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
               style={{ transform: "translateZ(-8px) translate(-4px, 4px)" }}
             />
             <div
-              className="absolute inset-1 border border-[var(--fg)]/70 bg-[var(--bg)] flex flex-col justify-between p-2"
+              className="absolute inset-1 rounded-lg border border-[var(--fg)]/70 bg-[var(--bg)] flex flex-col justify-between p-2"
               style={{ transform: "translateZ(8px)" }}
             >
-              <span className="w-5 h-1 bg-[var(--fg)]" />
+              <span className="w-5 h-1 rounded-full bg-[var(--fg)]" />
               <div className="grid grid-cols-2 gap-1">
-                <span className="h-3 border border-[var(--border-strong)]" />
-                <span className="h-3 bg-[var(--fg)]/15 border border-[var(--border-strong)]" />
+                <span className="h-3 rounded-[3px] border border-[var(--border-strong)]" />
+                <span className="h-3 rounded-[3px] bg-[var(--fg)]/15 border border-[var(--border-strong)]" />
               </div>
             </div>
           </>
@@ -199,11 +199,11 @@ function ServiceObject3D({ kind }: { kind: SkillPillar["kind"] }) {
         {kind === "dev" && (
           <>
             <div
-              className="absolute inset-1 border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
+              className="absolute inset-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
               style={{ transform: "translateZ(-8px) translate(4px, 4px)" }}
             />
             <div
-              className="absolute inset-1 border border-[var(--fg)]/75 bg-[var(--bg)] flex flex-col"
+              className="absolute inset-1 rounded-lg border border-[var(--fg)]/75 bg-[var(--bg)] flex flex-col overflow-hidden"
               style={{ transform: "translateZ(8px)" }}
             >
               <div className="h-3 border-b border-[var(--border-strong)] px-1.5 flex items-center gap-1">
@@ -220,17 +220,17 @@ function ServiceObject3D({ kind }: { kind: SkillPillar["kind"] }) {
         {kind === "qa" && (
           <>
             <div
-              className="absolute inset-1 border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
+              className="absolute inset-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
               style={{ transform: "translateZ(-8px) translate(-3px, 4px)" }}
             />
             <div
-              className="absolute inset-1 border border-[var(--fg)]/75 bg-[var(--bg)] grid grid-cols-2 grid-rows-2 p-1.5 gap-1"
+              className="absolute inset-1 rounded-lg border border-[var(--fg)]/75 bg-[var(--bg)] grid grid-cols-2 grid-rows-2 p-1.5 gap-1"
               style={{ transform: "translateZ(8px)" }}
             >
-              <span className="bg-[var(--fg)]" />
-              <span className="border border-[var(--border-strong)]" />
-              <span className="border border-[var(--border-strong)]" />
-              <span className="bg-[var(--fg)]/30 border border-[var(--fg)]/60" />
+              <span className="rounded-[3px] bg-[var(--fg)]" />
+              <span className="rounded-[3px] border border-[var(--border-strong)]" />
+              <span className="rounded-[3px] border border-[var(--border-strong)]" />
+              <span className="rounded-[3px] bg-[var(--fg)]/30 border border-[var(--fg)]/60" />
             </div>
           </>
         )}
@@ -428,7 +428,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                       </div>
 
                       <div className="flex items-center gap-3 shrink-0">
-                        <span className="px-2.5 py-0.5 border border-[var(--border)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                        <span className="px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
                           {roleLabel}
                         </span>
                         <span className="text-[var(--muted)] group-hover:text-[var(--fg)] transition-colors">

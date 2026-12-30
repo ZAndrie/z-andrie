@@ -11,7 +11,7 @@ const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encod
 )}&su=${encodeURIComponent("Project Inquiry")}`;
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-3 text-[15px] sm:text-[14px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors rounded-none";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-4 py-3 text-[15px] sm:text-[14px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS =
   "block font-mono text-[10px] uppercase tracking-[0.16em] text-[var(--muted)] mb-2";
 
@@ -149,17 +149,17 @@ export default function Contact() {
           </p>
         </div>
 
-        {/* Sharp-Cornered Studio Project Brief Card */}
+        {/* Modern Elevated Studio Project Brief Card */}
         <form
           id="project-brief"
           onSubmit={handleSubmit}
-          className="border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 sm:p-8 md:p-10 flex flex-col gap-6"
+          className="rounded-[22px] border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-6 sm:p-8 md:p-10 flex flex-col gap-6"
         >
-          <div className="flex items-center justify-between gap-4 pb-4 border-b border-[var(--border)]">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border)]">
             <span className="font-mono text-[11px] uppercase tracking-[0.16em] text-[var(--fg)]">
               Tell me about your project
             </span>
-            <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
+            <span className="px-3 py-1 rounded-full bg-[var(--bg)] border border-[var(--border)] font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">
               Replies within 24h
             </span>
           </div>
@@ -217,7 +217,7 @@ export default function Contact() {
               id="contact-service"
               name="service"
               defaultValue="Full-Stack Web Application"
-              className={INPUT_CLASS}
+              className={`${INPUT_CLASS} cursor-pointer`}
             >
               <option value="Full-Stack Web Application">Full-Stack Web Application</option>
               <option value="UI/UX & Interface Design">UI/UX &amp; Interface Design</option>
@@ -263,12 +263,12 @@ export default function Contact() {
           </div>
 
           {submitStatus === "success" && (
-            <p className="p-3.5 border border-[var(--fg)] bg-[var(--bg)] text-[13px] text-[var(--fg)]">
+            <p className="p-3.5 rounded-xl border border-[var(--fg)] bg-[var(--bg)] text-[13px] text-[var(--fg)]">
               Inquiry received — thank you for reaching out. I&apos;ll be in touch shortly.
             </p>
           )}
           {submitStatus === "error" && (
-            <p className="p-3.5 border border-red-500/70 bg-[var(--bg)] text-[13px] text-red-500">
+            <p className="p-3.5 rounded-xl border border-red-500/70 bg-[var(--bg)] text-[13px] text-red-500">
               {errorMessage}
             </p>
           )}

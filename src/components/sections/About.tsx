@@ -204,13 +204,13 @@ export default function About({
             </span>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 border-t border-l border-[var(--border)]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
             {kpis.map((kpi) => {
               const Icon = kpi.icon;
               return (
                 <div
                   key={kpi.label}
-                  className="relative border-r border-b border-[var(--border)] bg-[var(--bg-elevated)]/70 studio-grid-bg p-5 sm:p-7 flex flex-col justify-between min-h-[168px] sm:min-h-[192px] group hover:bg-[var(--bg-subtle)]/70 transition-colors"
+                  className="relative rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] studio-grid-bg p-5 sm:p-7 flex flex-col justify-between min-h-[168px] sm:min-h-[192px] group transition-colors overflow-hidden"
                 >
                   <div className="flex items-center justify-between gap-2">
                     <span className="font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--muted)]">

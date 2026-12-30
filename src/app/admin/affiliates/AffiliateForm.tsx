@@ -7,7 +7,7 @@ import { CheckCircle2, AlertCircle, Loader2, X } from "lucide-react";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 export default function AffiliateForm({
@@ -75,7 +75,7 @@ export default function AffiliateForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="bg-[var(--bg-elevated)] border border-[var(--border)] p-6 md:p-8 flex flex-col gap-5"
+      className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-5"
     >
       <div className="flex items-start justify-between border-b border-[var(--border)] pb-4">
         <div>
@@ -100,7 +100,7 @@ export default function AffiliateForm({
 
       {statusMessage && (
         <div
-          className={`p-3.5 border text-[13px] flex items-start gap-2.5 ${
+          className={`p-3.5 rounded-xl border text-[13px] flex items-start gap-2.5 ${
             statusMessage.type === "success"
               ? "bg-[var(--bg)] border-[var(--fg)] text-[var(--fg)]"
               : "bg-[var(--bg)] border-red-500/60 text-red-600 dark:text-red-400"

@@ -61,7 +61,7 @@ export default function AnimatedBlogList({ posts }: { posts: any[] }) {
       )}
 
       {visiblePosts.length === 0 ? (
-        <div className="py-16 px-8 border border-[var(--border)] text-center">
+        <div className="py-16 px-8 rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] text-center">
           <p className="font-display text-[26px] text-[var(--fg)]">No matching articles</p>
           <button
             type="button"
@@ -75,7 +75,7 @@ export default function AnimatedBlogList({ posts }: { posts: any[] }) {
           </button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 border-t border-l border-[var(--border)]">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {visiblePosts.map((post, index) => {
             const safeCover = toSafeImageUrl(post.coverImage);
             return (
@@ -84,13 +84,13 @@ export default function AnimatedBlogList({ posts }: { posts: any[] }) {
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.35, delay: index * 0.05 }}
-                className="h-full border-r border-b border-[var(--border)]"
+                className="h-full"
               >
                 <Link
                   href={`/blog/${post.slug}`}
-                  className="group flex flex-col h-full bg-[var(--bg)]/60 hover:bg-[var(--bg-elevated)] transition-colors duration-300 p-5"
+                  className="group flex flex-col h-full rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] transition-colors duration-300 p-5 overflow-hidden"
                 >
-                  <div className="relative w-full aspect-[16/10] overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border)] mb-5">
+                  <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border)] mb-5">
                     {safeCover ? (
                       <Image
                         src={safeCover}

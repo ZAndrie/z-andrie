@@ -89,7 +89,7 @@ export default async function BlogPostPage({
 
         {safeCoverImage && (
           <figure className="mb-14 sm:mb-16">
-            <div className="w-full relative aspect-[16/9] border border-[var(--border)] bg-[var(--bg-elevated)] overflow-hidden">
+            <div className="w-full relative aspect-[16/9] rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] overflow-hidden">
               <Image
                 src={safeCoverImage}
                 alt={post.title}
@@ -192,6 +192,7 @@ export default async function BlogPostPage({
           max-width: 100%;
           height: auto;
           margin: 2.5em auto;
+          border-radius: 14px;
           border: 1px solid var(--border);
         }
         .blog-content .ql-align-left {

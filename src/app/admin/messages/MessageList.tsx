@@ -24,7 +24,7 @@ import { useAdminToast } from "@/components/admin/AdminToast";
 const ITEMS_PER_PAGE = 8;
 
 const INPUT_CLASS =
-  "w-full bg-[var(--bg)] border border-[var(--border)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] transition-colors";
+  "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
 const LABEL_CLASS = "text-[11px] uppercase tracking-[0.12em] text-[var(--muted)] font-medium";
 
 const STATUS_LABELS: Record<GitHubMessageItem["status"], string> = {
@@ -276,10 +276,10 @@ export default function MessageList({
 
         {feedback && (
           <div
-            className={`p-3.5 border text-[13px] flex items-center justify-between gap-3 ${
+            className={`p-3.5 rounded-xl border text-[13px] flex items-center justify-between gap-3 ${
               feedback.type === "error"
-                ? "border-red-500/60 text-red-600 dark:text-red-400 bg-[var(--bg-elevated)]"
-                : "border-[var(--border-strong)] text-[var(--fg)] bg-[var(--bg-elevated)]"
+                ? "border-red-500/60 text-red-600 dark:text-red-400 bg-[var(--surface)]"
+                : "border-[var(--border-strong)] text-[var(--fg)] bg-[var(--surface)]"
             }`}
           >
             <div className="flex items-center gap-2">
@@ -305,7 +305,7 @@ export default function MessageList({
       {showCreateForm && (
         <form
           onSubmit={handleCreate}
-          className="border border-[var(--border-strong)] bg-[var(--bg-elevated)] p-6 flex flex-col gap-4"
+          className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-4"
         >
           <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
             <h3 className="font-display text-[24px] text-[var(--fg)]">Log an inquiry</h3>
@@ -386,7 +386,7 @@ export default function MessageList({
 
       {/* List or Empty State */}
       {filteredMessages.length === 0 ? (
-        <div className="border border-dashed border-[var(--border-strong)] p-12 text-center flex flex-col items-center gap-3">
+        <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--surface)] p-12 text-center flex flex-col items-center gap-3">
           <Inbox size={24} strokeWidth={1.5} className="text-[var(--muted)]" />
           <h3 className="font-display text-[24px] text-[var(--fg)]">
             {messages.length === 0 ? "No archived inquiries yet" : "No matching inquiries"}
@@ -513,7 +513,7 @@ export default function MessageList({
                     </div>
                   </div>
 
-                  <p className="text-[14px] text-[var(--fg)]/90 leading-[1.7] whitespace-pre-wrap bg-[var(--bg-elevated)] border border-[var(--border)] p-4">
+                  <p className="text-[14px] text-[var(--fg)]/90 leading-[1.7] whitespace-pre-wrap rounded-xl bg-[var(--surface)] border border-[var(--border)] p-4">
                     {item.message}
                   </p>
 
@@ -544,7 +544,7 @@ export default function MessageList({
         <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSaveEdit}
-            className="w-full max-w-xl bg-[var(--bg)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+            className="w-full max-w-xl rounded-[22px] bg-[var(--surface)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"
           >
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="font-display text-[26px] text-[var(--fg)]">Edit inquiry</h3>

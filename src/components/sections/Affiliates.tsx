@@ -121,7 +121,7 @@ export default function Affiliates({
 
                     <div className="flex items-center gap-3 shrink-0">
                       {item.status && (
-                        <span className="px-2.5 py-0.5 border border-[var(--border)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
+                        <span className="px-3 py-1 rounded-full border border-[var(--border)] bg-[var(--surface)] font-mono text-[10px] uppercase tracking-[0.12em] text-[var(--muted)]">
                           {item.status}
                         </span>
                       )}
