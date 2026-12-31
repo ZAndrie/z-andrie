@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useCallback, useRef } from "react";
+import { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { Sun, Moon, Menu, X, FileText } from "lucide-react";
@@ -38,9 +38,7 @@ const MOBILE_ALL_LINKS = [
 export default function Navbar() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [theme, setTheme] = useState<ThemeMode>("dark");
-  const [hidden, setHidden] = useState(false);
   const [activeId, setActiveId] = useState<string>("home");
-  const lastScrollYRef = useRef(0);
   const pathname = usePathname();
   const router = useRouter();
 
@@ -57,38 +55,25 @@ export default function Navbar() {
     return () => window.removeEventListener(THEME_CHANGE_EVENT, onTheme);
   }, []);
 
-  // Smart auto-hide on scroll down + active section tracker for floating pill capsule
+  // Active section tracker for persistent floating pill capsule
   useEffect(() => {
-    if (isDisabled) return;
+    if (isDisabled || pathname !== "/") return;
 
     let rafId: number | null = null;
 
     const handleScrollFrame = () => {
       rafId = null;
       const y = window.scrollY;
-      const prev = lastScrollYRef.current;
-
-      if (y < 96) {
-        setHidden(false);
-      } else if (y > prev + 8 && y > 140) {
-        setHidden(true);
-      } else if (y < prev - 6) {
-        setHidden(false);
-      }
-      lastScrollYRef.current = y;
-
-      if (pathname === "/") {
-        const refLine = y + Math.min(window.innerHeight * 0.36, 320);
-        let current = "home";
-        for (const item of DESKTOP_LINKS) {
-          const el = document.getElementById(item.id);
-          if (el) {
-            const top = el.getBoundingClientRect().top + y;
-            if (top <= refLine) current = item.id;
-          }
+      const refLine = y + Math.min(window.innerHeight * 0.36, 320);
+      let current = "home";
+      for (const item of DESKTOP_LINKS) {
+        const el = document.getElementById(item.id);
+        if (el) {
+          const top = el.getBoundingClientRect().top + y;
+          if (top <= refLine) current = item.id;
         }
-        setActiveId(current);
       }
+      setActiveId(current);
     };
 
     const onScroll = () => {
@@ -170,14 +155,10 @@ export default function Navbar() {
         </div>
       </header>
 
-      {/* Desktop Centered Floating Liquid-Glass Pill Navbar (Smart Auto-Hide) */}
+      {/* Desktop Centered Floating Liquid-Glass Pill Navbar (Always Visible) */}
       <nav
         aria-label="Primary Navigation"
-        className={`print:hidden hidden md:flex fixed top-5 left-1/2 -translate-x-1/2 z-[1050] items-center gap-0.5 px-2 py-1.5 rounded-full studio-glass shadow-[0_14px_38px_rgba(0,0,0,0.22)] transition-[transform,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform select-none ${
-          hidden
-            ? "-translate-y-[calc(100%+32px)] opacity-0 pointer-events-none"
-            : "translate-y-0 opacity-100 pointer-events-auto"
-        }`}
+        className="print:hidden hidden md:flex fixed top-5 left-1/2 -translate-x-1/2 z-[1050] items-center gap-0.5 px-2 py-1.5 rounded-full studio-glass shadow-[0_14px_38px_rgba(0,0,0,0.22)] select-none"
       >
         {DESKTOP_LINKS.map((link) => {
           const isActive =
@@ -296,7 +277,7 @@ export default function Navbar() {
       <div
         aria-hidden={!mobileMenuOpen}
         inert={!mobileMenuOpen ? true : undefined}
-        className={`print:hidden md:hidden fixed bottom-[76px] left-4 right-4 z-[1045] max-h-[70dvh] overflow-y-auto bg-[var(--bg)]/96 backdrop-blur-xl border border-[var(--border-strong)] shadow-[0_24px_60px_rgba(0,0,0,0.5)] p-5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`print:hidden md:hidden fixed bottom-[76px] left-4 right-4 z-[1045] max-h-[70dvh] overflow-y-auto rounded-2xl bg-[var(--bg)]/96 backdrop-blur-xl border border-[var(--border-strong)] shadow-[0_24px_60px_rgba(0,0,0,0.5)] p-5 transition-[opacity,transform] duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           mobileMenuOpen
             ? "opacity-100 translate-y-0 pointer-events-auto"
             : "opacity-0 translate-y-4 pointer-events-none"
@@ -313,7 +294,7 @@ export default function Navbar() {
               <Link
                 href={link.href}
                 onClick={(e) => handleNavClick(e, link)}
-                className="min-h-[42px] px-3 flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--fg)] bg-[var(--bg-elevated)] border border-[var(--border)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors"
+                className="min-h-[42px] px-3 rounded-xl flex items-center justify-between gap-2 text-[13px] font-medium text-[var(--fg)] bg-[var(--surface)] border border-[var(--border)] hover:bg-[var(--inverse-bg)] hover:text-[var(--inverse-fg)] transition-colors"
               >
                 <span className="truncate">{link.name}</span>
                 <span className="font-mono text-[10px] opacity-50 shrink-0 tabular-nums">
