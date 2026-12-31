@@ -1,14 +1,14 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
 import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
 
 function revalidateExpertiseCaches() {
   invalidateOriginCache("expertise");
-  revalidateTag(CACHE_TAGS.expertise, "max");
-  revalidateTag(CACHE_TAGS.portfolio, "max");
+  updateTag(CACHE_TAGS.expertise);
+  updateTag(CACHE_TAGS.portfolio);
   revalidatePath("/admin/expertise");
   revalidatePath("/admin");
   revalidatePath("/expertise");

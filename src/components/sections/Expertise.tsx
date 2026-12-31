@@ -34,7 +34,7 @@ export type ResumeItem = {
 
 interface SkillPillar {
   id: string;
-  kind: "design" | "dev" | "qa";
+  kind: "design" | "dev" | "qa" | "writing";
   title: string;
   desc: string;
   bullets: string[];
@@ -108,10 +108,20 @@ function enrichSkillPillar(item: ResumeItem): SkillPillar {
   const kind: SkillPillar["kind"] =
     lower.includes("qa") || lower.includes("quality") || lower.includes("test")
       ? "qa"
+      : lower.includes("author") ||
+        lower.includes("writer") ||
+        lower.includes("writing") ||
+        lower.includes("book") ||
+        lower.includes("novel") ||
+        lower.includes("story") ||
+        lower.includes("editorial") ||
+        lower.includes("wattpad")
+      ? "writing"
       : lower.includes("ui") ||
         lower.includes("ux") ||
         lower.includes("graphic") ||
-        lower.includes("design")
+        lower.includes("design") ||
+        lower.includes("visual")
       ? "design"
       : "dev";
 
@@ -126,19 +136,30 @@ function enrichSkillPillar(item: ResumeItem): SkillPillar {
       : fallback.bullets;
 
   const isGraphicDesign = lower.includes("graphic") || lower.includes("visual");
-  const desc =
-    item.desc && !item.desc.includes("\n")
-      ? item.desc
-      : isGraphicDesign
-      ? "Brand collateral, editorial layouts, posters, and clean visual graphics shaped with disciplined typography."
-      : fallback.desc;
+  const cleanSubtitle = (item.subtitle || "").trim();
+  const isDescriptiveSubtitle =
+    cleanSubtitle.length >= 20 || cleanSubtitle.split(/\s+/).filter(Boolean).length >= 4;
+  const cleanSingleLineDesc =
+    item.desc && !item.desc.includes("\n") && !rawBullets.includes(item.desc.trim())
+      ? item.desc.trim()
+      : "";
+
+  const desc = cleanSingleLineDesc
+    ? cleanSingleLineDesc
+    : isDescriptiveSubtitle
+    ? cleanSubtitle
+    : kind === "writing"
+    ? "Original fiction, narrative craft, and long-form storytelling published for dedicated readers."
+    : isGraphicDesign
+    ? "Brand collateral, editorial layouts, posters, and clean visual graphics shaped with disciplined typography."
+    : fallback.desc;
 
   return {
     id: item.id || title,
     kind,
     title,
     desc,
-    bullets: rawBullets.slice(0, 4),
+    bullets: rawBullets.slice(0, 6),
   };
 }
 
@@ -234,6 +255,29 @@ function ServiceObject3D({ kind }: { kind: SkillPillar["kind"] }) {
             </div>
           </>
         )}
+
+        {kind === "writing" && (
+          <>
+            <div
+              className="absolute inset-1 rounded-lg border border-[var(--border-strong)] bg-[var(--bg-elevated)]"
+              style={{ transform: "translateZ(-8px) translate(-4px, 4px)" }}
+            />
+            <div
+              className="absolute inset-1 rounded-lg border border-[var(--fg)]/75 bg-[var(--bg)] flex flex-col justify-between p-2"
+              style={{ transform: "translateZ(8px)" }}
+            >
+              <div className="flex items-center justify-between gap-1">
+                <span className="w-4 h-1 rounded-full bg-[var(--fg)]" />
+                <span className="w-1.5 h-1.5 rounded-full border border-[var(--fg)]/70" />
+              </div>
+              <div className="flex flex-col gap-1">
+                <span className="w-full h-[2px] rounded-full bg-[var(--fg)]/60" />
+                <span className="w-4/5 h-[2px] rounded-full bg-[var(--border-strong)]" />
+                <span className="w-3/5 h-[2px] rounded-full bg-[var(--border-strong)]" />
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </div>
   );
@@ -252,7 +296,13 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
       if (!exists) mappedSkills.push(fallback);
     }
   }
-  const pillars = mappedSkills.slice(0, 3);
+  const pillars = mappedSkills;
+  const pillarsGridClass =
+    pillars.length === 1
+      ? "grid-cols-1 max-w-[540px]"
+      : pillars.length === 2 || pillars.length === 4
+      ? "grid-cols-1 md:grid-cols-2 gap-10 md:gap-x-12 md:gap-y-12"
+      : "grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10 md:gap-8";
 
   const milestones: ResumeItem[] =
     rawEdu.length + rawExp.length > 0 ? [...rawExp, ...rawEdu] : DEFAULT_MILESTONES;
@@ -305,7 +355,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-10 md:gap-8">
+          <div className={`grid ${pillarsGridClass}`}>
             {pillars.map((pillar, idx) => (
               <div
                 key={pillar.id}
@@ -314,7 +364,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
                 <div className="flex items-start justify-between gap-4">
                   <ServiceObject3D kind={pillar.kind} />
                   <span className="font-mono text-[11px] text-[var(--subtle)] tabular-nums">
-                    0{idx + 1}
+                    {String(idx + 1).padStart(2, "0")}
                   </span>
                 </div>
 

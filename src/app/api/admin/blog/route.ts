@@ -44,8 +44,8 @@ function encodeGitHubPath(filePath: string): string {
 
 function revalidateBlogCaches(slugs: string[] = []) {
   invalidateOriginCache("blog");
-  revalidateTag(CACHE_TAGS.blogs, "max");
-  revalidateTag(CACHE_TAGS.portfolio, "max");
+  revalidateTag(CACHE_TAGS.blogs, { expire: 0 });
+  revalidateTag(CACHE_TAGS.portfolio, { expire: 0 });
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
   revalidatePath("/blog");

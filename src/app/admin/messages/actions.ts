@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName, type GitHubMessageItem } from "@/lib/github";
 import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
@@ -24,7 +24,7 @@ function getGitHubHeaders(token: string) {
 
 function revalidateMessageCaches() {
   invalidateOriginCache("messages");
-  revalidateTag(CACHE_TAGS.messages, "max");
+  updateTag(CACHE_TAGS.messages);
   revalidatePath("/admin/messages");
   revalidatePath("/admin");
 }

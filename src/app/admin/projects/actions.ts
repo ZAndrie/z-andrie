@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
 import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
@@ -12,8 +12,8 @@ import path from "path";
 function revalidateProjectCaches(id?: string) {
   invalidateOriginCache("projects");
   invalidateOriginCache("github-repos");
-  revalidateTag(CACHE_TAGS.projects, "max");
-  revalidateTag(CACHE_TAGS.portfolio, "max");
+  updateTag(CACHE_TAGS.projects);
+  updateTag(CACHE_TAGS.portfolio);
   revalidatePath("/admin/projects");
   revalidatePath("/admin");
   revalidatePath("/works");

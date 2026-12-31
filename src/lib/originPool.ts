@@ -18,7 +18,7 @@ export const CACHE_TAGS = {
   messages: "portfolio-messages",
 } as const;
 
-export const DEFAULT_REVALIDATE_SECONDS = 120;
+export const DEFAULT_REVALIDATE_SECONDS = 60;
 
 interface MirrorHealth {
   failures: number;
@@ -34,8 +34,6 @@ interface SnapshotEntry {
 const mirrorHealthMap = new Map<string, MirrorHealth>();
 const inFlightMap = new Map<string, Promise<unknown>>();
 const staleSnapshotMap = new Map<string, SnapshotEntry>();
-
-let roundRobinCursor = 0;
 
 const CIRCUIT_BREAKER_MS = 60_000;
 const STALE_MAX_AGE_MS = 30 * 60 * 1000; // 30 minutes stale-while-error safety net
@@ -116,9 +114,11 @@ export function invalidateOriginCache(keyPrefix?: string) {
 }
 
 /**
- * Build load-balanced CDN mirror candidates for a file inside a public GitHub repo.
- * Uses round-robin across healthy CDN mirrors (raw.githubusercontent.com & jsDelivr)
- * so repeated reads distribute evenly across edge providers with automatic failover.
+ * Build freshness-ordered origin candidates for a file inside a GitHub repo.
+ * - When GITHUB_TOKEN is available, prefers authenticated api.github.com (raw) first
+ *   so newly committed Admin edits propagate in < 1 second with zero CDN lag.
+ * - Falls back automatically to raw.githubusercontent.com and then jsDelivr CDN
+ *   only when the primary origin is unavailable or circuit-broken.
  */
 export function getGitHubFileMirrors(
   username: string,
@@ -132,27 +132,21 @@ export function getGitHubFileMirrors(
     .map((segment) => encodeURIComponent(segment))
     .join("/");
 
-  const candidates = [
-    `https://raw.githubusercontent.com/${username}/${repoName}/${branch}/${encodedPath}`,
-    `https://cdn.jsdelivr.net/gh/${username}/${repoName}@${branch}/${encodedPath}`,
-  ];
+  const apiUrl = `https://api.github.com/repos/${username}/${repoName}/contents/${encodedPath}?ref=${encodeURIComponent(
+    branch
+  )}`;
+  const rawUrl = `https://raw.githubusercontent.com/${username}/${repoName}/${branch}/${encodedPath}`;
+  const cdnUrl = `https://cdn.jsdelivr.net/gh/${username}/${repoName}@${branch}/${encodedPath}`;
 
-  // Rotate primary mirror across requests while prioritizing healthy, lower-latency origins
-  const startIdx = roundRobinCursor++ % candidates.length;
-  const rotated = [...candidates.slice(startIdx), ...candidates.slice(0, startIdx)];
+  const candidates = process.env.GITHUB_TOKEN
+    ? [apiUrl, rawUrl, cdnUrl]
+    : [rawUrl, apiUrl, cdnUrl];
 
-  return rotated.sort((a, b) => {
-    const hostA = getMirrorHost(a);
-    const hostB = getMirrorHost(b);
-    const healthyA = isMirrorHealthy(hostA) ? 0 : 1;
-    const healthyB = isMirrorHealthy(hostB) ? 0 : 1;
-    if (healthyA !== healthyB) return healthyA - healthyB;
-
-    const latA = mirrorHealthMap.get(hostA)?.avgLatencyMs ?? 300;
-    const latB = mirrorHealthMap.get(hostB)?.avgLatencyMs ?? 300;
-    // Only override round-robin order if latency difference is meaningful (>250ms)
-    if (Math.abs(latA - latB) > 250) return latA - latB;
-    return 0;
+  // Keep strict freshness priority while automatically demoting circuit-broken hosts
+  return candidates.sort((a, b) => {
+    const healthyA = isMirrorHealthy(getMirrorHost(a)) ? 0 : 1;
+    const healthyB = isMirrorHealthy(getMirrorHost(b)) ? 0 : 1;
+    return healthyA - healthyB;
   });
 }
 
@@ -194,10 +188,26 @@ export async function fetchFromOriginPool<T>(
     for (const url of urls) {
       const host = getMirrorHost(url);
       const started = Date.now();
+      const requestHeaders: Record<string, string> = { ...(headers || {}) };
+      if (host === "api.github.com") {
+        if (!requestHeaders.Accept && !requestHeaders.accept) {
+          requestHeaders.Accept = "application/vnd.github.v3.raw";
+        }
+        if (!requestHeaders["User-Agent"]) {
+          requestHeaders["User-Agent"] = "ZAndrie-Portfolio";
+        }
+        if (!requestHeaders.Authorization && process.env.GITHUB_TOKEN) {
+          requestHeaders.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+        }
+      } else {
+        delete requestHeaders.Authorization;
+        delete requestHeaders.authorization;
+      }
+
       try {
         const res = await fetch(url, {
           ...fetchCacheOpts,
-          headers,
+          headers: Object.keys(requestHeaders).length > 0 ? requestHeaders : undefined,
           signal: AbortSignal.timeout(timeoutMs),
         });
 
@@ -210,7 +220,7 @@ export async function fetchFromOriginPool<T>(
             if (!bypassCache) setSnapshot(cacheKey, parsed);
             return parsed;
           }
-        } else if (res.status === 429 || res.status >= 500) {
+        } else if (res.status === 403 || res.status === 429 || res.status >= 500) {
           recordMirrorFailure(host);
         }
       } catch {

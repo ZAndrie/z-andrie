@@ -1,14 +1,14 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName, type GitHubAffiliateItem } from "@/lib/github";
 import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
 
 function revalidateAffiliateCaches() {
   invalidateOriginCache("affiliates");
-  revalidateTag(CACHE_TAGS.affiliates, "max");
-  revalidateTag(CACHE_TAGS.portfolio, "max");
+  updateTag(CACHE_TAGS.affiliates);
+  updateTag(CACHE_TAGS.portfolio);
   revalidatePath("/admin/affiliates");
   revalidatePath("/admin");
   revalidatePath("/resume");

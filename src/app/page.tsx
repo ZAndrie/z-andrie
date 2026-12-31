@@ -18,7 +18,7 @@ import {
   fetchGitHubContributions,
 } from "@/lib/github";
 
-export const revalidate = 120;
+export const revalidate = 60;
 
 export default async function Home() {
   const [projects, expertise, affiliates, certificates, posts, contributions] = await Promise.all([

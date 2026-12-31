@@ -1,6 +1,6 @@
 "use server";
 
-import { revalidatePath, revalidateTag } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { getAdminSession } from "@/lib/adminAuth";
 import { getContentRepoName } from "@/lib/github";
 import { CACHE_TAGS, invalidateOriginCache } from "@/lib/originPool";
@@ -8,8 +8,8 @@ import { ALLOWED_CERTIFICATE_EXTS, validateUploadFile } from "@/lib/sanitize";
 
 function revalidateCertificateCaches() {
   invalidateOriginCache("certificates");
-  revalidateTag(CACHE_TAGS.certificates, "max");
-  revalidateTag(CACHE_TAGS.portfolio, "max");
+  updateTag(CACHE_TAGS.certificates);
+  updateTag(CACHE_TAGS.portfolio);
   revalidatePath("/admin/certificates");
   revalidatePath("/admin");
   revalidatePath("/certificates");
