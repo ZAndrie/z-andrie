@@ -6,6 +6,7 @@ import {
   Footer,
   CustomCursor,
   CustomScrollbar,
+  KeyboardNavigation,
   SmoothScroll,
   ScrollProgress,
   BackToTop,
@@ -169,13 +170,20 @@ export default function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: preloaderInitScript }} />
       </head>
       <body className="bg-[var(--bg)] text-[var(--fg)] font-sans antialiased flex flex-col min-h-[100dvh] overflow-x-clip relative">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[10020] focus:px-4 focus:py-2 focus:rounded-full focus:bg-[var(--inverse-bg)] focus:text-[var(--inverse-fg)] focus:font-mono focus:text-[11px] focus:uppercase focus:tracking-[0.14em] focus:shadow-lg"
+        >
+          Skip to content
+        </a>
         <SiteBackdrop />
         <SmoothScroll />
         <CustomCursor />
         <CustomScrollbar />
+        <KeyboardNavigation />
         <ScrollProgress />
         <Navbar />
-        <main className="flex-1 flex flex-col w-full overflow-x-clip relative z-10">
+        <main id="main-content" tabIndex={-1} className="flex-1 flex flex-col w-full overflow-x-clip relative z-10 focus:outline-none">
           {children}
         </main>
         <Footer />

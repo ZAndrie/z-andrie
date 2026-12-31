@@ -374,7 +374,23 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
               className="absolute left-[5px] sm:left-[7px] top-3 bottom-3 w-px bg-[var(--border-strong)]"
             />
 
-            <div className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]">
+            <div
+              className="divide-y divide-[var(--border)] border-t border-b border-[var(--border)]"
+              onKeyDown={(e) => {
+                if (!["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) return;
+                const triggers = Array.from(
+                  e.currentTarget.querySelectorAll<HTMLButtonElement>("button[aria-expanded]")
+                );
+                const idx = triggers.indexOf(e.target as HTMLButtonElement);
+                if (idx === -1 || triggers.length === 0) return;
+                e.preventDefault();
+                if (e.key === "ArrowDown") triggers[(idx + 1) % triggers.length]?.focus();
+                else if (e.key === "ArrowUp")
+                  triggers[(idx - 1 + triggers.length) % triggers.length]?.focus();
+                else if (e.key === "Home") triggers[0]?.focus();
+                else if (e.key === "End") triggers[triggers.length - 1]?.focus();
+              }}
+            >
               {visibleMilestones.map((item, idx) => {
                 const key = item.id || `milestone-${milestoneStartIdx + idx}`;
                 const isOpen = expandedId === key;

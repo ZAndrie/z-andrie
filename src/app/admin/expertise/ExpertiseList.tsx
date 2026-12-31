@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { deleteExpertiseItem, updateExpertiseItem } from "./actions";
 import {
@@ -40,6 +40,15 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
   const [editAchievements, setEditAchievements] = useState<string[]>([]);
   const [editAchievementInput, setEditAchievementInput] = useState("");
   const [editIsBulkMode, setEditIsBulkMode] = useState(false);
+
+  useEffect(() => {
+    if (!editingItem) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingItem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editingItem]);
 
   const handleDelete = async (id: string, title: string) => {
     if (!confirm(`Delete "${title}"?`)) return;
@@ -294,7 +303,24 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
     <div className="flex flex-col gap-8">
       {/* Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          role="tablist"
+          aria-label="Filter expertise entries"
+          onKeyDown={(e) => {
+            if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+            const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+            const idx = tabs.indexOf(e.target as HTMLButtonElement);
+            if (idx === -1) return;
+            e.preventDefault();
+            const next =
+              e.key === "ArrowRight"
+                ? tabs[(idx + 1) % tabs.length]
+                : tabs[(idx - 1 + tabs.length) % tabs.length];
+            next?.focus();
+            next?.click();
+          }}
+          className="flex flex-wrap items-center gap-1.5"
+        >
           {[
             { id: "all", label: `All (${items.length})` },
             { id: "skills", label: `Skills (${allSkillsCount})` },
@@ -414,7 +440,12 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
 
       {/* Edit Modal */}
       {editingItem && (
-        <div className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit expertise entry"
+          className="fixed inset-0 bg-black/55 backdrop-blur-xs z-50 flex items-center justify-center p-4"
+        >
           <div className="rounded-[22px] bg-[var(--surface)] border border-[var(--border-strong)] shadow-2xl w-full max-w-lg p-6 md:p-8 flex flex-col gap-5 max-h-[90vh] overflow-y-auto">
             <div className="flex items-center justify-between border-b border-[var(--border)] pb-3">
               <h3 className="font-display text-[26px] text-[var(--fg)]">Edit entry</h3>

@@ -61,6 +61,15 @@ export default function MessageList({
     setMessages(initialMessages);
   }, [initialMessages]);
 
+  useEffect(() => {
+    if (!editingItem) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingItem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editingItem]);
+
   const counts = useMemo(() => {
     return {
       all: messages.length,
@@ -209,7 +218,24 @@ export default function MessageList({
       {/* Toolbar */}
       <div className="flex flex-col gap-4 pb-5 border-b border-[var(--border)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            role="tablist"
+            aria-label="Filter messages by status"
+            onKeyDown={(e) => {
+              if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+              const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+              const idx = tabs.indexOf(e.target as HTMLButtonElement);
+              if (idx === -1) return;
+              e.preventDefault();
+              const next =
+                e.key === "ArrowRight"
+                  ? tabs[(idx + 1) % tabs.length]
+                  : tabs[(idx - 1 + tabs.length) % tabs.length];
+              next?.focus();
+              next?.click();
+            }}
+            className="flex flex-wrap items-center gap-1.5"
+          >
             {(["all", "unread", "read", "replied", "archived"] as const).map((tab) => (
               <button
                 key={tab}
@@ -541,7 +567,12 @@ export default function MessageList({
 
       {/* Edit Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit inquiry"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleSaveEdit}
             className="w-full max-w-xl rounded-[22px] bg-[var(--surface)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"

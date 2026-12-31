@@ -504,6 +504,14 @@ a {
   touch-action: manipulation;
 }
 
+/* Clean accessible monochrome keyboard focus rings (only on keyboard navigation) */
+a:focus-visible,
+button:focus-visible,
+[tabindex]:not([tabindex="-1"]):focus-visible {
+  outline: 2px solid var(--fg);
+  outline-offset: 2px;
+}
+
 /* Magnetic Hero Split-Text Character Physics */
 .magnetic-char {
   display: inline-block;

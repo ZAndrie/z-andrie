@@ -157,7 +157,24 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
       {/* Toolbar */}
       <div className="flex flex-col gap-4 pb-5 border-b border-[var(--border)]">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-          <div className="flex flex-wrap items-center gap-1.5">
+          <div
+            role="tablist"
+            aria-label="Filter articles by status"
+            onKeyDown={(e) => {
+              if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+              const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+              const idx = tabs.indexOf(e.target as HTMLButtonElement);
+              if (idx === -1) return;
+              e.preventDefault();
+              const next =
+                e.key === "ArrowRight"
+                  ? tabs[(idx + 1) % tabs.length]
+                  : tabs[(idx - 1 + tabs.length) % tabs.length];
+              next?.focus();
+              next?.click();
+            }}
+            className="flex flex-wrap items-center gap-1.5"
+          >
             {[
               { id: "all", label: `All (${posts.length})` },
               { id: "published", label: `Published (${publishedCount})` },

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useEffect, useLayoutEffect, useRef, useCallback } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { X, ArrowUpRight } from "lucide-react";
+import { X, ArrowUpRight, ChevronLeft, ChevronRight } from "lucide-react";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { certificatesData, Certificate } from "@/data/certificates";
@@ -141,19 +142,39 @@ export default function Certificates({
   const safeIndex = Math.max(0, Math.min(count - 1, activeIndex));
   const activeCert = items[safeIndex] || items[0];
 
-  // Pause Lenis scroll while Lightbox modal is open and support Escape to close
+  // Pause Lenis scroll while Lightbox modal is open and support Escape + ArrowLeft/ArrowRight cycling
   useEffect(() => {
     if (!activeModalCert) return;
     getLenis()?.stop();
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setActiveModalCert(null);
+      if (e.key === "Escape") {
+        e.preventDefault();
+        setActiveModalCert(null);
+        return;
+      }
+      if (count <= 1) return;
+      const curIdx = items.findIndex((c) => c.id === activeModalCert.id);
+      const baseIdx = curIdx >= 0 ? curIdx : 0;
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        setActiveModalCert(items[(baseIdx + 1) % count]);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        setActiveModalCert(items[(baseIdx - 1 + count) % count]);
+      } else if (e.key === "Home") {
+        e.preventDefault();
+        setActiveModalCert(items[0]);
+      } else if (e.key === "End") {
+        e.preventDefault();
+        setActiveModalCert(items[count - 1]);
+      }
     };
     window.addEventListener("keydown", onKey);
     return () => {
       window.removeEventListener("keydown", onKey);
       getLenis()?.start();
     };
-  }, [activeModalCert]);
+  }, [activeModalCert, items, count]);
 
   // Desktop 1:1 scroll-driven 3D coverflow carousel engine (zero React re-renders per scroll pixel)
   useEffect(() => {
@@ -288,6 +309,46 @@ export default function Certificates({
     }
   }, [count]);
 
+  // Keyboard navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End`) when #certificates carousel is active
+  useEffect(() => {
+    if (showAllByDefault || typeof window === "undefined" || count <= 1 || activeModalCert) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='grid'], nav[aria-label='Primary Navigation'], nav[aria-label='Pagination']")
+      ) {
+        return;
+      }
+
+      const section = sectionRef.current;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const inView =
+        rect.top <= window.innerHeight * 0.35 && rect.bottom >= window.innerHeight * 0.55;
+      const isFocusedInside = Boolean(target && section.contains(target));
+      if (!inView && !isFocusedInside) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        scrollToCertIndex(activeIndexRef.current + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        scrollToCertIndex(activeIndexRef.current - 1);
+      } else if (isFocusedInside && e.key === "Home") {
+        e.preventDefault();
+        scrollToCertIndex(0);
+      } else if (isFocusedInside && e.key === "End") {
+        e.preventDefault();
+        scrollToCertIndex(count - 1);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showAllByDefault, count, activeModalCert, scrollToCertIndex]);
+
   useIsomorphicLayoutEffect(() => {
     if (!showAllByDefault || !hasPaginatedRef.current) return;
     anchorSectionOnPageChange(sectionRef.current, "certificates");
@@ -306,50 +367,82 @@ export default function Certificates({
     imageErrors[item.id] ? "/download/Development.jpg" : item.imageUrl;
 
   const renderLightboxModal = () =>
-    activeModalCert && (
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={activeModalCert.title}
-        onClick={() => setActiveModalCert(null)}
-        className="fixed inset-0 z-[9999] bg-black/85 flex items-center justify-center p-4 sm:p-8"
-      >
-        <div
-          onClick={(e) => e.stopPropagation()}
-          className="relative w-full max-w-[820px] max-h-[90dvh] overflow-y-auto rounded-[22px] bg-[#0e0e0e] text-[#f2f2f0] border border-white/15 p-5 sm:p-8 shadow-2xl flex flex-col gap-5"
-        >
-          <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
-            <div className="min-w-0">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8c8c88] mb-1.5">
-                Verified Credential · {activeModalCert.date}
-              </p>
-              <h3 className="font-display text-[22px] sm:text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] break-words">
-                {activeModalCert.title}
-              </h3>
-              <p className="text-[13px] text-[#8c8c88] mt-1">{activeModalCert.issuer}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => setActiveModalCert(null)}
-              aria-label="Close modal"
-              className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-[#f2f2f0] hover:bg-[#f2f2f0] hover:text-[#0a0a0a] transition-colors shrink-0 cursor-pointer"
+    activeModalCert && typeof document !== "undefined"
+      ? createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={activeModalCert.title}
+            onClick={() => setActiveModalCert(null)}
+            className="fixed inset-0 z-[10010] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4 sm:p-8"
+          >
+            <div
+              onClick={(e) => e.stopPropagation()}
+              className="relative w-full max-w-[820px] max-h-[90dvh] overflow-y-auto rounded-[22px] bg-[#0e0e0e] text-[#f2f2f0] border border-white/15 p-5 sm:p-8 shadow-2xl flex flex-col gap-5"
             >
-              <X size={16} />
-            </button>
-          </div>
+              <div className="flex items-start justify-between gap-4 pb-4 border-b border-white/10">
+                <div className="min-w-0">
+                  <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-[#8c8c88] mb-1.5">
+                    Verified Credential · {activeModalCert.date}
+                  </p>
+                  <h3 className="font-display text-[22px] sm:text-[30px] font-semibold leading-[1.12] tracking-[-0.02em] break-words">
+                    {activeModalCert.title}
+                  </h3>
+                  <p className="text-[13px] text-[#8c8c88] mt-1">{activeModalCert.issuer}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveModalCert(null)}
+                  aria-label="Close modal"
+                  className="w-10 h-10 rounded-full border border-white/20 flex items-center justify-center text-[#f2f2f0] hover:bg-[#f2f2f0] hover:text-[#0a0a0a] transition-colors shrink-0 cursor-pointer"
+                >
+                  <X size={16} />
+                </button>
+              </div>
 
-          <div className="relative w-full aspect-[4/3] rounded-xl bg-[#141414] border border-white/10 overflow-hidden">
-            <Image
-              src={getCertImage(activeModalCert)}
-              alt={activeModalCert.title}
-              fill
-              unoptimized={Boolean(activeModalCert.imageUrl?.startsWith("http"))}
-              className="object-contain p-2"
-            />
-          </div>
-        </div>
-      </div>
-    );
+              <div className="relative w-full aspect-[4/3] rounded-xl bg-[#141414] border border-white/10 overflow-hidden">
+                <Image
+                  src={getCertImage(activeModalCert)}
+                  alt={activeModalCert.title}
+                  fill
+                  unoptimized={Boolean(activeModalCert.imageUrl?.startsWith("http"))}
+                  className="object-contain p-2"
+                />
+              </div>
+
+              {count > 1 && (() => {
+                const modalIdx = Math.max(0, items.findIndex((c) => c.id === activeModalCert.id));
+                return (
+                  <div className="pt-3 border-t border-white/10 flex items-center justify-between gap-4 font-mono text-[11px] uppercase tracking-[0.14em] text-[#8c8c88]">
+                    <span className="tabular-nums">
+                      Plate {String(modalIdx + 1).padStart(2, "0")} / {String(count).padStart(2, "0")} · ← / → keys
+                    </span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalCert(items[(modalIdx - 1 + count) % count])}
+                        aria-label="Previous certificate"
+                        className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-[#f2f2f0] hover:bg-[#f2f2f0] hover:text-[#0a0a0a] transition-colors cursor-pointer"
+                      >
+                        <ChevronLeft size={15} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setActiveModalCert(items[(modalIdx + 1) % count])}
+                        aria-label="Next certificate"
+                        className="w-9 h-9 rounded-full border border-white/20 flex items-center justify-center text-[#f2f2f0] hover:bg-[#f2f2f0] hover:text-[#0a0a0a] transition-colors cursor-pointer"
+                      >
+                        <ChevronRight size={15} />
+                      </button>
+                    </div>
+                  </div>
+                );
+              })()}
+            </div>
+          </div>,
+          document.body
+        )
+      : null;
 
   // ── STANDALONE ARCHIVE MODE (`/certificates`) ──
   if (showAllByDefault) {
@@ -455,8 +548,17 @@ export default function Certificates({
           {/* Center Full-Width 3D Coverflow Stage */}
           <div className="w-full max-w-[1280px] mx-auto my-auto flex flex-col gap-5">
             <div
-              aria-label="Scroll-driven credentials carousel"
-              className="relative w-full h-[min(46vh,390px)] flex items-center justify-center overflow-hidden"
+              aria-label="Scroll-driven credentials carousel. Use Left and Right arrow keys to browse, Enter to inspect."
+              role="region"
+              aria-roledescription="carousel"
+              tabIndex={0}
+              onKeyDown={(e) => {
+                if ((e.key === "Enter" || e.key === " ") && activeCert) {
+                  e.preventDefault();
+                  setActiveModalCert(activeCert);
+                }
+              }}
+              className="relative w-full h-[min(46vh,390px)] flex items-center justify-center overflow-hidden rounded-2xl"
               style={{
                 perspective: "1500px",
                 WebkitMaskImage:
@@ -595,7 +697,7 @@ export default function Certificates({
                 </div>
 
                 <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--subtle)] shrink-0 mr-14 2xl:mr-0">
-                  Scroll down to advance ↓
+                  Scroll or ← / → to glide
                 </span>
               </div>
             )}

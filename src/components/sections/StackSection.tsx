@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useRef, useCallback } from "react";
 import { ArrowUpRight } from "lucide-react";
 import type { GitHubContributionData, GitHubContributionDay } from "@/lib/github";
 import ScrubHeading from "@/components/ui/ScrubHeading";
@@ -85,6 +85,7 @@ export default function StackSection({
   contributions?: GitHubContributionData;
 }) {
   const [hoveredDay, setHoveredDay] = useState<GitHubContributionDay | null>(null);
+  const cellRefs = useRef<Map<string, HTMLButtonElement>>(new Map());
 
   const weeks = useMemo(() => {
     const days = contributions?.days || [];
@@ -97,6 +98,98 @@ export default function StackSection({
     }
     return cols;
   }, [contributions?.days]);
+
+  const defaultWeek = Math.max(0, weeks.length - 1);
+  const defaultDay = Math.max(0, (weeks[defaultWeek]?.length ?? 1) - 1);
+  const [activeCell, setActiveCell] = useState<{ w: number; d: number }>(() => ({
+    w: defaultWeek,
+    d: defaultDay,
+  }));
+
+  const safeW = Math.max(0, Math.min(weeks.length - 1, activeCell.w));
+  const safeD = Math.max(0, Math.min((weeks[safeW]?.length ?? 1) - 1, activeCell.d));
+
+  const focusCell = useCallback(
+    (nextW: number, nextD: number) => {
+      if (weeks.length === 0) return;
+      const clampedW = Math.max(0, Math.min(weeks.length - 1, nextW));
+      const col = weeks[clampedW];
+      if (!col || col.length === 0) return;
+      const clampedD = Math.max(0, Math.min(col.length - 1, nextD));
+      const targetDay = col[clampedD];
+
+      setActiveCell({ w: clampedW, d: clampedD });
+      if (targetDay) setHoveredDay(targetDay);
+
+      const btn = cellRefs.current.get(`${clampedW}-${clampedD}`);
+      if (btn) {
+        btn.focus({ preventScroll: true });
+        btn.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "nearest" });
+      }
+    },
+    [weeks]
+  );
+
+  const handleCellKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLButtonElement>, wIdx: number, dIdx: number) => {
+      if (weeks.length === 0) return;
+
+      switch (e.key) {
+        case "ArrowLeft":
+          e.preventDefault();
+          focusCell(wIdx - 1, dIdx);
+          break;
+        case "ArrowRight":
+          e.preventDefault();
+          focusCell(wIdx + 1, dIdx);
+          break;
+        case "ArrowUp":
+          e.preventDefault();
+          if (dIdx > 0) {
+            focusCell(wIdx, dIdx - 1);
+          } else if (wIdx > 0) {
+            focusCell(wIdx - 1, (weeks[wIdx - 1]?.length ?? 1) - 1);
+          }
+          break;
+        case "ArrowDown":
+          e.preventDefault();
+          if (dIdx < (weeks[wIdx]?.length ?? 1) - 1) {
+            focusCell(wIdx, dIdx + 1);
+          } else if (wIdx < weeks.length - 1) {
+            focusCell(wIdx + 1, 0);
+          }
+          break;
+        case "PageUp":
+          e.preventDefault();
+          focusCell(wIdx - 4, dIdx);
+          break;
+        case "PageDown":
+          e.preventDefault();
+          focusCell(wIdx + 4, dIdx);
+          break;
+        case "Home":
+          e.preventDefault();
+          if (e.ctrlKey || e.metaKey) {
+            focusCell(0, 0);
+          } else {
+            focusCell(wIdx, 0);
+          }
+          break;
+        case "End":
+          e.preventDefault();
+          if (e.ctrlKey || e.metaKey) {
+            const lastW = weeks.length - 1;
+            focusCell(lastW, (weeks[lastW]?.length ?? 1) - 1);
+          } else {
+            focusCell(wIdx, (weeks[wIdx]?.length ?? 1) - 1);
+          }
+          break;
+        default:
+          break;
+      }
+    },
+    [weeks, focusCell]
+  );
 
   const firstDate = contributions?.days?.[0]?.date;
   const lastDate = contributions?.days?.[contributions.days.length - 1]?.date;
@@ -174,32 +267,50 @@ export default function StackSection({
               </a>
             </div>
 
-            {/* Scrollable 52-Week Dot-Matrix Grid */}
+            {/* Scrollable 52-Week 2D Keyboard-Navigable Dot-Matrix Calendar Grid */}
             <div className="overflow-x-auto pb-2 no-scrollbar">
               <div
-                className="inline-flex gap-[5px] sm:gap-[6px] min-w-max"
+                className="inline-flex gap-[5px] sm:gap-[6px] min-w-max p-1"
                 onMouseLeave={() => setHoveredDay(null)}
-                role="img"
-                aria-label={`${contributions?.total ?? 0} GitHub contributions over the past year`}
+                role="grid"
+                aria-label={`${contributions?.total ?? 0} GitHub contributions over the past year. Use arrow keys to move across days and weeks.`}
               >
                 {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-[5px] sm:gap-[6px]">
-                    {week.map((day) => (
-                      <button
-                        key={day.date}
-                        type="button"
-                        onMouseEnter={() => setHoveredDay(day)}
-                        onFocus={() => setHoveredDay(day)}
-                        aria-label={`${day.count} contributions on ${day.date}`}
-                        className="w-[12px] h-[12px] flex items-center justify-center focus:outline-none cursor-crosshair"
-                      >
-                        <span
-                          className={`rounded-full bg-[var(--fg)] transition-transform duration-150 ${
-                            LEVEL_DOT_STYLE[day.level]
-                          } ${hoveredDay?.date === day.date ? "scale-125" : ""}`}
-                        />
-                      </button>
-                    ))}
+                  <div key={wIdx} role="row" className="flex flex-col gap-[5px] sm:gap-[6px]">
+                    {week.map((day, dIdx) => {
+                      const isTabStop = wIdx === safeW && dIdx === safeD;
+                      const isSelected = hoveredDay?.date === day.date;
+                      return (
+                        <button
+                          key={day.date}
+                          ref={(el) => {
+                            const key = `${wIdx}-${dIdx}`;
+                            if (el) cellRefs.current.set(key, el);
+                            else cellRefs.current.delete(key);
+                          }}
+                          type="button"
+                          role="gridcell"
+                          tabIndex={isTabStop ? 0 : -1}
+                          aria-selected={isSelected}
+                          onMouseEnter={() => setHoveredDay(day)}
+                          onFocus={() => {
+                            setActiveCell({ w: wIdx, d: dIdx });
+                            setHoveredDay(day);
+                          }}
+                          onKeyDown={(e) => handleCellKeyDown(e, wIdx, dIdx)}
+                          aria-label={`${formatContributionDate(day.date)}: ${day.count} ${
+                            day.count === 1 ? "contribution" : "contributions"
+                          }`}
+                          className="w-[12px] h-[12px] rounded-full flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--fg)] focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--surface)] cursor-crosshair"
+                        >
+                          <span
+                            className={`rounded-full bg-[var(--fg)] transition-transform duration-150 ${
+                              LEVEL_DOT_STYLE[day.level]
+                            } ${isSelected ? "scale-125" : ""}`}
+                          />
+                        </button>
+                      );
+                    })}
                   </div>
                 ))}
               </div>
@@ -213,8 +324,8 @@ export default function StackSection({
                       hoveredDay.count === 1 ? "contribution" : "contributions"
                     }`
                   : firstDate && lastDate
-                  ? `${formatContributionDate(firstDate)} — ${formatContributionDate(lastDate)}`
-                  : "Hover any dot to inspect daily commits"}
+                  ? `${formatContributionDate(firstDate)} — ${formatContributionDate(lastDate)} · Arrow keys supported`
+                  : "Hover or use arrow keys to inspect daily commits"}
               </span>
 
               <div className="flex items-center gap-2 text-[10px] uppercase tracking-[0.12em]">

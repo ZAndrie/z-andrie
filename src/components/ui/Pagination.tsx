@@ -50,6 +50,21 @@ export default function Pagination({
   return (
     <nav
       aria-label="Pagination"
+      onKeyDown={(e) => {
+        if (e.key === "ArrowLeft" && safePage > 1) {
+          e.preventDefault();
+          onPageChange(safePage - 1);
+        } else if (e.key === "ArrowRight" && safePage < totalPages) {
+          e.preventDefault();
+          onPageChange(safePage + 1);
+        } else if (e.key === "Home" && safePage !== 1) {
+          e.preventDefault();
+          onPageChange(1);
+        } else if (e.key === "End" && safePage !== totalPages) {
+          e.preventDefault();
+          onPageChange(totalPages);
+        }
+      }}
       className={`${
         compact ? "pt-5 mt-2" : "mt-12 sm:mt-14 pt-6"
       } border-t border-[var(--border)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 ${className}`}

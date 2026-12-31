@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { deleteAffiliateItem, updateAffiliateItem } from "./actions";
 import type { GitHubAffiliateItem } from "@/lib/github";
@@ -36,6 +36,15 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
   const [editingItem, setEditingItem] = useState<GitHubAffiliateItem | null>(null);
   const [savingEdit, setSavingEdit] = useState(false);
   const [editStatus, setEditStatus] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!editingItem) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setEditingItem(null);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [editingItem]);
 
   const handleDelete = async (id: string, label: string) => {
     if (!confirm(`Delete "${label}"?`)) return;
@@ -110,7 +119,24 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     <div className="flex flex-col gap-6">
       {/* Toolbar */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-5 border-b border-[var(--border)]">
-        <div className="flex flex-wrap items-center gap-1.5">
+        <div
+          role="tablist"
+          aria-label="Filter affiliations"
+          onKeyDown={(e) => {
+            if (!["ArrowLeft", "ArrowRight"].includes(e.key)) return;
+            const tabs = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button"));
+            const idx = tabs.indexOf(e.target as HTMLButtonElement);
+            if (idx === -1) return;
+            e.preventDefault();
+            const next =
+              e.key === "ArrowRight"
+                ? tabs[(idx + 1) % tabs.length]
+                : tabs[(idx - 1 + tabs.length) % tabs.length];
+            next?.focus();
+            next?.click();
+          }}
+          className="flex flex-wrap items-center gap-1.5"
+        >
           {(["all", "active", "former"] as const).map((tab) => (
             <button
               key={tab}
@@ -294,7 +320,12 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
 
       {/* Edit Modal */}
       {editingItem && (
-        <div className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Edit affiliation"
+          className="fixed inset-0 z-50 bg-black/55 backdrop-blur-xs flex items-center justify-center p-4"
+        >
           <form
             onSubmit={handleSaveEdit}
             className="w-full max-w-xl rounded-[22px] bg-[var(--surface)] border border-[var(--border-strong)] p-6 md:p-8 flex flex-col gap-4 shadow-2xl max-h-[90vh] overflow-y-auto"

@@ -271,6 +271,46 @@ export default function Portfolio({
     }
   }, [count]);
 
+  // Keyboard navigation (`ArrowLeft` / `ArrowRight` / `Home` / `End`) when #works carousel is active in view
+  useEffect(() => {
+    if (showAllByDefault || typeof window === "undefined" || count <= 1) return;
+
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target?.closest("input, textarea, select, [contenteditable='true'], [role='dialog'], [role='grid'], nav[aria-label='Primary Navigation'], nav[aria-label='Pagination']")
+      ) {
+        return;
+      }
+
+      const section = sectionRef.current;
+      if (!section) return;
+      const rect = section.getBoundingClientRect();
+      const inView =
+        rect.top <= window.innerHeight * 0.35 && rect.bottom >= window.innerHeight * 0.55;
+      const isFocusedInside = Boolean(target && section.contains(target));
+      if (!inView && !isFocusedInside) return;
+
+      if (e.key === "ArrowRight") {
+        e.preventDefault();
+        scrollToProjectIndex(activeIndexRef.current + 1);
+      } else if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        scrollToProjectIndex(activeIndexRef.current - 1);
+      } else if (isFocusedInside && e.key === "Home") {
+        e.preventDefault();
+        scrollToProjectIndex(0);
+      } else if (isFocusedInside && e.key === "End") {
+        e.preventDefault();
+        scrollToProjectIndex(count - 1);
+      }
+    };
+
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [showAllByDefault, count, scrollToProjectIndex]);
+
   useIsomorphicLayoutEffect(() => {
     if (!showAllByDefault || !hasPaginatedRef.current) return;
     anchorSectionOnPageChange(sectionRef.current, "works");
@@ -605,8 +645,21 @@ export default function Portfolio({
             {/* LEFT: Clipped & Edge-Faded 3D Horizontal Carousel driven directly by vertical scroll */}
             <div className="col-span-7 relative">
               <div
-                aria-label="Scroll-driven project carousel"
-                className="relative w-full h-[min(48vh,400px)] flex items-center justify-center overflow-hidden"
+                aria-label="Scroll-driven project carousel. Use Left and Right arrow keys to browse, Enter to open."
+                role="region"
+                aria-roledescription="carousel"
+                tabIndex={0}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" || e.key === " ") {
+                    const openUrl =
+                      activeDeployedUrl || activeGithubUrl || toSafeExternalUrl(activeItem.projectUrl);
+                    if (openUrl) {
+                      e.preventDefault();
+                      window.open(openUrl, "_blank", "noopener,noreferrer");
+                    }
+                  }
+                }}
+                className="relative w-full h-[min(48vh,400px)] flex items-center justify-center overflow-hidden rounded-2xl"
                 style={{
                   perspective: "1400px",
                   WebkitMaskImage:
@@ -720,7 +773,7 @@ export default function Portfolio({
                 </div>
 
                 <span className="font-mono text-[10px] uppercase tracking-[0.15em] text-[var(--subtle)] shrink-0 pr-14 2xl:pr-0">
-                  Scroll down to advance ↓
+                  Scroll or ← / → to glide
                 </span>
               </div>
             )}

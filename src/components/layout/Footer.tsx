@@ -2,8 +2,9 @@
 
 import { usePathname } from "next/navigation";
 import Link from "next/link";
-import { ArrowUp } from "lucide-react";
+import { ArrowUp, Keyboard } from "lucide-react";
 import { jumpToSection } from "@/lib/smoothScroll";
+import { OPEN_SHORTCUTS_EVENT } from "@/components/layout/KeyboardNavigation";
 
 const FOOTER_LINKS = [
   { name: "Work", href: "/works" },
@@ -49,6 +50,16 @@ export default function Footer() {
               {item.name}
             </Link>
           ))}
+
+          <button
+            type="button"
+            onClick={() => window.dispatchEvent(new CustomEvent(OPEN_SHORTCUTS_EVENT))}
+            title="View keyboard shortcuts (?)"
+            className="hidden sm:inline-flex items-center gap-1.5 hover:text-[var(--footer-fg)] transition-colors cursor-pointer"
+          >
+            <Keyboard size={12} />
+            <span>Keys</span>
+          </button>
 
           <Link
             href="/admin"

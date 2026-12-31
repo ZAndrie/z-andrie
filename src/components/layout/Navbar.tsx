@@ -158,6 +158,18 @@ export default function Navbar() {
       {/* Desktop Centered Floating Liquid-Glass Pill Navbar (Always Visible) */}
       <nav
         aria-label="Primary Navigation"
+        onKeyDown={(e) => {
+          if (!["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) return;
+          const items = Array.from(e.currentTarget.querySelectorAll<HTMLElement>("a, button"));
+          const idx = items.indexOf(e.target as HTMLElement);
+          if (idx === -1 || items.length === 0) return;
+          e.preventDefault();
+          if (e.key === "ArrowRight") items[(idx + 1) % items.length]?.focus();
+          else if (e.key === "ArrowLeft")
+            items[(idx - 1 + items.length) % items.length]?.focus();
+          else if (e.key === "Home") items[0]?.focus();
+          else if (e.key === "End") items[items.length - 1]?.focus();
+        }}
         className="print:hidden hidden md:flex fixed top-5 left-1/2 -translate-x-1/2 z-[1050] items-center gap-0.5 px-2 py-1.5 rounded-full studio-glass shadow-[0_14px_38px_rgba(0,0,0,0.22)] select-none"
       >
         {DESKTOP_LINKS.map((link) => {
