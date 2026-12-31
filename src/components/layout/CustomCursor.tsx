@@ -3,30 +3,24 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-type CursorMode = "default" | "link" | "label" | "lens" | "text" | "scrollbar";
+type CursorMode = "default" | "link" | "label" | "text" | "scrollbar";
 
 /**
- * Studio Viewfinder / Optical Reticle Custom Cursor:
- * Built specifically for Z Andrie's monochrome studio & camera-portrait identity:
- * - Zero-lag precision optical reticle center (+ micro crosshair) for 1:1 click accuracy
- * - Spring-lagged 4-corner camera autofocus brackets (`⌜ ⌝ ⌞ ⌟`) in `mix-blend-difference`
- *   that tighten & lock cleanly over links/buttons, expand into a circular optical lens over
- *   the Hero display lockup, and frame crisp JetBrains Mono HUD labels (`LIVE ↗`, `INSPECT ↗`,
- *   `FOCUS`, `READ ↗`) over carousel cards, certificates, and devlogs
- * - Crisp mechanical shutter-snap ring on click
- * - Restores native OS cursor automatically on inputs, selects, touch devices, and /admin
- * - Zero React re-renders during pointer motion; rAF loop auto-sleeps at 0% idle CPU
+ * Monochrome Studio Arrow Pointer + Tucked Floating Pill Tag:
+ * - Zero-lag custom architectural SVG arrow pointer with high-contrast monochrome stroke
+ *   (crisp on dark obsidian, warm archival paper, portraits, and bright cards—no color inversion)
+ * - Sleek floating monochrome pill tag (`LIVE ↗`, `REPO ↗`, `INSPECT ↗`, `FOCUS`, `READ ↗`)
+ *   tucked cleanly beside the arrow tip only when hovering showcase cards/devlogs
+ * - Subtle tactile tilt/press feedback on clickable controls
+ * - Restores native OS cursors cleanly on inputs, selects, touch devices, and /admin
+ * - Zero React re-renders during motion; rAF loop sleeps at 0% idle CPU
  */
 export default function CustomCursor() {
   const pathname = usePathname();
-  const reticleRef = useRef<HTMLDivElement>(null);
-  const dotRef = useRef<HTMLSpanElement>(null);
-  const crossRef = useRef<HTMLDivElement>(null);
-  const frameRef = useRef<HTMLDivElement>(null);
-  const lensRef = useRef<HTMLDivElement>(null);
-  const shutterRef = useRef<HTMLDivElement>(null);
-  const badgeWrapRef = useRef<HTMLDivElement>(null);
-  const badgeTextRef = useRef<HTMLSpanElement>(null);
+  const pointerRef = useRef<HTMLDivElement>(null);
+  const arrowSvgRef = useRef<SVGSVGElement>(null);
+  const pillWrapRef = useRef<HTMLDivElement>(null);
+  const pillTextRef = useRef<HTMLSpanElement>(null);
 
   const isDisabledRoute = pathname.startsWith("/admin") || pathname.startsWith("/login");
 
@@ -45,47 +39,26 @@ export default function CustomCursor() {
       return;
     }
 
-    const reticle = reticleRef.current;
-    const dot = dotRef.current;
-    const cross = crossRef.current;
-    const frame = frameRef.current;
-    const lens = lensRef.current;
-    const shutter = shutterRef.current;
-    const badgeWrap = badgeWrapRef.current;
-    const badgeText = badgeTextRef.current;
-    if (!reticle || !dot || !cross || !frame || !lens || !shutter || !badgeWrap || !badgeText) {
-      return;
-    }
+    const pointer = pointerRef.current;
+    const arrowSvg = arrowSvgRef.current;
+    const pillWrap = pillWrapRef.current;
+    const pillText = pillTextRef.current;
+    if (!pointer || !arrowSvg || !pillWrap || !pillText) return;
 
     let visible = false;
     let mouseX = -200;
     let mouseY = -200;
-    let frameX = -200;
-    let frameY = -200;
+    let pillX = -200;
+    let pillY = -200;
 
-    let curW = 30;
-    let curH = 30;
-    let tgtW = 30;
-    let tgtH = 30;
-
-    let curFrameOpacity = 0;
-    let tgtFrameOpacity = 0.72;
-    let curReticleOpacity = 0;
-    let tgtReticleOpacity = 1;
-    let curLensScale = 0;
-    let tgtLensScale = 0;
-    let curBadgeOpacity = 0;
-    let tgtBadgeOpacity = 0;
+    let curPointerOpacity = 0;
+    let tgtPointerOpacity = 1;
+    let curPillOpacity = 0;
+    let tgtPillOpacity = 0;
 
     let isPressed = false;
     let mode: CursorMode = "default";
     let currentLabel = "";
-
-    // Mechanical shutter ring pulse state
-    let shutterActive = false;
-    let shutterX = -200;
-    let shutterY = -200;
-    let shutterProgress = 1;
 
     let rafId: number | null = null;
     let idleFrames = 0;
@@ -97,79 +70,51 @@ export default function CustomCursor() {
       }
     };
 
+    const syncArrowStyle = () => {
+      if (isPressed) {
+        arrowSvg.style.transform = "scale(0.86) rotate(-2deg)";
+      } else if (mode === "link" || mode === "label") {
+        arrowSvg.style.transform = "scale(1.08) rotate(-4deg)";
+      } else if (mode === "scrollbar") {
+        arrowSvg.style.transform = "scale(0.92)";
+      } else {
+        arrowSvg.style.transform = "scale(1) rotate(0deg)";
+      }
+    };
+
     const applyMode = (nextMode: CursorMode, labelStr = "") => {
       if (mode === nextMode && currentLabel === labelStr) return;
       mode = nextMode;
       currentLabel = labelStr;
 
       if (labelStr) {
-        badgeText.textContent = labelStr;
+        pillText.textContent = labelStr;
       }
 
       switch (nextMode) {
-        case "label": {
-          // Estimate clean horizontal viewfinder width from label length
-          const estW = Math.max(88, Math.min(138, labelStr.length * 8.5 + 34));
-          tgtW = estW + 14;
-          tgtH = 44;
-          tgtFrameOpacity = 0.9;
-          tgtReticleOpacity = 0;
-          tgtLensScale = 0;
-          tgtBadgeOpacity = 1;
-          dot.style.transform = "scale(0.5)";
-          cross.style.opacity = "0";
-          break;
-        }
-        case "lens":
-          tgtW = 82;
-          tgtH = 82;
-          tgtFrameOpacity = 0.75;
-          tgtReticleOpacity = 0.65;
-          tgtLensScale = 1;
-          tgtBadgeOpacity = 0;
-          dot.style.transform = "scale(0.8)";
-          cross.style.opacity = "0.7";
-          break;
-        case "link":
-          tgtW = 40;
-          tgtH = 40;
-          tgtFrameOpacity = 0.96;
-          tgtReticleOpacity = 1;
-          tgtLensScale = 0;
-          tgtBadgeOpacity = 0;
-          dot.style.transform = "scale(1.35)";
-          cross.style.opacity = "0.95";
-          break;
-        case "scrollbar":
-          tgtW = 20;
-          tgtH = 20;
-          tgtFrameOpacity = 0.45;
-          tgtReticleOpacity = 0.85;
-          tgtLensScale = 0;
-          tgtBadgeOpacity = 0;
-          dot.style.transform = "scale(0.9)";
-          cross.style.opacity = "0";
+        case "label":
+          tgtPointerOpacity = 1;
+          tgtPillOpacity = 1;
           break;
         case "text":
-          tgtW = 24;
-          tgtH = 24;
-          tgtFrameOpacity = 0;
-          tgtReticleOpacity = 0;
-          tgtLensScale = 0;
-          tgtBadgeOpacity = 0;
+          tgtPointerOpacity = 0;
+          tgtPillOpacity = 0;
+          break;
+        case "scrollbar":
+          tgtPointerOpacity = 0.85;
+          tgtPillOpacity = 0;
+          break;
+        case "link":
+          tgtPointerOpacity = 1;
+          tgtPillOpacity = 0;
           break;
         default:
-          tgtW = 30;
-          tgtH = 30;
-          tgtFrameOpacity = 0.68;
-          tgtReticleOpacity = 1;
-          tgtLensScale = 0;
-          tgtBadgeOpacity = 0;
-          dot.style.transform = "scale(1)";
-          cross.style.opacity = "0.58";
+          tgtPointerOpacity = 1;
+          tgtPillOpacity = 0;
           break;
       }
 
+      syncArrowStyle();
       wake();
     };
 
@@ -179,7 +124,6 @@ export default function CustomCursor() {
         return;
       }
 
-      // Restore native cursor cleanly on text inputs, textareas, and selects
       if (target.closest("input, textarea, select, [contenteditable='true']")) {
         applyMode("text");
         return;
@@ -190,14 +134,9 @@ export default function CustomCursor() {
         return;
       }
 
-      // Explicit semantic studio cursor hooks (`data-cursor="LIVE ↗"`, `"INSPECT ↗"`, `"lens"`, etc.)
       const cursorEl = target.closest<HTMLElement>("[data-cursor]");
       if (cursorEl) {
         const val = (cursorEl.getAttribute("data-cursor") || "").trim();
-        if (val.toLowerCase() === "lens") {
-          applyMode("lens");
-          return;
-        }
         if (val) {
           applyMode("label", val);
           return;
@@ -219,8 +158,8 @@ export default function CustomCursor() {
 
       if (first) {
         visible = true;
-        frameX = mouseX;
-        frameY = mouseY;
+        pillX = mouseX;
+        pillY = mouseY;
         html.setAttribute("data-studio-cursor", "true");
       }
 
@@ -228,135 +167,25 @@ export default function CustomCursor() {
       wake();
     };
 
-    const onMouseDown = (e: MouseEvent) => {
+    const onMouseDown = () => {
       isPressed = true;
-      if (mode !== "text") {
-        shutterActive = true;
-        shutterX = e.clientX;
-        shutterY = e.clientY;
-        shutterProgress = 0;
-      }
+      syncArrowStyle();
       wake();
     };
 
     const onMouseUp = () => {
       isPressed = false;
+      syncArrowStyle();
       wake();
     };
 
     const onMouseLeave = () => {
       visible = false;
       isPressed = false;
-      reticle.style.opacity = "0";
-      frame.style.opacity = "0";
-      lens.style.opacity = "0";
-      badgeWrap.style.opacity = "0";
+      pointer.style.opacity = "0";
+      pillWrap.style.opacity = "0";
+      syncArrowStyle();
       wake();
-    };
-
-    const onWindowBlur = () => {
-      onMouseLeave();
-    };
-
-    const tick = () => {
-      // Zero-lag exact pointer position for precision center reticle & badge
-      const dx = mouseX - frameX;
-      const dy = mouseY - frameY;
-      frameX += dx * 0.2;
-      frameY += dy * 0.2;
-
-      const pressFactor = isPressed ? 0.84 : 1;
-      const effW = tgtW * pressFactor;
-      const effH = tgtH * pressFactor;
-
-      curW += (effW - curW) * 0.22;
-      curH += (effH - curH) * 0.22;
-
-      const effFrameAlpha = visible ? tgtFrameOpacity : 0;
-      const effReticleAlpha = visible ? tgtReticleOpacity : 0;
-      const effLensScale = visible ? tgtLensScale * (isPressed ? 0.88 : 1) : 0;
-      const effBadgeAlpha = visible ? tgtBadgeOpacity : 0;
-
-      curFrameOpacity += (effFrameAlpha - curFrameOpacity) * 0.22;
-      curReticleOpacity += (effReticleAlpha - curReticleOpacity) * 0.25;
-      curLensScale += (effLensScale - curLensScale) * 0.2;
-      curBadgeOpacity += (effBadgeAlpha - curBadgeOpacity) * 0.24;
-
-      // Exact center precision reticle (0ms lag)
-      reticle.style.opacity = curReticleOpacity.toFixed(3);
-      reticle.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(
-        1
-      )}px, 0) translate(-50%, -50%) scale(${isPressed ? "0.78" : "1"})`;
-
-      // Lagged 4-corner camera viewfinder frame
-      frame.style.opacity = curFrameOpacity.toFixed(3);
-      frame.style.width = `${curW.toFixed(1)}px`;
-      frame.style.height = `${curH.toFixed(1)}px`;
-      frame.style.transform = `translate3d(${frameX.toFixed(2)}px, ${frameY.toFixed(
-        2
-      )}px, 0) translate(-50%, -50%)`;
-
-      // Optical Hero circular inversion lens
-      if (curLensScale > 0.015) {
-        lens.style.opacity = Math.min(1, curLensScale).toFixed(3);
-        lens.style.transform = `translate3d(${frameX.toFixed(2)}px, ${frameY.toFixed(
-          2
-        )}px, 0) translate(-50%, -50%) scale(${curLensScale.toFixed(3)})`;
-      } else {
-        lens.style.opacity = "0";
-      }
-
-      // High-contrast studio HUD label badge (`LIVE ↗`, `INSPECT ↗`, `FOCUS`, `READ ↗`)
-      if (curBadgeOpacity > 0.015) {
-        const bScale = 0.9 + curBadgeOpacity * 0.1 * (isPressed ? 0.93 : 1);
-        badgeWrap.style.opacity = curBadgeOpacity.toFixed(3);
-        badgeWrap.style.transform = `translate3d(${frameX.toFixed(2)}px, ${frameY.toFixed(
-          2
-        )}px, 0) translate(-50%, -50%) scale(${bScale.toFixed(3)})`;
-      } else {
-        badgeWrap.style.opacity = "0";
-      }
-
-      // Crisp mechanical shutter click pulse
-      if (shutterActive) {
-        shutterProgress = Math.min(1, shutterProgress + 0.085);
-        const eased = 1 - Math.pow(1 - shutterProgress, 3);
-        const size = 24 + eased * 38;
-        const alpha = (1 - eased) * 0.65;
-        shutter.style.opacity = alpha.toFixed(3);
-        shutter.style.width = `${size.toFixed(1)}px`;
-        shutter.style.height = `${size.toFixed(1)}px`;
-        shutter.style.transform = `translate3d(${shutterX.toFixed(1)}px, ${shutterY.toFixed(
-          1
-        )}px, 0) translate(-50%, -50%)`;
-
-        if (shutterProgress >= 1) {
-          shutterActive = false;
-          shutter.style.opacity = "0";
-        }
-      }
-
-      const settled =
-        !shutterActive &&
-        Math.hypot(dx, dy) < 0.15 &&
-        Math.abs(effW - curW) < 0.15 &&
-        Math.abs(effH - curH) < 0.15 &&
-        Math.abs(effFrameAlpha - curFrameOpacity) < 0.008 &&
-        Math.abs(effReticleAlpha - curReticleOpacity) < 0.008 &&
-        Math.abs(effLensScale - curLensScale) < 0.008 &&
-        Math.abs(effBadgeAlpha - curBadgeOpacity) < 0.008;
-
-      if (settled) {
-        idleFrames += 1;
-      } else {
-        idleFrames = 0;
-      }
-
-      if (idleFrames > 8) {
-        rafId = null;
-      } else {
-        rafId = window.requestAnimationFrame(tick);
-      }
     };
 
     let scrollCheckQueued = false;
@@ -371,12 +200,62 @@ export default function CustomCursor() {
       });
     };
 
+    const tick = () => {
+      // Smooth spring follow for the tucked floating pill tag
+      const dx = mouseX - pillX;
+      const dy = mouseY - pillY;
+      pillX += dx * 0.24;
+      pillY += dy * 0.24;
+
+      const effPointerAlpha = visible ? tgtPointerOpacity : 0;
+      const effPillAlpha = visible ? tgtPillOpacity : 0;
+
+      curPointerOpacity += (effPointerAlpha - curPointerOpacity) * 0.3;
+      curPillOpacity += (effPillAlpha - curPillOpacity) * 0.26;
+
+      // Exact 0ms-lag custom arrow positioned right at the click tip
+      pointer.style.opacity = curPointerOpacity.toFixed(3);
+      pointer.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(1)}px, 0)`;
+
+      // Floating studio pill neatly tucked +16px right and +16px down from the arrow tip
+      if (curPillOpacity > 0.015) {
+        const pillScale = 0.92 + curPillOpacity * 0.08 * (isPressed ? 0.95 : 1);
+        // Flip pill to the left side if pointer is near right viewport edge
+        const flipLeft = pillX > window.innerWidth - 130;
+        const offsetX = flipLeft ? -10 : 17;
+        const shiftSelfX = flipLeft ? "-100%" : "0%";
+        pillWrap.style.opacity = curPillOpacity.toFixed(3);
+        pillWrap.style.transform = `translate3d(${(pillX + offsetX).toFixed(1)}px, ${(
+          pillY + 17
+        ).toFixed(1)}px, 0) translateX(${shiftSelfX}) scale(${pillScale.toFixed(3)})`;
+      } else {
+        pillWrap.style.opacity = "0";
+      }
+
+      const settled =
+        Math.hypot(dx, dy) < 0.15 &&
+        Math.abs(effPointerAlpha - curPointerOpacity) < 0.008 &&
+        Math.abs(effPillAlpha - curPillOpacity) < 0.008;
+
+      if (settled) {
+        idleFrames += 1;
+      } else {
+        idleFrames = 0;
+      }
+
+      if (idleFrames > 6) {
+        rafId = null;
+      } else {
+        rafId = window.requestAnimationFrame(tick);
+      }
+    };
+
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
     window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave, { passive: true });
-    window.addEventListener("blur", onWindowBlur, { passive: true });
+    window.addEventListener("blur", onMouseLeave, { passive: true });
 
     return () => {
       html.removeAttribute("data-studio-cursor");
@@ -386,7 +265,7 @@ export default function CustomCursor() {
       window.removeEventListener("mouseup", onMouseUp);
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("mouseleave", onMouseLeave);
-      window.removeEventListener("blur", onWindowBlur);
+      window.removeEventListener("blur", onMouseLeave);
     };
   }, [isDisabledRoute]);
 
@@ -396,73 +275,44 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* Tactile Mechanical Shutter Pulse Ring (Click Feedback) */}
+      {/* Bespoke Sharp Monochrome Studio Arrow Pointer (0ms lag, hotspot at top-left tip) */}
       <div
-        ref={shutterRef}
+        ref={pointerRef}
         aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9996] hidden md:block rounded-full border border-white/90 mix-blend-difference opacity-0 will-change-transform"
-        style={{ width: 24, height: 24 }}
-      />
-
-      {/* Optical Circular Aperture Lens (Expands over Hero Display Typography & Portrait) */}
-      <div
-        ref={lensRef}
-        aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9997] hidden md:block rounded-full bg-white mix-blend-difference opacity-0 will-change-transform"
-        style={{ width: 64, height: 64 }}
-      />
-
-      {/* Lagged 4-Corner Camera Autofocus Viewfinder Brackets (`⌜ ⌝ ⌞ ⌟`) */}
-      <div
-        ref={frameRef}
-        aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9998] hidden md:block mix-blend-difference opacity-0 will-change-transform"
-        style={{ width: 30, height: 30 }}
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[10000] hidden md:block opacity-0 will-change-transform"
+        style={{ marginLeft: -2, marginTop: -2 }}
       >
-        {/* Top-left bracket */}
-        <span className="absolute top-0 left-0 w-[8px] h-[8px] border-t-[1.5px] border-l-[1.5px] border-white rounded-tl-[3px]" />
-        {/* Top-right bracket */}
-        <span className="absolute top-0 right-0 w-[8px] h-[8px] border-t-[1.5px] border-r-[1.5px] border-white rounded-tr-[3px]" />
-        {/* Bottom-left bracket */}
-        <span className="absolute bottom-0 left-0 w-[8px] h-[8px] border-b-[1.5px] border-l-[1.5px] border-white rounded-bl-[3px]" />
-        {/* Bottom-right bracket */}
-        <span className="absolute bottom-0 right-0 w-[8px] h-[8px] border-b-[1.5px] border-r-[1.5px] border-white rounded-br-[3px]" />
-      </div>
-
-      {/* Zero-Lag Exact Precision Center Optical Reticle */}
-      <div
-        ref={reticleRef}
-        aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9999] hidden md:flex items-center justify-center mix-blend-difference opacity-0 will-change-transform"
-        style={{ width: 18, height: 18 }}
-      >
-        {/* Subtle micro crosshair ticks */}
-        <div
-          ref={crossRef}
-          className="absolute inset-0 transition-opacity duration-150"
-          style={{ opacity: 0.58 }}
+        <svg
+          ref={arrowSvgRef}
+          width="22"
+          height="22"
+          viewBox="0 0 24 24"
+          fill="none"
+          xmlns="http://www.w3.org/2000/svg"
+          className="block origin-[3px_3px] transition-transform duration-150 ease-out"
+          style={{
+            filter: "drop-shadow(0 2px 5px rgba(0, 0, 0, 0.36))",
+          }}
         >
-          <span className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-[3.5px] bg-white" />
-          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1px] h-[3.5px] bg-white" />
-          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-[1px] w-[3.5px] bg-white" />
-          <span className="absolute right-0 top-1/2 -translate-y-1/2 h-[1px] w-[3.5px] bg-white" />
-        </div>
-        {/* Crisp center optical point */}
-        <span
-          ref={dotRef}
-          className="w-[4.5px] h-[4.5px] rounded-full bg-white transition-transform duration-150"
-        />
+          <path
+            d="M3.2 2.4L19.6 10.7C20.4 11.1 20.25 12.28 19.38 12.5L12.65 14.15L9.95 20.45C9.58 21.3 8.35 21.22 8.1 20.32L2.35 3.65C2.08 2.86 2.48 2.04 3.2 2.4Z"
+            fill="var(--inverse-bg)"
+            stroke="var(--inverse-fg)"
+            strokeWidth="1.5"
+            strokeLinejoin="round"
+          />
+        </svg>
       </div>
 
-      {/* Solid High-Contrast Studio HUD Action Badge (`LIVE ↗`, `INSPECT ↗`, `FOCUS`, `READ ↗`) */}
+      {/* Floating Monochrome Studio Pill Tag (tucked beside pointer tip on showcase cards) */}
       <div
-        ref={badgeWrapRef}
+        ref={pillWrapRef}
         aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[10000] hidden md:flex items-center justify-center opacity-0 will-change-transform"
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9999] hidden md:flex items-center opacity-0 will-change-transform origin-top-left"
       >
         <span
-          ref={badgeTextRef}
-          className="px-3 py-1.5 rounded-lg bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-[var(--border-strong)] font-mono text-[10px] font-medium uppercase tracking-[0.16em] whitespace-nowrap leading-none shadow-[0_10px_26px_rgba(0,0,0,0.3)]"
+          ref={pillTextRef}
+          className="px-2.5 py-1 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-[var(--inverse-fg)]/18 font-mono text-[9.5px] font-medium uppercase tracking-[0.14em] whitespace-nowrap leading-none shadow-[0_6px_18px_rgba(0,0,0,0.26)]"
         />
       </div>
     </>
