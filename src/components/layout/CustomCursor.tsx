@@ -3,91 +3,90 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
-interface TrailPoint {
-  x: number;
-  y: number;
-  age: number;
-}
-
-interface ClickRipple {
-  x: number;
-  y: number;
-  radius: number;
-  maxRadius: number;
-  alpha: number;
-}
-
-type CursorMode = "default" | "headline" | "link" | "view" | "text" | "scrollbar";
+type CursorMode = "default" | "link" | "label" | "lens" | "text" | "scrollbar";
 
 /**
- * Monochrome Editorial Custom Cursor:
- * - Inverting optical lens (`mix-blend-difference`) with velocity-driven squash/stretch
- *   that expands over large Times New Roman display typography for a print-negative reveal
- * - Lagged fine outer halo ring
- * - Whisper-thin fading calligraphic ink ribbon + click ripples rendered on a lightweight canvas
- * - Zero React re-renders during motion; rAF loop auto-sleeps when pointer is idle
+ * Studio Viewfinder / Optical Reticle Custom Cursor:
+ * Built specifically for Z Andrie's monochrome studio & camera-portrait identity:
+ * - Zero-lag precision optical reticle center (+ micro crosshair) for 1:1 click accuracy
+ * - Spring-lagged 4-corner camera autofocus brackets (`⌜ ⌝ ⌞ ⌟`) in `mix-blend-difference`
+ *   that tighten & lock cleanly over links/buttons, expand into a circular optical lens over
+ *   the Hero display lockup, and frame crisp JetBrains Mono HUD labels (`LIVE ↗`, `INSPECT ↗`,
+ *   `FOCUS`, `READ ↗`) over carousel cards, certificates, and devlogs
+ * - Crisp mechanical shutter-snap ring on click
+ * - Restores native OS cursor automatically on inputs, selects, touch devices, and /admin
+ * - Zero React re-renders during pointer motion; rAF loop auto-sleeps at 0% idle CPU
  */
 export default function CustomCursor() {
   const pathname = usePathname();
-  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const reticleRef = useRef<HTMLDivElement>(null);
+  const dotRef = useRef<HTMLSpanElement>(null);
+  const crossRef = useRef<HTMLDivElement>(null);
+  const frameRef = useRef<HTMLDivElement>(null);
   const lensRef = useRef<HTMLDivElement>(null);
-  const haloRef = useRef<HTMLDivElement>(null);
-  const labelRef = useRef<HTMLSpanElement>(null);
+  const shutterRef = useRef<HTMLDivElement>(null);
+  const badgeWrapRef = useRef<HTMLDivElement>(null);
+  const badgeTextRef = useRef<HTMLSpanElement>(null);
 
   const isDisabledRoute = pathname.startsWith("/admin") || pathname.startsWith("/login");
 
   useEffect(() => {
-    if (isDisabledRoute) return;
-    if (
-      !window.matchMedia("(hover: hover) and (pointer: fine)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    const html = document.documentElement;
+
+    if (isDisabledRoute) {
+      html.removeAttribute("data-studio-cursor");
       return;
     }
 
-    const canvas = canvasRef.current;
+    const isFinePointer = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const prefersReduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!isFinePointer || prefersReduced) {
+      html.removeAttribute("data-studio-cursor");
+      return;
+    }
+
+    const reticle = reticleRef.current;
+    const dot = dotRef.current;
+    const cross = crossRef.current;
+    const frame = frameRef.current;
     const lens = lensRef.current;
-    const halo = haloRef.current;
-    const label = labelRef.current;
-    if (!canvas || !lens || !halo || !label) return;
+    const shutter = shutterRef.current;
+    const badgeWrap = badgeWrapRef.current;
+    const badgeText = badgeTextRef.current;
+    if (!reticle || !dot || !cross || !frame || !lens || !shutter || !badgeWrap || !badgeText) {
+      return;
+    }
 
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    // HiDPI canvas sizing
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
-      canvas.width = Math.floor(window.innerWidth * dpr);
-      canvas.height = Math.floor(window.innerHeight * dpr);
-      canvas.style.width = `${window.innerWidth}px`;
-      canvas.style.height = `${window.innerHeight}px`;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    resize();
-
-    // Pointer physics state
     let visible = false;
     let mouseX = -200;
     let mouseY = -200;
-    let lensX = -200;
-    let lensY = -200;
-    let haloX = -200;
-    let haloY = -200;
-    let currentSize = 16;
-    let targetSize = 16;
-    let currentHaloSize = 38;
-    let targetHaloSize = 38;
-    let currentHaloOpacity = 0.4;
-    let targetHaloOpacity = 0.4;
-    let currentLensOpacity = 1;
-    let targetLensOpacity = 1;
+    let frameX = -200;
+    let frameY = -200;
+
+    let curW = 30;
+    let curH = 30;
+    let tgtW = 30;
+    let tgtH = 30;
+
+    let curFrameOpacity = 0;
+    let tgtFrameOpacity = 0.72;
+    let curReticleOpacity = 0;
+    let tgtReticleOpacity = 1;
+    let curLensScale = 0;
+    let tgtLensScale = 0;
+    let curBadgeOpacity = 0;
+    let tgtBadgeOpacity = 0;
+
     let isPressed = false;
     let mode: CursorMode = "default";
-    let activeMagnetic: HTMLElement | null = null;
+    let currentLabel = "";
 
-    const trail: TrailPoint[] = [];
-    const ripples: ClickRipple[] = [];
+    // Mechanical shutter ring pulse state
+    let shutterActive = false;
+    let shutterX = -200;
+    let shutterY = -200;
+    let shutterProgress = 1;
+
     let rafId: number | null = null;
     let idleFrames = 0;
 
@@ -98,138 +97,145 @@ export default function CustomCursor() {
       }
     };
 
-    const setMode = (next: CursorMode, badgeText = "") => {
-      if (mode === next && label.textContent === badgeText) return;
-      mode = next;
-      label.textContent = badgeText;
+    const applyMode = (nextMode: CursorMode, labelStr = "") => {
+      if (mode === nextMode && currentLabel === labelStr) return;
+      mode = nextMode;
+      currentLabel = labelStr;
 
-      switch (next) {
-        case "headline":
-          targetSize = 84;
-          targetHaloSize = 104;
-          targetHaloOpacity = 0.28;
-          targetLensOpacity = 1;
-          label.style.opacity = "0";
+      if (labelStr) {
+        badgeText.textContent = labelStr;
+      }
+
+      switch (nextMode) {
+        case "label": {
+          // Estimate clean horizontal viewfinder width from label length
+          const estW = Math.max(88, Math.min(138, labelStr.length * 8.5 + 34));
+          tgtW = estW + 14;
+          tgtH = 44;
+          tgtFrameOpacity = 0.9;
+          tgtReticleOpacity = 0;
+          tgtLensScale = 0;
+          tgtBadgeOpacity = 1;
+          dot.style.transform = "scale(0.5)";
+          cross.style.opacity = "0";
           break;
-        case "view":
-          targetSize = 62;
-          targetHaloSize = 78;
-          targetHaloOpacity = 0.35;
-          targetLensOpacity = 1;
-          label.style.opacity = badgeText ? "1" : "0";
+        }
+        case "lens":
+          tgtW = 82;
+          tgtH = 82;
+          tgtFrameOpacity = 0.75;
+          tgtReticleOpacity = 0.65;
+          tgtLensScale = 1;
+          tgtBadgeOpacity = 0;
+          dot.style.transform = "scale(0.8)";
+          cross.style.opacity = "0.7";
           break;
         case "link":
-          targetSize = 34;
-          targetHaloSize = 52;
-          targetHaloOpacity = 0.45;
-          targetLensOpacity = 1;
-          label.style.opacity = "0";
+          tgtW = 40;
+          tgtH = 40;
+          tgtFrameOpacity = 0.96;
+          tgtReticleOpacity = 1;
+          tgtLensScale = 0;
+          tgtBadgeOpacity = 0;
+          dot.style.transform = "scale(1.35)";
+          cross.style.opacity = "0.95";
           break;
         case "scrollbar":
-          targetSize = 10;
-          targetHaloSize = 24;
-          targetHaloOpacity = 0.25;
-          targetLensOpacity = 0.85;
-          label.style.opacity = "0";
+          tgtW = 20;
+          tgtH = 20;
+          tgtFrameOpacity = 0.45;
+          tgtReticleOpacity = 0.85;
+          tgtLensScale = 0;
+          tgtBadgeOpacity = 0;
+          dot.style.transform = "scale(0.9)";
+          cross.style.opacity = "0";
           break;
         case "text":
-          targetSize = 6;
-          targetHaloSize = 18;
-          targetHaloOpacity = 0.18;
-          targetLensOpacity = 0.45;
-          label.style.opacity = "0";
+          tgtW = 24;
+          tgtH = 24;
+          tgtFrameOpacity = 0;
+          tgtReticleOpacity = 0;
+          tgtLensScale = 0;
+          tgtBadgeOpacity = 0;
           break;
         default:
-          targetSize = 16;
-          targetHaloSize = 38;
-          targetHaloOpacity = 0.35;
-          targetLensOpacity = 1;
-          label.style.opacity = "0";
+          tgtW = 30;
+          tgtH = 30;
+          tgtFrameOpacity = 0.68;
+          tgtReticleOpacity = 1;
+          tgtLensScale = 0;
+          tgtBadgeOpacity = 0;
+          dot.style.transform = "scale(1)";
+          cross.style.opacity = "0.58";
           break;
       }
+
       wake();
     };
 
-    const detectMode = (target: HTMLElement | null) => {
+    const detectTarget = (target: HTMLElement | null) => {
       if (!target) {
-        setMode("default");
+        applyMode("default");
         return;
       }
-      if (target.closest("[role='scrollbar']")) {
-        setMode("scrollbar");
-        return;
-      }
+
+      // Restore native cursor cleanly on text inputs, textareas, and selects
       if (target.closest("input, textarea, select, [contenteditable='true']")) {
-        setMode("text");
+        applyMode("text");
         return;
       }
-      if (target.closest(".work-row")) {
-        // Works row already shows the floating preview card; keep cursor compact and crisp
-        setMode("link");
+
+      if (target.closest("[role='scrollbar']")) {
+        applyMode("scrollbar");
         return;
       }
-      if (target.closest("#certificates article")) {
-        setMode("view", "Inspect");
-        return;
+
+      // Explicit semantic studio cursor hooks (`data-cursor="LIVE ↗"`, `"INSPECT ↗"`, `"lens"`, etc.)
+      const cursorEl = target.closest<HTMLElement>("[data-cursor]");
+      if (cursorEl) {
+        const val = (cursorEl.getAttribute("data-cursor") || "").trim();
+        if (val.toLowerCase() === "lens") {
+          applyMode("lens");
+          return;
+        }
+        if (val) {
+          applyMode("label", val);
+          return;
+        }
       }
+
       if (target.closest("a, button, [role='button'], .cursor-pointer")) {
-        setMode("link");
+        applyMode("link");
         return;
       }
-      if (target.closest("h1, #about h2, #contact h2, footer .font-display")) {
-        setMode("headline");
-        return;
-      }
-      setMode("default");
+
+      applyMode("default");
     };
 
     const onMouseMove = (e: MouseEvent) => {
-      const firstShow = !visible;
+      const first = !visible;
       mouseX = e.clientX;
       mouseY = e.clientY;
 
-      if (firstShow) {
+      if (first) {
         visible = true;
-        lensX = mouseX;
-        lensY = mouseY;
-        haloX = mouseX;
-        haloY = mouseY;
+        frameX = mouseX;
+        frameY = mouseY;
+        html.setAttribute("data-studio-cursor", "true");
       }
 
-      // Push point to calligraphic ink ribbon only if pointer moved meaningfully
-      const last = trail[trail.length - 1];
-      if (!last || Math.hypot(mouseX - last.x, mouseY - last.y) > 2.5) {
-        trail.push({ x: mouseX, y: mouseY, age: 0 });
-        if (trail.length > 18) trail.shift();
-      }
-
-      // Subtle magnetic attraction on [data-magnetic] pills
-      const magEl = (e.target as HTMLElement | null)?.closest<HTMLElement>("[data-magnetic]");
-      if (activeMagnetic && activeMagnetic !== magEl) {
-        activeMagnetic.style.transform = "";
-        activeMagnetic = null;
-      }
-      if (magEl) {
-        activeMagnetic = magEl;
-        const rect = magEl.getBoundingClientRect();
-        const dx = (e.clientX - (rect.left + rect.width / 2)) * 0.2;
-        const dy = (e.clientY - (rect.top + rect.height / 2)) * 0.2;
-        magEl.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
-      }
-
-      detectMode(e.target as HTMLElement | null);
+      detectTarget(e.target as HTMLElement | null);
       wake();
     };
 
     const onMouseDown = (e: MouseEvent) => {
       isPressed = true;
-      ripples.push({
-        x: e.clientX,
-        y: e.clientY,
-        radius: Math.max(10, currentSize * 0.35),
-        maxRadius: Math.max(46, currentSize * 1.4),
-        alpha: 0.5,
-      });
+      if (mode !== "text") {
+        shutterActive = true;
+        shutterX = e.clientX;
+        shutterY = e.clientY;
+        shutterProgress = 0;
+      }
       wake();
     };
 
@@ -240,121 +246,105 @@ export default function CustomCursor() {
 
     const onMouseLeave = () => {
       visible = false;
-      if (activeMagnetic) {
-        activeMagnetic.style.transform = "";
-        activeMagnetic = null;
-      }
+      isPressed = false;
+      reticle.style.opacity = "0";
+      frame.style.opacity = "0";
       lens.style.opacity = "0";
-      halo.style.opacity = "0";
+      badgeWrap.style.opacity = "0";
       wake();
     };
 
+    const onWindowBlur = () => {
+      onMouseLeave();
+    };
+
     const tick = () => {
-      // Smooth spring interpolation
-      const dxLens = mouseX - lensX;
-      const dyLens = mouseY - lensY;
-      lensX += dxLens * 0.28;
-      lensY += dyLens * 0.28;
+      // Zero-lag exact pointer position for precision center reticle & badge
+      const dx = mouseX - frameX;
+      const dy = mouseY - frameY;
+      frameX += dx * 0.2;
+      frameY += dy * 0.2;
 
-      const dxHalo = mouseX - haloX;
-      const dyHalo = mouseY - haloY;
-      haloX += dxHalo * 0.13;
-      haloY += dyHalo * 0.13;
+      const pressFactor = isPressed ? 0.84 : 1;
+      const effW = tgtW * pressFactor;
+      const effH = tgtH * pressFactor;
 
-      const pressedScale = isPressed ? 0.82 : 1;
-      const effTargetSize = targetSize * pressedScale;
-      const effHaloSize = targetHaloSize * (isPressed ? 1.18 : 1);
+      curW += (effW - curW) * 0.22;
+      curH += (effH - curH) * 0.22;
 
-      currentSize += (effTargetSize - currentSize) * 0.2;
-      currentHaloSize += (effHaloSize - currentHaloSize) * 0.16;
-      currentHaloOpacity += (targetHaloOpacity - currentHaloOpacity) * 0.16;
-      currentLensOpacity += (targetLensOpacity - currentLensOpacity) * 0.18;
+      const effFrameAlpha = visible ? tgtFrameOpacity : 0;
+      const effReticleAlpha = visible ? tgtReticleOpacity : 0;
+      const effLensScale = visible ? tgtLensScale * (isPressed ? 0.88 : 1) : 0;
+      const effBadgeAlpha = visible ? tgtBadgeOpacity : 0;
 
-      // Velocity-driven subtle liquid squash & stretch along angle of motion
-      const speed = Math.hypot(dxLens, dyLens);
-      const squash = mode === "view" ? 0 : Math.min(speed * 0.012, 0.32);
-      const angle = speed > 0.5 ? Math.atan2(dyLens, dxLens) : 0;
-      const scaleX = 1 + squash;
-      const scaleY = 1 - squash * 0.42;
+      curFrameOpacity += (effFrameAlpha - curFrameOpacity) * 0.22;
+      curReticleOpacity += (effReticleAlpha - curReticleOpacity) * 0.25;
+      curLensScale += (effLensScale - curLensScale) * 0.2;
+      curBadgeOpacity += (effBadgeAlpha - curBadgeOpacity) * 0.24;
 
-      if (visible) {
-        lens.style.opacity = String(currentLensOpacity);
-        lens.style.width = `${currentSize.toFixed(1)}px`;
-        lens.style.height = `${currentSize.toFixed(1)}px`;
-        lens.style.transform = `translate3d(${lensX.toFixed(2)}px, ${lensY.toFixed(2)}px, 0) translate(-50%, -50%) rotate(${angle.toFixed(3)}rad) scale(${scaleX.toFixed(3)}, ${scaleY.toFixed(3)})`;
+      // Exact center precision reticle (0ms lag)
+      reticle.style.opacity = curReticleOpacity.toFixed(3);
+      reticle.style.transform = `translate3d(${mouseX.toFixed(1)}px, ${mouseY.toFixed(
+        1
+      )}px, 0) translate(-50%, -50%) scale(${isPressed ? "0.78" : "1"})`;
 
-        // Counter-rotate inner serif label so text stays perfectly horizontal
-        label.style.transform = `rotate(${(-angle).toFixed(3)}rad)`;
+      // Lagged 4-corner camera viewfinder frame
+      frame.style.opacity = curFrameOpacity.toFixed(3);
+      frame.style.width = `${curW.toFixed(1)}px`;
+      frame.style.height = `${curH.toFixed(1)}px`;
+      frame.style.transform = `translate3d(${frameX.toFixed(2)}px, ${frameY.toFixed(
+        2
+      )}px, 0) translate(-50%, -50%)`;
 
-        halo.style.opacity = String(currentHaloOpacity);
-        halo.style.width = `${currentHaloSize.toFixed(1)}px`;
-        halo.style.height = `${currentHaloSize.toFixed(1)}px`;
-        halo.style.transform = `translate3d(${haloX.toFixed(2)}px, ${haloY.toFixed(2)}px, 0) translate(-50%, -50%)`;
+      // Optical Hero circular inversion lens
+      if (curLensScale > 0.015) {
+        lens.style.opacity = Math.min(1, curLensScale).toFixed(3);
+        lens.style.transform = `translate3d(${frameX.toFixed(2)}px, ${frameY.toFixed(
+          2
+        )}px, 0) translate(-50%, -50%) scale(${curLensScale.toFixed(3)})`;
+      } else {
+        lens.style.opacity = "0";
       }
 
-      // Draw calligraphic ink ribbon & click ripples on lightweight difference canvas
-      ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      // High-contrast studio HUD label badge (`LIVE ↗`, `INSPECT ↗`, `FOCUS`, `READ ↗`)
+      if (curBadgeOpacity > 0.015) {
+        const bScale = 0.9 + curBadgeOpacity * 0.1 * (isPressed ? 0.93 : 1);
+        badgeWrap.style.opacity = curBadgeOpacity.toFixed(3);
+        badgeWrap.style.transform = `translate3d(${frameX.toFixed(2)}px, ${frameY.toFixed(
+          2
+        )}px, 0) translate(-50%, -50%) scale(${bScale.toFixed(3)})`;
+      } else {
+        badgeWrap.style.opacity = "0";
+      }
 
-      // Age & prune ribbon points
-      for (let i = trail.length - 1; i >= 0; i--) {
-        trail[i].age += 1;
-        if (trail[i].age > 14) {
-          trail.splice(i, 1);
+      // Crisp mechanical shutter click pulse
+      if (shutterActive) {
+        shutterProgress = Math.min(1, shutterProgress + 0.085);
+        const eased = 1 - Math.pow(1 - shutterProgress, 3);
+        const size = 24 + eased * 38;
+        const alpha = (1 - eased) * 0.65;
+        shutter.style.opacity = alpha.toFixed(3);
+        shutter.style.width = `${size.toFixed(1)}px`;
+        shutter.style.height = `${size.toFixed(1)}px`;
+        shutter.style.transform = `translate3d(${shutterX.toFixed(1)}px, ${shutterY.toFixed(
+          1
+        )}px, 0) translate(-50%, -50%)`;
+
+        if (shutterProgress >= 1) {
+          shutterActive = false;
+          shutter.style.opacity = "0";
         }
       }
 
-      if (trail.length > 2) {
-        ctx.lineCap = "round";
-        ctx.lineJoin = "round";
-        for (let i = 1; i < trail.length - 1; i++) {
-          const p0 = trail[i - 1];
-          const p1 = trail[i];
-          const p2 = trail[i + 1];
-          const mid1X = (p0.x + p1.x) * 0.5;
-          const mid1Y = (p0.y + p1.y) * 0.5;
-          const mid2X = (p1.x + p2.x) * 0.5;
-          const mid2Y = (p1.y + p2.y) * 0.5;
-
-          const life = Math.max(0, 1 - p1.age / 14);
-          const progress = i / trail.length;
-          const alpha = life * progress * 0.42;
-          const width = Math.max(0.5, life * progress * 2.4);
-
-          ctx.beginPath();
-          ctx.moveTo(mid1X, mid1Y);
-          ctx.quadraticCurveTo(p1.x, p1.y, mid2X, mid2Y);
-          ctx.strokeStyle = `rgba(255, 255, 255, ${alpha.toFixed(3)})`;
-          ctx.lineWidth = width;
-          ctx.stroke();
-        }
-      }
-
-      // Draw expanding click ripples
-      for (let i = ripples.length - 1; i >= 0; i--) {
-        const r = ripples[i];
-        r.radius += (r.maxRadius - r.radius) * 0.16;
-        r.alpha *= 0.87;
-
-        if (r.alpha < 0.015) {
-          ripples.splice(i, 1);
-          continue;
-        }
-
-        ctx.beginPath();
-        ctx.arc(r.x, r.y, r.radius, 0, Math.PI * 2);
-        ctx.strokeStyle = `rgba(255, 255, 255, ${r.alpha.toFixed(3)})`;
-        ctx.lineWidth = 1;
-        ctx.stroke();
-      }
-
-      // Auto-sleep loop when pointer settles and effects fade out (0% idle CPU)
       const settled =
-        Math.hypot(dxLens, dyLens) < 0.15 &&
-        Math.hypot(dxHalo, dyHalo) < 0.15 &&
-        Math.abs(effTargetSize - currentSize) < 0.15 &&
-        Math.abs(effHaloSize - currentHaloSize) < 0.15 &&
-        trail.length <= 2 &&
-        ripples.length === 0;
+        !shutterActive &&
+        Math.hypot(dx, dy) < 0.15 &&
+        Math.abs(effW - curW) < 0.15 &&
+        Math.abs(effH - curH) < 0.15 &&
+        Math.abs(effFrameAlpha - curFrameOpacity) < 0.008 &&
+        Math.abs(effReticleAlpha - curReticleOpacity) < 0.008 &&
+        Math.abs(effLensScale - curLensScale) < 0.008 &&
+        Math.abs(effBadgeAlpha - curBadgeOpacity) < 0.008;
 
       if (settled) {
         idleFrames += 1;
@@ -362,28 +352,41 @@ export default function CustomCursor() {
         idleFrames = 0;
       }
 
-      if (idleFrames > 10) {
-        ctx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+      if (idleFrames > 8) {
         rafId = null;
       } else {
         rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    window.addEventListener("resize", resize, { passive: true });
+    let scrollCheckQueued = false;
+    const onScroll = () => {
+      if (!visible || scrollCheckQueued) return;
+      scrollCheckQueued = true;
+      window.requestAnimationFrame(() => {
+        scrollCheckQueued = false;
+        if (!visible) return;
+        const el = document.elementFromPoint(mouseX, mouseY) as HTMLElement | null;
+        detectTarget(el);
+      });
+    };
+
     window.addEventListener("mousemove", onMouseMove, { passive: true });
     window.addEventListener("mousedown", onMouseDown, { passive: true });
     window.addEventListener("mouseup", onMouseUp, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     document.addEventListener("mouseleave", onMouseLeave, { passive: true });
+    window.addEventListener("blur", onWindowBlur, { passive: true });
 
     return () => {
+      html.removeAttribute("data-studio-cursor");
       if (rafId !== null) window.cancelAnimationFrame(rafId);
-      if (activeMagnetic) activeMagnetic.style.transform = "";
-      window.removeEventListener("resize", resize);
       window.removeEventListener("mousemove", onMouseMove);
       window.removeEventListener("mousedown", onMouseDown);
       window.removeEventListener("mouseup", onMouseUp);
+      window.removeEventListener("scroll", onScroll);
       document.removeEventListener("mouseleave", onMouseLeave);
+      window.removeEventListener("blur", onWindowBlur);
     };
   }, [isDisabledRoute]);
 
@@ -393,31 +396,73 @@ export default function CustomCursor() {
 
   return (
     <>
-      {/* Calligraphic Ink Ribbon & Click Ripples Canvas (Difference Blend = Pure Monochrome) */}
-      <canvas
-        ref={canvasRef}
-        aria-hidden="true"
-        className="print:hidden pointer-events-none fixed inset-0 z-[9997] hidden md:block mix-blend-difference"
-      />
-
-      {/* Lagged Fine Outer Halo Ring */}
+      {/* Tactile Mechanical Shutter Pulse Ring (Click Feedback) */}
       <div
-        ref={haloRef}
+        ref={shutterRef}
         aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9998] rounded-full border border-white/80 mix-blend-difference opacity-0 will-change-transform hidden md:block"
-        style={{ width: 38, height: 38 }}
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9996] hidden md:block rounded-full border border-white/90 mix-blend-difference opacity-0 will-change-transform"
+        style={{ width: 24, height: 24 }}
       />
 
-      {/* Inverting Optical Lens Disc */}
+      {/* Optical Circular Aperture Lens (Expands over Hero Display Typography & Portrait) */}
       <div
         ref={lensRef}
         aria-hidden="true"
-        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9999] rounded-full bg-white mix-blend-difference opacity-0 will-change-transform hidden md:flex items-center justify-center"
-        style={{ width: 16, height: 16 }}
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9997] hidden md:block rounded-full bg-white mix-blend-difference opacity-0 will-change-transform"
+        style={{ width: 64, height: 64 }}
+      />
+
+      {/* Lagged 4-Corner Camera Autofocus Viewfinder Brackets (`⌜ ⌝ ⌞ ⌟`) */}
+      <div
+        ref={frameRef}
+        aria-hidden="true"
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9998] hidden md:block mix-blend-difference opacity-0 will-change-transform"
+        style={{ width: 30, height: 30 }}
+      >
+        {/* Top-left bracket */}
+        <span className="absolute top-0 left-0 w-[8px] h-[8px] border-t-[1.5px] border-l-[1.5px] border-white rounded-tl-[3px]" />
+        {/* Top-right bracket */}
+        <span className="absolute top-0 right-0 w-[8px] h-[8px] border-t-[1.5px] border-r-[1.5px] border-white rounded-tr-[3px]" />
+        {/* Bottom-left bracket */}
+        <span className="absolute bottom-0 left-0 w-[8px] h-[8px] border-b-[1.5px] border-l-[1.5px] border-white rounded-bl-[3px]" />
+        {/* Bottom-right bracket */}
+        <span className="absolute bottom-0 right-0 w-[8px] h-[8px] border-b-[1.5px] border-r-[1.5px] border-white rounded-br-[3px]" />
+      </div>
+
+      {/* Zero-Lag Exact Precision Center Optical Reticle */}
+      <div
+        ref={reticleRef}
+        aria-hidden="true"
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[9999] hidden md:flex items-center justify-center mix-blend-difference opacity-0 will-change-transform"
+        style={{ width: 18, height: 18 }}
+      >
+        {/* Subtle micro crosshair ticks */}
+        <div
+          ref={crossRef}
+          className="absolute inset-0 transition-opacity duration-150"
+          style={{ opacity: 0.58 }}
+        >
+          <span className="absolute top-0 left-1/2 -translate-x-1/2 w-[1px] h-[3.5px] bg-white" />
+          <span className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[1px] h-[3.5px] bg-white" />
+          <span className="absolute left-0 top-1/2 -translate-y-1/2 h-[1px] w-[3.5px] bg-white" />
+          <span className="absolute right-0 top-1/2 -translate-y-1/2 h-[1px] w-[3.5px] bg-white" />
+        </div>
+        {/* Crisp center optical point */}
+        <span
+          ref={dotRef}
+          className="w-[4.5px] h-[4.5px] rounded-full bg-white transition-transform duration-150"
+        />
+      </div>
+
+      {/* Solid High-Contrast Studio HUD Action Badge (`LIVE ↗`, `INSPECT ↗`, `FOCUS`, `READ ↗`) */}
+      <div
+        ref={badgeWrapRef}
+        aria-hidden="true"
+        className="print:hidden pointer-events-none fixed top-0 left-0 z-[10000] hidden md:flex items-center justify-center opacity-0 will-change-transform"
       >
         <span
-          ref={labelRef}
-          className="font-display italic text-[13px] tracking-[0.02em] text-black opacity-0 transition-opacity duration-200 select-none leading-none"
+          ref={badgeTextRef}
+          className="px-3 py-1.5 rounded-lg bg-[var(--inverse-bg)] text-[var(--inverse-fg)] border border-[var(--border-strong)] font-mono text-[10px] font-medium uppercase tracking-[0.16em] whitespace-nowrap leading-none shadow-[0_10px_26px_rgba(0,0,0,0.3)]"
         />
       </div>
     </>

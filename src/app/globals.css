@@ -351,6 +351,28 @@ h2 {
     width: 0;
     height: 0;
   }
+
+  /* Hide native desktop arrow once the precision Studio Viewfinder cursor is active,
+     while keeping native I-beam / select cursors untouched on form controls */
+  html[data-studio-cursor="true"],
+  html[data-studio-cursor="true"] body,
+  html[data-studio-cursor="true"] a,
+  html[data-studio-cursor="true"] button,
+  html[data-studio-cursor="true"] [role="button"],
+  html[data-studio-cursor="true"] [role="scrollbar"],
+  html[data-studio-cursor="true"] .cursor-pointer {
+    cursor: none !important;
+  }
+
+  html[data-studio-cursor="true"] input,
+  html[data-studio-cursor="true"] textarea,
+  html[data-studio-cursor="true"] [contenteditable="true"] {
+    cursor: text !important;
+  }
+
+  html[data-studio-cursor="true"] select {
+    cursor: pointer !important;
+  }
 }
 
 /* Hide visual scrollbar chrome on compact rounded cards (e.g. morphing nav drawer) while keeping scroll functional */

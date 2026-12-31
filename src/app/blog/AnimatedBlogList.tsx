@@ -88,6 +88,7 @@ export default function AnimatedBlogList({ posts }: { posts: any[] }) {
               >
                 <Link
                   href={`/blog/${post.slug}`}
+                  data-cursor="READ ↗"
                   className="group flex flex-col h-full rounded-2xl border border-[var(--border)] hover:border-[var(--border-strong)] bg-[var(--surface)] shadow-[var(--card-shadow)] transition-colors duration-300 p-5 overflow-hidden"
                 >
                   <div className="relative w-full aspect-[16/10] rounded-xl overflow-hidden bg-[var(--bg-subtle)] border border-[var(--border)] mb-5">

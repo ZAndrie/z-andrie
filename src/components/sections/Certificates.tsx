@@ -67,6 +67,7 @@ function TiltCertCard({
   return (
     <article
       ref={cardRef}
+      data-cursor="INSPECT ↗"
       onClick={onSelect}
       onMouseMove={handleMove}
       onMouseLeave={handleLeave}
@@ -475,6 +476,7 @@ export default function Certificates({
                     ref={(el) => {
                       cardRefs.current[idx] = el;
                     }}
+                    data-cursor={isActive ? "INSPECT ↗" : "FOCUS"}
                     onClick={() => {
                       if (!isActive) {
                         scrollToCertIndex(idx);

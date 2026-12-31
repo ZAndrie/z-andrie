@@ -120,7 +120,10 @@ export default function Hero() {
       {/* Center Layered Portrait-Type Sandwich Lockup */}
       <div className="relative w-full max-w-[1280px] mx-auto my-auto flex flex-col items-center justify-center py-6 md:py-0">
         {/* Desktop & Tablet Layered Sandwich (`Z ANDRIE` behind -> Portrait cutout middle -> `BARRABA` outline crossing front) */}
-        <div className="relative w-full min-h-[390px] sm:min-h-[460px] md:min-h-[540px] lg:min-h-[600px] flex flex-col items-center justify-center">
+        <div
+          data-cursor="lens"
+          className="relative w-full min-h-[390px] sm:min-h-[460px] md:min-h-[540px] lg:min-h-[600px] flex flex-col items-center justify-center"
+        >
           {/* LAYER 1 (z-0): Solid Display Typography behind the cutout portrait */}
           <div className="gsap-hero-type-parallax relative z-0 w-full flex flex-col items-center justify-center pointer-events-none will-change-transform">
             <h1

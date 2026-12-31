@@ -629,6 +629,7 @@ export default function Portfolio({
                       ref={(el) => {
                         cardRefs.current[idx] = el;
                       }}
+                      data-cursor={isActive ? (deployed ? "LIVE ↗" : "REPO ↗") : "FOCUS"}
                       onClick={() => {
                         if (!isActive) {
                           scrollToProjectIndex(idx);
