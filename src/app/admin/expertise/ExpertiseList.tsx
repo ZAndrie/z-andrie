@@ -19,7 +19,13 @@ import ExpertiseForm from "./ExpertiseForm";
 import Pagination from "@/components/ui/Pagination";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
-const ITEMS_PER_PAGE = 8;
+const ALL_TAB_ITEMS_PER_PAGE = 24;
+const CATEGORY_ITEMS_PER_PAGE = 12;
+const CATEGORY_RANK: Record<string, number> = {
+  skills: 0,
+  education: 1,
+  experience: 2,
+};
 
 const INPUT_CLASS =
   "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
@@ -161,23 +167,31 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
 
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    return items.filter((item) => {
-      if (activeTab !== "all" && item.category !== activeTab) return false;
-      if (!q) return true;
-      return (
-        String(item.title || "").toLowerCase().includes(q) ||
-        String(item.subtitle || "").toLowerCase().includes(q) ||
-        String(item.year || "").toLowerCase().includes(q) ||
-        String(item.desc || "").toLowerCase().includes(q)
-      );
-    });
+    return items
+      .filter((item) => {
+        if (activeTab !== "all" && item.category !== activeTab) return false;
+        if (!q) return true;
+        return (
+          String(item.title || "").toLowerCase().includes(q) ||
+          String(item.subtitle || "").toLowerCase().includes(q) ||
+          String(item.year || "").toLowerCase().includes(q) ||
+          String(item.desc || "").toLowerCase().includes(q)
+        );
+      })
+      .sort((a, b) => {
+        const rankA = CATEGORY_RANK[a.category] ?? 99;
+        const rankB = CATEGORY_RANK[b.category] ?? 99;
+        if (rankA !== rankB) return rankA - rankB;
+        return (Number(a.order) || 999) - (Number(b.order) || 999);
+      });
   }, [items, activeTab, searchQuery]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredItems.length / ITEMS_PER_PAGE));
+  const itemsPerPage = activeTab === "all" ? ALL_TAB_ITEMS_PER_PAGE : CATEGORY_ITEMS_PER_PAGE;
+  const totalPages = Math.max(1, Math.ceil(filteredItems.length / itemsPerPage));
   const safePage = Math.min(page, totalPages);
   const paginatedItems = filteredItems.slice(
-    (safePage - 1) * ITEMS_PER_PAGE,
-    safePage * ITEMS_PER_PAGE
+    (safePage - 1) * itemsPerPage,
+    safePage * itemsPerPage
   );
 
   const skills = paginatedItems.filter((i) => i.category === "skills");
@@ -391,7 +405,13 @@ export default function ExpertiseList({ items = [] }: { items?: any[] }) {
       </div>
 
       {showForm && (
-        <ExpertiseForm onClose={() => setShowForm(false)} onSuccess={() => setShowForm(false)} />
+        <ExpertiseForm
+          onClose={() => setShowForm(false)}
+          onSuccess={() => {
+            setShowForm(false);
+            setPage(1);
+          }}
+        />
       )}
 
       {filteredItems.length === 0 ? (
