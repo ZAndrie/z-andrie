@@ -53,7 +53,12 @@ const DEFAULT_FALLBACK_PROJECTS: PortfolioItem[] = [
 ];
 
 function buildProjectDetails(item: PortfolioItem, deployedUrl: string | null) {
-  const stack = [item.category, item.language, ...(item.topics || [])]
+  const categoryParts = (item.category || "")
+    .split(",")
+    .map((part) => part.trim())
+    .filter(Boolean);
+
+  const stack = [...categoryParts, item.language, ...(item.topics || [])]
     .filter((v): v is string => Boolean(v && v.trim()))
     .filter((v, idx, arr) => arr.findIndex((x) => x.toLowerCase() === v.toLowerCase()) === idx)
     .slice(0, 6);
@@ -94,6 +99,7 @@ export default function Portfolio({
   const [activeIndex, setActiveIndex] = useState(0);
   const activeIndexRef = useRef(0);
   const [behindOpen, setBehindOpen] = useState(false);
+  const [summaryExpanded, setSummaryExpanded] = useState(false);
 
   // Archive Grid state (/works standalone page)
   const perPage = 6;
@@ -109,6 +115,11 @@ export default function Portfolio({
 
   const safeIndex = Math.max(0, Math.min(count - 1, activeIndex));
   const activeItem = allItems[safeIndex] || allItems[0];
+
+  useEffect(() => {
+    setSummaryExpanded(false);
+    setBehindOpen(false);
+  }, [safeIndex]);
 
   // Preload live deployed screenshots across all visible projects so scroll transitions have 0ms pop-in
   useEffect(() => {
@@ -559,13 +570,28 @@ export default function Portfolio({
           )}
         </div>
 
-        <h3 className="font-display text-[clamp(1.65rem,2.5vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
+        <h3 className="font-display text-[clamp(1.55rem,2.4vw,2.25rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
           {activeItem.title}
         </h3>
 
-        <p className="text-[14px] sm:text-[15px] leading-[1.62] text-[var(--muted)] mt-2.5">
-          {activeItem.subtitle}
-        </p>
+        <div className="mt-2.5">
+          <p
+            className={`text-[14px] sm:text-[15px] leading-[1.6] text-[var(--muted)] ${
+              !summaryExpanded && activeItem.subtitle.length > 180 ? "line-clamp-4" : ""
+            }`}
+          >
+            {activeItem.subtitle}
+          </p>
+          {activeItem.subtitle.length > 180 && (
+            <button
+              type="button"
+              onClick={() => setSummaryExpanded((v) => !v)}
+              className="mt-1.5 font-mono text-[10px] uppercase tracking-[0.14em] text-[var(--fg)] hover:opacity-70 transition-opacity cursor-pointer"
+            >
+              {summaryExpanded ? "Show less −" : "Read more +"}
+            </button>
+          )}
+        </div>
       </div>
 
       {details.stack.length > 0 && (
@@ -650,9 +676,9 @@ export default function Portfolio({
         className="hidden lg:block relative w-full"
         style={{ height: `${desktopRunwayVh}vh` }}
       >
-        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pl-20 pr-12 xl:px-16 pt-20 xl:pt-24 pb-6 xl:pb-8 overflow-x-clip">
+        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between gap-3 pl-20 pr-12 xl:px-16 pt-20 xl:pt-24 pb-6 xl:pb-8 overflow-hidden">
           {/* Top Header */}
-          <div className="w-full max-w-[1280px] mx-auto flex items-end justify-between gap-6">
+          <div className="w-full max-w-[1280px] mx-auto shrink-0 flex items-end justify-between gap-6">
             <div>
               <p className="editorial-kicker text-[var(--muted)] mb-1">01 · Featured Builds</p>
               <ScrubHeading
@@ -679,7 +705,7 @@ export default function Portfolio({
           </div>
 
           {/* Middle 2-Column Scroll-Synced Carousel Stage */}
-          <div className="w-full max-w-[1280px] mx-auto my-auto grid grid-cols-12 gap-8 xl:gap-12 items-center">
+          <div className="w-full max-w-[1280px] mx-auto flex-1 min-h-0 grid grid-cols-12 gap-8 xl:gap-12 items-center">
             {/* LEFT: Clipped & Edge-Faded 3D Horizontal Carousel driven directly by vertical scroll */}
             <div className="col-span-7 relative">
               <div
@@ -755,6 +781,8 @@ export default function Portfolio({
                         <span className="font-mono text-[10px] tracking-[0.04em] text-[var(--muted)] truncate">
                           {deployed
                             ? getDisplayHost(deployed)
+                            : item.githubUrl
+                            ? item.githubUrl.replace(/^https?:\/\/(www\.)?/, "").replace(/\/$/, "")
                             : `github.com/ZAndrie/${item.title.replace(/\s+/g, "-")}`}
                         </span>
                         <span className="font-mono text-[9px] uppercase tracking-[0.14em] text-[var(--subtle)] shrink-0">
@@ -772,11 +800,16 @@ export default function Portfolio({
             </div>
 
             {/* RIGHT: Active Project Spec Panel */}
-            <div className="col-span-5 relative z-20">{renderProjectSpecPanel()}</div>
+            <div
+              data-lenis-prevent={summaryExpanded || behindOpen ? "" : undefined}
+              className="col-span-5 relative z-20 max-h-full overflow-y-auto pr-1"
+            >
+              {renderProjectSpecPanel()}
+            </div>
           </div>
 
           {/* Bottom Hairline Progress Scrubber + Clickable Thumbnail Strip */}
-          <div className="w-full max-w-[1280px] mx-auto flex flex-col gap-3">
+          <div className="w-full max-w-[1280px] mx-auto shrink-0 flex flex-col gap-3">
             {/* Continuous Hairline Carousel Progress Track */}
             <div className="w-full h-[2px] rounded-full bg-[var(--border)] overflow-hidden">
               <div

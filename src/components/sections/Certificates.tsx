@@ -525,9 +525,9 @@ export default function Certificates({
         className="hidden lg:block relative w-full"
         style={{ height: `${desktopRunwayVh}vh` }}
       >
-        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between pl-20 pr-12 xl:px-16 pt-20 xl:pt-24 pb-6 xl:pb-8 overflow-x-clip">
+        <div className="sticky top-0 h-[100svh] w-full flex flex-col justify-between gap-3 pl-20 pr-12 xl:px-16 pt-20 xl:pt-24 pb-6 xl:pb-8 overflow-hidden">
           {/* Top Header */}
-          <div className="w-full max-w-[1280px] mx-auto flex items-end justify-between gap-6">
+          <div className="w-full max-w-[1280px] mx-auto shrink-0 flex items-end justify-between gap-6">
             <div>
               <p className="editorial-kicker text-[var(--muted)] mb-1">06 · Proof &amp; Honors</p>
               <ScrubHeading
@@ -546,7 +546,7 @@ export default function Certificates({
           </div>
 
           {/* Center Full-Width 3D Coverflow Stage */}
-          <div className="w-full max-w-[1280px] mx-auto my-auto flex flex-col gap-5">
+          <div className="w-full max-w-[1280px] mx-auto flex-1 min-h-0 justify-center flex flex-col gap-5">
             <div
               aria-label="Scroll-driven credentials carousel. Use Left and Right arrow keys to browse, Enter to inspect."
               role="region"
