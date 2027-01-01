@@ -19,6 +19,8 @@ function getGitHubHeaders(token: string) {
     Authorization: `Bearer ${token}`,
     "User-Agent": "ZAndrie-Portfolio-Admin",
     "Content-Type": "application/json",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
   };
 }
 

@@ -375,13 +375,17 @@ function parseBlogMarkdownFile(
   };
 }
 
-function getHeaders(): Record<string, string> {
+function getHeaders(noCache: boolean = false): Record<string, string> {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "ZAndrie-Portfolio",
   };
   if (process.env.GITHUB_TOKEN) {
     headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
+  }
+  if (noCache) {
+    headers["Cache-Control"] = "no-cache";
+    headers["Pragma"] = "no-cache";
   }
   return headers;
 }
@@ -405,7 +409,7 @@ export async function fetchGitHubProjects(
     : { next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects] } };
 
   try {
-    // 1. Fetch custom projects / overrides via load-balanced CDN mirrors first (public reads; skip CDN mirrors when bypassCache=true for instant Admin read-after-write consistency)
+    // 1. Fetch custom projects / overrides live from GitHub so Admin updates appear immediately
     let customProjects: any[] = bypassCache
       ? []
       : (await fetchFromOriginPool<any[]>(
@@ -422,6 +426,7 @@ export async function fetchGitHubProjects(
           },
           {
             bypassCache: false,
+            live: true,
             tags: [CACHE_TAGS.portfolio, CACHE_TAGS.projects],
           }
         )) || [];
@@ -434,7 +439,7 @@ export async function fetchGitHubProjects(
           try {
             const res = await fetch(
               `https://api.github.com/repos/${username}/${cRepo}/contents/${jPath}`,
-              { headers: getHeaders(), ...cacheOption, signal: AbortSignal.timeout(6500) }
+              { headers: getHeaders(true), cache: "no-store", signal: AbortSignal.timeout(6500) }
             );
             if (res.ok) {
               const data = await res.json();
@@ -670,7 +675,7 @@ export async function fetchGitHubCertificates(
     ? { cache: "no-store" as const }
     : { next: { revalidate: DEFAULT_REVALIDATE_SECONDS, tags: [CACHE_TAGS.portfolio, CACHE_TAGS.certificates] } };
 
-  // Fast load-balanced CDN mirror fetch for public traffic (skip mirrors when bypassCache=true for instant Admin consistency)
+  // Live fetch from GitHub Contents API (with resilient fallback) so Admin certificate updates appear immediately
   if (!bypassCache) {
     const mirrorCerts = await fetchFromOriginPool<GitHubCertificate[]>(
       `certificates-json:${username}:${contentRepo}`,
@@ -686,6 +691,7 @@ export async function fetchGitHubCertificates(
       },
       {
         bypassCache: false,
+        live: true,
         tags: [CACHE_TAGS.portfolio, CACHE_TAGS.certificates],
       }
     );
@@ -699,7 +705,7 @@ export async function fetchGitHubCertificates(
           try {
             const directRes = await fetch(
               `https://api.github.com/repos/${username}/${repoName}/contents/${jPath}`,
-              { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+              { headers: getHeaders(true), cache: "no-store", signal: AbortSignal.timeout(6500) }
             );
             if (directRes.ok) {
               const jsonData = await directRes.json();
@@ -863,6 +869,7 @@ export async function fetchGitHubBlogPosts(
           },
           {
             bypassCache,
+            live: true,
             tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
           }
         );
@@ -892,7 +899,8 @@ export async function fetchGitHubBlogPosts(
           },
           {
             bypassCache,
-            headers: getHeaders(),
+            live: true,
+            headers: getHeaders(true),
             tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
           }
         );
@@ -918,7 +926,8 @@ export async function fetchGitHubBlogPosts(
         },
         {
           bypassCache,
-          headers: getHeaders(),
+          live: true,
+          headers: getHeaders(true),
           tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
         }
       );
@@ -938,6 +947,7 @@ export async function fetchGitHubBlogPosts(
             },
             {
               bypassCache,
+              live: true,
               tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
             }
           );
@@ -979,7 +989,7 @@ export async function fetchGitHubBlogPost(
           `https://api.github.com/repos/${username}/${contentRepo}/contents/${encodeURIComponent(
             "blogs"
           )}/${encodeURIComponent(`${cleanSlug}.md`)}`,
-          { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(5000) }
+          { headers: getHeaders(true), cache: "no-store", signal: AbortSignal.timeout(5000) }
         );
         if (apiRes.ok) {
           const payload = await apiRes.json();
@@ -1014,6 +1024,7 @@ export async function fetchGitHubBlogPost(
           },
           {
             bypassCache: false,
+            live: true,
             tags: [CACHE_TAGS.portfolio, CACHE_TAGS.blogs],
             timeoutMs: 4500,
           }
@@ -1193,6 +1204,7 @@ export async function fetchGitHubExpertise(
       },
       {
         bypassCache: false,
+        live: true,
         tags: [CACHE_TAGS.portfolio, CACHE_TAGS.expertise],
       }
     );
@@ -1206,7 +1218,7 @@ export async function fetchGitHubExpertise(
           try {
             const directRes = await fetch(
               `https://api.github.com/repos/${username}/${repoName}/contents/${jPath}`,
-              { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+              { headers: getHeaders(true), cache: "no-store", signal: AbortSignal.timeout(6500) }
             );
             if (directRes.ok) {
               const jsonData = await directRes.json();
@@ -1427,6 +1439,7 @@ export async function fetchGitHubAffiliates(
       },
       {
         bypassCache: false,
+        live: true,
         tags: [CACHE_TAGS.portfolio, CACHE_TAGS.affiliates],
       }
     );
@@ -1440,7 +1453,7 @@ export async function fetchGitHubAffiliates(
           try {
             const directRes = await fetch(
               `https://api.github.com/repos/${username}/${repoName}/contents/${jPath}`,
-              { headers: getHeaders(), cache: "no-store", signal: AbortSignal.timeout(6500) }
+              { headers: getHeaders(true), cache: "no-store", signal: AbortSignal.timeout(6500) }
             );
             if (directRes.ok) {
               const jsonData = await directRes.json();
@@ -1549,10 +1562,8 @@ export async function fetchGitHubMessages(
     const res = await fetch(
       `https://api.github.com/repos/${username}/${contentRepo}/contents/messages/messages.json`,
       {
-        headers: getHeaders(),
-        ...(bypassCache
-          ? { cache: "no-store" as const }
-          : { next: { revalidate: 30, tags: [CACHE_TAGS.messages] } }),
+        headers: getHeaders(true),
+        cache: "no-store",
         signal: AbortSignal.timeout(6500),
       }
     );

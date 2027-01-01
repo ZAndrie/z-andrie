@@ -12,7 +12,7 @@ import {
 import ResumeActions from "./ResumeActions";
 import { toSafeExternalUrl } from "@/lib/urlSafety";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Resume — Z Andrie",

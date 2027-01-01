@@ -152,6 +152,12 @@ export function getGitHubFileMirrors(
 
 export interface OriginFetchOptions {
   bypassCache?: boolean;
+  /**
+   * Fetch live data on every request (`cache: "no-store"` + `Cache-Control: no-cache`)
+   * so Admin writes appear on the portfolio with zero delay, while retaining
+   * singleflight request coalescing and stale-while-error fallback resilience.
+   */
+  live?: boolean;
   revalidate?: number;
   tags?: string[];
   headers?: Record<string, string>;
@@ -162,7 +168,7 @@ export interface OriginFetchOptions {
  * Fetch and parse a resource across ordered mirror URLs with:
  * - Singleflight request coalescing
  * - Per-origin timeout & health circuit-breaking
- * - Next.js tagged fetch caching
+ * - Next.js tagged fetch caching (or zero-delay live reads)
  * - Stale-while-error memory snapshot fallback
  */
 export async function fetchFromOriginPool<T>(
@@ -173,15 +179,18 @@ export async function fetchFromOriginPool<T>(
 ): Promise<T | null> {
   const {
     bypassCache = false,
+    live = false,
     revalidate = DEFAULT_REVALIDATE_SECONDS,
     tags = [CACHE_TAGS.portfolio],
     headers,
     timeoutMs = DEFAULT_TIMEOUT_MS,
   } = options;
 
+  const isNoStore = bypassCache || live;
+
   const runner = async (): Promise<T | null> => {
     const fetchCacheOpts: RequestInit & { next?: { revalidate?: number; tags?: string[] } } =
-      bypassCache
+      isNoStore
         ? { cache: "no-store" }
         : { next: { revalidate, tags } };
 
@@ -202,6 +211,11 @@ export async function fetchFromOriginPool<T>(
       } else {
         delete requestHeaders.Authorization;
         delete requestHeaders.authorization;
+      }
+
+      if (isNoStore && (host === "api.github.com" || host === "raw.githubusercontent.com")) {
+        requestHeaders["Cache-Control"] = "no-cache";
+        requestHeaders["Pragma"] = "no-cache";
       }
 
       try {

@@ -1,7 +1,7 @@
 import { Certificates } from "@/components";
 import { fetchGitHubCertificates } from "@/lib/github";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function CertificatesPage() {
   const certificates = await fetchGitHubCertificates();

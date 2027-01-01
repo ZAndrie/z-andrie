@@ -19,6 +19,8 @@ function getGitHubHeaders(token: string) {
     Authorization: `Bearer ${token}`,
     "User-Agent": "ZAndrie-Portfolio-Admin",
     "Content-Type": "application/json",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
   };
 }
 
@@ -49,7 +51,7 @@ function revalidateBlogCaches(slugs: string[] = []) {
   revalidatePath("/admin/blog");
   revalidatePath("/admin");
   revalidatePath("/blog");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   for (const s of slugs) {
     if (s) {
       revalidatePath(`/blog/${s}`);

@@ -17,7 +17,7 @@ function revalidateProjectCaches(id?: string) {
   revalidatePath("/admin/projects");
   revalidatePath("/admin");
   revalidatePath("/works");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
   if (id) {
     revalidatePath(`/admin/projects/${id}`);
   }
@@ -65,6 +65,8 @@ function getGitHubHeaders() {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "ZAndrie-Portfolio-Admin",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;

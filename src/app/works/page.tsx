@@ -1,7 +1,7 @@
 import { Portfolio } from "@/components";
 import { fetchGitHubProjects } from "@/lib/github";
 
-export const revalidate = 60;
+export const dynamic = "force-dynamic";
 
 export default async function WorksPage() {
   const projects = await fetchGitHubProjects();

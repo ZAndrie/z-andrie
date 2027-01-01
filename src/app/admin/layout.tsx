@@ -107,7 +107,7 @@ export default function AdminLayout({
           <div>
             {/* Brand Wordmark */}
             <div className="h-[72px] flex items-center justify-between px-6 border-b border-[var(--border)]">
-              <Link href="/" className="group flex flex-col">
+              <Link href="/" prefetch={false} className="group flex flex-col">
                 <span className="font-display text-[22px] leading-none tracking-[-0.025em] text-[var(--fg)] group-hover:opacity-70 transition-opacity">
                   z. andrie.
                 </span>
@@ -205,14 +205,15 @@ export default function AdminLayout({
               <span className="text-[11px] text-[var(--muted)] capitalize">{theme}</span>
             </button>
 
-            <Link
+            <a
               href="/"
               target="_blank"
+              rel="noopener noreferrer"
               className="w-full flex items-center justify-between px-3.5 py-2 rounded-full border border-[var(--border)] hover:border-[var(--border-strong)] text-[12px] text-[var(--muted)] hover:text-[var(--fg)] hover:bg-[var(--bg-elevated)] transition-colors"
             >
               <span>View live site</span>
               <ExternalLink size={12} />
-            </Link>
+            </a>
 
             <button
               type="button"

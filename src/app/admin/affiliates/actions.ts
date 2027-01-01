@@ -12,7 +12,7 @@ function revalidateAffiliateCaches() {
   revalidatePath("/admin/affiliates");
   revalidatePath("/admin");
   revalidatePath("/resume");
-  revalidatePath("/");
+  revalidatePath("/", "layout");
 }
 
 function getGitHubHeaders() {
@@ -20,6 +20,8 @@ function getGitHubHeaders() {
   const headers: Record<string, string> = {
     Accept: "application/vnd.github.v3+json",
     "User-Agent": "ZAndrie-Portfolio-Admin",
+    "Cache-Control": "no-cache",
+    Pragma: "no-cache",
   };
   if (token) {
     headers.Authorization = `Bearer ${token}`;
