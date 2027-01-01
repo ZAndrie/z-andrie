@@ -313,7 +313,7 @@ export default function Expertise({ initialItems = [] }: { initialItems?: Resume
   const expertiseSectionRef = useRef<HTMLElement>(null);
   const hasPaginatedMilestonesRef = useRef(false);
 
-  const milestonesPerPage = 6;
+  const milestonesPerPage = 10;
   const totalMilestonePages = Math.max(1, Math.ceil(milestones.length / milestonesPerPage));
   const safeMilestonePage = Math.min(milestonePage, totalMilestonePages);
   const milestoneStartIdx = (safeMilestonePage - 1) * milestonesPerPage;

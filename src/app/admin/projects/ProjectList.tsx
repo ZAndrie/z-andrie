@@ -34,7 +34,7 @@ import {
   type ProjectViewMode,
 } from "./projectListQuery";
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 24;
 
 export default function ProjectList({
   projects: initialProjects,
@@ -432,6 +432,7 @@ export default function ProjectList({
           onClose={() => setShowDispatchForm(false)}
           onSuccess={() => {
             setShowDispatchForm(false);
+            handlePageChange(1);
             setFeedbackMessage({
               type: "success",
               text: "Project saved.",

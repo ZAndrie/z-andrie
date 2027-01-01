@@ -21,7 +21,7 @@ import { createMessageEntry, updateMessageEntry, deleteMessageEntry } from "./ac
 import Pagination from "@/components/ui/Pagination";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 24;
 
 const INPUT_CLASS =
   "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";

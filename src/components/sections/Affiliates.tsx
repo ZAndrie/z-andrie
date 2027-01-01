@@ -26,7 +26,7 @@ export default function Affiliates({
   const [expandedId, setExpandedId] = useState<string | null>(initialItems[0]?.id ?? null);
   const hasPaginatedRef = useRef(false);
 
-  const perPage = 6;
+  const perPage = 10;
   const totalPages = Math.max(1, Math.ceil(initialItems.length / perPage));
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * perPage;

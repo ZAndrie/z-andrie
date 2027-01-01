@@ -19,7 +19,7 @@ import AffiliateForm from "./AffiliateForm";
 import Pagination from "@/components/ui/Pagination";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 24;
 
 const INPUT_CLASS =
   "w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] hover:border-[var(--border-strong)] px-3.5 py-2.5 text-[16px] sm:text-[13px] text-[var(--fg)] placeholder:text-[var(--subtle)] focus:outline-none focus:border-[var(--fg)] focus:ring-2 focus:ring-[var(--fg)]/10 transition-all";
@@ -93,6 +93,11 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
     }
   };
 
+  const formerCount = items.filter(
+    (item) => (item.status || "").toLowerCase() === "former"
+  ).length;
+  const activeCount = items.length - formerCount;
+
   const filteredItems = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return items.filter((item) => {
@@ -137,21 +142,25 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
           }}
           className="flex flex-wrap items-center gap-1.5"
         >
-          {(["all", "active", "former"] as const).map((tab) => (
+          {[
+            { id: "all", label: `All (${items.length})` },
+            { id: "active", label: `Active (${activeCount})` },
+            { id: "former", label: `Former (${formerCount})` },
+          ].map((tab) => (
             <button
-              key={tab}
+              key={tab.id}
               type="button"
               onClick={() => {
-                setFilter(tab);
+                setFilter(tab.id as "all" | "active" | "former");
                 setPage(1);
               }}
-              className={`px-4 py-2 rounded-full text-[12px] capitalize transition-colors cursor-pointer ${
-                filter === tab
+              className={`px-4 py-2 rounded-full text-[12px] transition-colors cursor-pointer ${
+                filter === tab.id
                   ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)] font-medium"
                   : "border border-[var(--border)] text-[var(--muted)] hover:text-[var(--fg)] hover:border-[var(--border-strong)]"
               }`}
             >
-              {tab}
+              {tab.label}
             </button>
           ))}
         </div>
@@ -203,7 +212,13 @@ export default function AffiliateList({ items = [] }: { items?: GitHubAffiliateI
 
       {/* Create Form */}
       {showForm && (
-        <AffiliateForm onClose={() => setShowForm(false)} onSuccess={() => setShowForm(false)} />
+        <AffiliateForm
+          onClose={() => setShowForm(false)}
+          onSuccess={() => {
+            setShowForm(false);
+            setPage(1);
+          }}
+        />
       )}
 
       {/* List or Empty State */}

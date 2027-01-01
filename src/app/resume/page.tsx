@@ -75,7 +75,7 @@ export default async function ResumePage() {
   const skillItems = expertise.filter((item) => !item.category || item.category === "skills");
 
   const selectedProjects =
-    projects && projects.length > 0 ? projects.slice(0, 5) : FALLBACK_PROJECTS;
+    projects && projects.length > 0 ? projects : FALLBACK_PROJECTS;
 
   const displayedExperience: GitHubExpertiseItem[] =
     experienceItems.length > 0
@@ -390,7 +390,7 @@ export default async function ResumePage() {
               {affiliates.length > 0 ? "07 · Credentials" : "06 · Credentials"}
             </h2>
             <div className="md:col-span-9 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-              {certificates.slice(0, 8).map((cert) => (
+              {certificates.map((cert) => (
                 <div key={cert.id} className="break-inside-avoid">
                   <p className="text-[14px] font-medium leading-[1.4] text-[var(--fg)] print:text-[#111111]">
                     {cert.title}

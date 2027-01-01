@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -21,7 +21,7 @@ import { toSafeImageUrl } from "@/lib/urlSafety";
 import Pagination from "@/components/ui/Pagination";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 24;
 
 export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPost[] }) {
   const router = useRouter();
@@ -35,6 +35,10 @@ export default function BlogList({ initialPosts }: { initialPosts: GitHubBlogPos
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(
     null
   );
+
+  useEffect(() => {
+    setPosts(initialPosts);
+  }, [initialPosts]);
 
   const publishedCount = posts.filter((p) => p.published).length;
   const draftCount = posts.length - publishedCount;

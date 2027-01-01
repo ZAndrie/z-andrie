@@ -21,7 +21,7 @@ import NewCertificateForm from "./NewCertificateForm";
 import Pagination from "@/components/ui/Pagination";
 import { useAdminToast } from "@/components/admin/AdminToast";
 
-const ITEMS_PER_PAGE = 8;
+const ITEMS_PER_PAGE = 24;
 
 export default function CertificateList({ certificates }: { certificates: any[] }) {
   const router = useRouter();
@@ -145,7 +145,10 @@ export default function CertificateList({ certificates }: { certificates: any[] 
       {showForm && (
         <NewCertificateForm
           onClose={() => setShowForm(false)}
-          onSuccess={() => setShowForm(false)}
+          onSuccess={() => {
+            setShowForm(false);
+            setPage(1);
+          }}
         />
       )}
 
