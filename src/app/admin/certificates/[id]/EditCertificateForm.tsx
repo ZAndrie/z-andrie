@@ -104,7 +104,7 @@ export default function EditCertificateForm({ certificate }: { certificate: any 
   return (
     <form
       onSubmit={handleSubmit}
-      className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-5 max-w-2xl w-full"
+      className="rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-6 w-full mx-auto"
     >
       {statusMessage && (
         <div
@@ -123,55 +123,57 @@ export default function EditCertificateForm({ certificate }: { certificate: any 
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <label className={LABEL_CLASS}>Document Preview</label>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        <div className="lg:col-span-6 flex flex-col gap-2">
+          <label className={LABEL_CLASS}>Document Preview</label>
 
-        {previewUrl ? (
-          <div className="relative h-60 w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
-            {previewUrl.includes("type=pdf") || previewUrl.includes(".pdf") ? (
-              <iframe src={previewUrl} className="w-full h-full object-cover" title="PDF Preview" />
-            ) : (
-              /* eslint-disable-next-line @next/next/no-img-element */
-              <img src={previewUrl} alt="Certificate" className="w-full h-full object-contain p-2" />
-            )}
-            <button
-              type="button"
-              onClick={handleRemoveFile}
-              className="absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
-            >
-              {file ? "Remove new file" : "Replace file"}
-            </button>
+          {previewUrl ? (
+            <div className="relative h-64 sm:h-72 w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
+              {previewUrl.includes("type=pdf") || previewUrl.includes(".pdf") ? (
+                <iframe src={previewUrl} className="w-full h-full object-cover" title="PDF Preview" />
+              ) : (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={previewUrl} alt="Certificate" className="w-full h-full object-contain p-2" />
+              )}
+              <button
+                type="button"
+                onClick={handleRemoveFile}
+                className="absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
+              >
+                {file ? "Remove new file" : "Replace file"}
+              </button>
+            </div>
+          ) : (
+            <label className="rounded-xl border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-8 flex flex-col items-center justify-center cursor-pointer transition-colors">
+              <UploadCloud size={22} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
+              <span className="text-[13px] text-[var(--fg)]">Choose a new certificate file</span>
+              <span className="text-[11px] text-[var(--muted)] mt-0.5">PNG, JPG, WEBP, or PDF</span>
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,image/jpg,application/pdf"
+                onChange={handleFileChange}
+                className="hidden"
+              />
+            </label>
+          )}
+        </div>
+
+        <div className="lg:col-span-6 flex flex-col gap-4">
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Certificate Title *</label>
+            <input name="title" defaultValue={certificate.title} required className={INPUT_CLASS} />
           </div>
-        ) : (
-          <label className="rounded-xl border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-8 flex flex-col items-center justify-center cursor-pointer transition-colors">
-            <UploadCloud size={22} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
-            <span className="text-[13px] text-[var(--fg)]">Choose a new certificate file</span>
-            <span className="text-[11px] text-[var(--muted)] mt-0.5">PNG, JPG, WEBP, or PDF</span>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept="image/png,image/jpeg,image/webp,image/jpg,application/pdf"
-              onChange={handleFileChange}
-              className="hidden"
-            />
-          </label>
-        )}
-      </div>
 
-      <div className="flex flex-col gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Certificate Title *</label>
-          <input name="title" defaultValue={certificate.title} required className={INPUT_CLASS} />
-        </div>
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Issuing Organization *</label>
+            <input name="issuer" defaultValue={certificate.issuer} required className={INPUT_CLASS} />
+          </div>
 
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Issuing Organization *</label>
-          <input name="issuer" defaultValue={certificate.issuer} required className={INPUT_CLASS} />
-        </div>
-
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Date Issued *</label>
-          <input name="date" defaultValue={certificate.date} required className={INPUT_CLASS} />
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Date Issued *</label>
+            <input name="date" defaultValue={certificate.date} required className={INPUT_CLASS} />
+          </div>
         </div>
       </div>
 

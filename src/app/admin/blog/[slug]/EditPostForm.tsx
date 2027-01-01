@@ -153,7 +153,7 @@ export default function EditPostForm({ post }: { post: GitHubBlogPost }) {
   const activePreview = coverPreview || coverImageUrl || null;
 
   return (
-    <form onSubmit={handleSave} className="flex flex-col gap-6 max-w-4xl">
+    <form onSubmit={handleSave} className="flex flex-col gap-6 w-full mx-auto">
       {feedback && (
         <div
           className={`p-3.5 rounded-xl border text-[13px] flex items-center gap-2 ${

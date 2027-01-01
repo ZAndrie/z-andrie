@@ -162,7 +162,7 @@ export default function EditProjectForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="max-w-3xl w-full rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-5"
+      className="w-full mx-auto rounded-2xl bg-[var(--surface)] border border-[var(--border)] shadow-[var(--card-shadow)] p-6 md:p-8 flex flex-col gap-6"
     >
       {statusMessage && (
         <div
@@ -181,167 +181,175 @@ export default function EditProjectForm({
         </div>
       )}
 
-      <div className="flex flex-col gap-2">
-        <label className={LABEL_CLASS}>Cover Image</label>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+        {/* Left Column: Cover Media & Visibility */}
+        <div className="lg:col-span-5 flex flex-col gap-4">
+          <div className="flex flex-col gap-2">
+            <label className={LABEL_CLASS}>Cover Image</label>
 
-        {displayImage ? (
-          <div className="relative h-60 w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={displayImage} alt="Cover preview" className="w-full h-full object-cover" />
-            <button
-              type="button"
-              onClick={() => {
-                handleRemoveFile();
-                setImageUrlInput("");
-              }}
-              className="absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
-            >
-              Change image
-            </button>
+            {displayImage ? (
+              <div className="relative aspect-[16/10] w-full rounded-xl bg-[var(--bg)] border border-[var(--border)] overflow-hidden">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={displayImage} alt="Cover preview" className="w-full h-full object-cover" />
+                <button
+                  type="button"
+                  onClick={() => {
+                    handleRemoveFile();
+                    setImageUrlInput("");
+                  }}
+                  className="absolute top-3 right-3 px-3.5 py-1.5 rounded-full bg-[var(--inverse-bg)] text-[var(--inverse-fg)] text-[11px] hover:opacity-85 cursor-pointer"
+                >
+                  Change image
+                </button>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2.5">
+                <label className="rounded-xl border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-7 flex flex-col items-center justify-center cursor-pointer transition-colors">
+                  <UploadCloud size={22} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
+                  <span className="text-[13px] text-[var(--fg)]">Upload replacement cover</span>
+                  <span className="text-[11px] text-[var(--muted)] mt-0.5">PNG, JPG, or WEBP</span>
+                  <input
+                    ref={fileInputRef}
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/jpg"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                </label>
+                <input
+                  type="url"
+                  value={imageUrlInput}
+                  onChange={(e) => {
+                    setImageUrlInput(e.target.value);
+                    if (file) handleRemoveFile();
+                  }}
+                  placeholder="Or paste an image URL (https://…)"
+                  className={INPUT_CLASS}
+                />
+              </div>
+            )}
           </div>
-        ) : (
-          <div className="flex flex-col gap-2.5">
-            <label className="rounded-xl border border-dashed border-[var(--border-strong)] hover:border-[var(--fg)] bg-[var(--bg)] p-6 flex flex-col items-center justify-center cursor-pointer transition-colors">
-              <UploadCloud size={22} strokeWidth={1.5} className="text-[var(--muted)] mb-2" />
-              <span className="text-[13px] text-[var(--fg)]">Upload replacement cover</span>
-              <span className="text-[11px] text-[var(--muted)] mt-0.5">PNG, JPG, or WEBP</span>
+
+          <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--border)] flex items-center justify-between gap-4">
+            <div>
+              <p className="text-[13px] font-medium text-[var(--fg)]">Public visibility</p>
+              <p className="text-[12px] text-[var(--muted)]">
+                {hidden
+                  ? "Currently hidden from the public portfolio."
+                  : "Visible in the Selected Works section."}
+              </p>
+            </div>
+            <label className="inline-flex items-center gap-2 text-[12px] text-[var(--fg)] cursor-pointer shrink-0">
               <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/jpg"
-                onChange={handleFileChange}
-                className="hidden"
+                type="checkbox"
+                checked={hidden}
+                onChange={(e) => setHidden(e.target.checked)}
+                className="w-4 h-4 accent-[var(--fg)] cursor-pointer"
               />
+              <span>Hide project</span>
             </label>
-            <input
-              type="url"
-              value={imageUrlInput}
-              onChange={(e) => {
-                setImageUrlInput(e.target.value);
-                if (file) handleRemoveFile();
-              }}
-              placeholder="Or paste an image URL (https://…)"
-              className={INPUT_CLASS}
+          </div>
+        </div>
+
+        {/* Right Column: Project Metadata & Links */}
+        <div className="lg:col-span-7 flex flex-col gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Project Title *</label>
+              <input name="title" defaultValue={project.title} required className={INPUT_CLASS} />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Category *</label>
+              <input name="category" defaultValue={project.category} required className={INPUT_CLASS} />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Role Type</label>
+              <div
+                role="radiogroup"
+                aria-label="Project role type"
+                className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--bg)] border border-[var(--border)]"
+              >
+                {(
+                  [
+                    { id: "owner", label: "Owner" },
+                    { id: "collaborator", label: "Collaborator" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={ownership === opt.id}
+                    onClick={() => setOwnership(opt.id)}
+                    className={`py-2 px-3 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
+                      ownership === opt.id
+                        ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                        : "text-[var(--muted)] hover:text-[var(--fg)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Position</label>
+              <input
+                name="position"
+                defaultValue={project.position || ""}
+                placeholder="e.g. Full-Stack Developer, UI/UX Designer, QA"
+                className={INPUT_CLASS}
+              />
+            </div>
+          </div>
+
+          <div className="flex flex-col gap-1.5">
+            <label className={LABEL_CLASS}>Summary *</label>
+            <textarea
+              name="subtitle"
+              defaultValue={project.subtitle}
+              required
+              rows={4}
+              className={`${INPUT_CLASS} resize-y`}
             />
           </div>
-        )}
-      </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Project Title *</label>
-          <input name="title" defaultValue={project.title} required className={INPUT_CLASS} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Category *</label>
-          <input name="category" defaultValue={project.category} required className={INPUT_CLASS} />
-        </div>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Role Type</label>
-          <div
-            role="radiogroup"
-            aria-label="Project role type"
-            className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--bg)] border border-[var(--border)]"
-          >
-            {(
-              [
-                { id: "owner", label: "Owner" },
-                { id: "collaborator", label: "Collaborator" },
-              ] as const
-            ).map((opt) => (
-              <button
-                key={opt.id}
-                type="button"
-                role="radio"
-                aria-checked={ownership === opt.id}
-                onClick={() => setOwnership(opt.id)}
-                className={`py-2 px-3 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
-                  ownership === opt.id
-                    ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
-                    : "text-[var(--muted)] hover:text-[var(--fg)]"
-                }`}
-              >
-                {opt.label}
-              </button>
-            ))}
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Live Link</label>
+              <input
+                name="projectUrl"
+                type="url"
+                defaultValue={project.projectUrl || ""}
+                placeholder="https://…"
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>GitHub Link</label>
+              <input
+                name="githubUrl"
+                type="url"
+                defaultValue={project.githubUrl || ""}
+                placeholder="https://github.com/…"
+                className={INPUT_CLASS}
+              />
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Display Order</label>
+              <input
+                name="order"
+                type="number"
+                min={1}
+                defaultValue={project.order ?? 1}
+                className={INPUT_CLASS}
+              />
+            </div>
           </div>
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Position</label>
-          <input
-            name="position"
-            defaultValue={project.position || ""}
-            placeholder="e.g. Full-Stack Developer, UI/UX Designer, QA"
-            className={INPUT_CLASS}
-          />
-        </div>
-      </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label className={LABEL_CLASS}>Summary *</label>
-        <textarea
-          name="subtitle"
-          defaultValue={project.subtitle}
-          required
-          rows={3}
-          className={`${INPUT_CLASS} resize-y`}
-        />
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Live Link</label>
-          <input
-            name="projectUrl"
-            type="url"
-            defaultValue={project.projectUrl || ""}
-            placeholder="https://…"
-            className={INPUT_CLASS}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>GitHub Link</label>
-          <input
-            name="githubUrl"
-            type="url"
-            defaultValue={project.githubUrl || ""}
-            placeholder="https://github.com/…"
-            className={INPUT_CLASS}
-          />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label className={LABEL_CLASS}>Display Order</label>
-          <input
-            name="order"
-            type="number"
-            min={1}
-            defaultValue={project.order ?? 1}
-            className={INPUT_CLASS}
-          />
-        </div>
-      </div>
-
-      <div className="p-4 rounded-xl bg-[var(--bg)] border border-[var(--border)] flex items-center justify-between gap-4">
-        <div>
-          <p className="text-[13px] font-medium text-[var(--fg)]">Public visibility</p>
-          <p className="text-[12px] text-[var(--muted)]">
-            {hidden
-              ? "Currently hidden from the public portfolio."
-              : "Visible in the Selected Works section."}
-          </p>
-        </div>
-        <label className="inline-flex items-center gap-2 text-[12px] text-[var(--fg)] cursor-pointer shrink-0">
-          <input
-            type="checkbox"
-            checked={hidden}
-            onChange={(e) => setHidden(e.target.checked)}
-            className="w-4 h-4 accent-[var(--fg)] cursor-pointer"
-          />
-          <span>Hide project</span>
-        </label>
       </div>
 
       <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-[var(--border)]">
