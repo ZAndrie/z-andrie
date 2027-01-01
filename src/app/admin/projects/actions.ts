@@ -100,6 +100,8 @@ export async function createProject(data: {
   imageUrl?: string;
   projectUrl?: string;
   githubUrl?: string;
+  ownership?: "owner" | "collaborator";
+  position?: string;
   fileName?: string;
   fileBase64?: string;
   order?: number;
@@ -184,6 +186,10 @@ export async function createProject(data: {
       list = [];
     }
 
+    const normalizedOwnership: "owner" | "collaborator" =
+      data.ownership === "collaborator" ? "collaborator" : "owner";
+    const normalizedPosition = (data.position || "").trim().slice(0, 120);
+
     const newProject = {
       id: `proj-${Date.now()}`,
       title: data.title,
@@ -192,6 +198,8 @@ export async function createProject(data: {
       imageUrl: finalImageUrl || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200",
       projectUrl: toSafeExternalUrl(data.projectUrl) || "",
       githubUrl: toSafeExternalUrl(data.githubUrl) || "",
+      ownership: normalizedOwnership,
+      ...(normalizedPosition ? { position: normalizedPosition } : {}),
       order: data.order !== undefined ? data.order : list.length + 1,
       hidden: Boolean(data.hidden),
       createdAt: new Date().toISOString(),
@@ -240,6 +248,8 @@ export async function updateProject(
     imageUrl?: string;
     projectUrl?: string;
     githubUrl?: string;
+    ownership?: "owner" | "collaborator";
+    position?: string;
     fileName?: string;
     fileBase64?: string;
     order?: number;
@@ -332,6 +342,14 @@ export async function updateProject(
     }
 
     const index = list.findIndex((p: any) => p.id === id);
+    const normalizedOwnership: "owner" | "collaborator" | undefined =
+      data.ownership === "collaborator"
+        ? "collaborator"
+        : data.ownership === "owner"
+        ? "owner"
+        : undefined;
+    const normalizedPosition =
+      data.position !== undefined ? data.position.trim().slice(0, 120) : undefined;
 
     if (index !== -1) {
       list[index] = {
@@ -342,6 +360,8 @@ export async function updateProject(
         imageUrl: finalImageUrl || list[index].imageUrl,
         projectUrl: data.projectUrl !== undefined ? data.projectUrl : list[index].projectUrl,
         githubUrl: data.githubUrl !== undefined ? data.githubUrl : list[index].githubUrl,
+        ownership: normalizedOwnership ?? list[index].ownership ?? "owner",
+        position: normalizedPosition !== undefined ? normalizedPosition : list[index].position,
         updatedAt: new Date().toISOString(),
         order: data.order ?? list[index].order,
         hidden: data.hidden !== undefined ? data.hidden : Boolean(list[index].hidden),
@@ -356,6 +376,8 @@ export async function updateProject(
         imageUrl: finalImageUrl,
         projectUrl: data.projectUrl || "",
         githubUrl: data.githubUrl || "",
+        ownership: normalizedOwnership ?? "owner",
+        ...(normalizedPosition ? { position: normalizedPosition } : {}),
         updatedAt: new Date().toISOString(),
         order: data.order || (list.length + 1),
         hidden: Boolean(data.hidden),
@@ -518,6 +540,8 @@ export async function toggleProjectVisibility(
     imageUrl?: string;
     githubUrl?: string;
     projectUrl?: string;
+    ownership?: "owner" | "collaborator";
+    position?: string;
   }
 ): Promise<{
   success: boolean;
@@ -590,6 +614,8 @@ export async function toggleProjectVisibility(
         imageUrl: meta?.imageUrl || "",
         githubUrl: meta?.githubUrl || "",
         projectUrl: meta?.projectUrl || "",
+        ownership: meta?.ownership === "collaborator" ? "collaborator" : "owner",
+        ...(meta?.position?.trim() ? { position: meta.position.trim() } : {}),
         hidden,
         updatedAt: new Date().toISOString(),
         order: list.length + 1,

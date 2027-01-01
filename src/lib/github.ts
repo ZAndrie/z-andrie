@@ -32,6 +32,8 @@ export interface GitHubProject {
   imageUrl: string;
   projectUrl?: string;
   githubUrl: string;
+  ownership?: "owner" | "collaborator";
+  position?: string;
   stars: number;
   language?: string;
   topics?: string[];
@@ -592,6 +594,15 @@ export async function fetchGitHubProjects(
         localHiddenIds.has(repo.name) ||
         localHiddenIds.has(String(repo.id));
 
+      const normalizedOwnership: "owner" | "collaborator" =
+        String(override?.ownership || "").trim().toLowerCase() === "collaborator"
+          ? "collaborator"
+          : "owner";
+      const normalizedPosition =
+        typeof override?.position === "string" && override.position.trim()
+          ? override.position.trim()
+          : undefined;
+
       return {
         id: `gh-${repo.id}`,
         title: override?.title || defaultTitle,
@@ -603,6 +614,8 @@ export async function fetchGitHubProjects(
             ? override.projectUrl
             : repo.homepage || repo.html_url,
         githubUrl: override?.githubUrl || repo.html_url,
+        ownership: normalizedOwnership,
+        position: normalizedPosition,
         stars: repo.stargazers_count || 0,
         language: repo.language || undefined,
         topics: repo.topics || [],
@@ -633,6 +646,12 @@ export async function fetchGitHubProjects(
           "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&q=80&w=1200",
         projectUrl: cp.projectUrl || "",
         githubUrl: cp.githubUrl || "",
+        ownership:
+          String(cp.ownership || "").trim().toLowerCase() === "collaborator"
+            ? "collaborator"
+            : "owner",
+        position:
+          typeof cp.position === "string" && cp.position.trim() ? cp.position.trim() : undefined,
         stars: cp.stars || 0,
         language: cp.language || undefined,
         topics: cp.topics || [],

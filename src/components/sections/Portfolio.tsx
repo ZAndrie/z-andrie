@@ -30,6 +30,8 @@ export interface PortfolioItem {
   imageUrl?: string;
   projectUrl?: string;
   githubUrl?: string;
+  ownership?: "owner" | "collaborator";
+  position?: string;
   stars?: number;
   language?: string;
   topics?: string[];
@@ -60,12 +62,15 @@ function buildProjectDetails(item: PortfolioItem, deployedUrl: string | null) {
     ? `Live production deployment at ${getDisplayHost(deployedUrl)}`
     : "Open-source engineering build published on GitHub";
 
-  const role =
-    item.category?.toLowerCase().includes("ui") || item.category?.toLowerCase().includes("design")
-      ? "Product Design & Frontend Engineering"
-      : "Full-Stack Architecture, UI Implementation & QA";
+  const ownershipLabel = item.ownership === "collaborator" ? "Collaborator" : "Owner";
+  const customPosition = (item.position || "").trim();
+  const role = customPosition
+    ? `${customPosition} · ${ownershipLabel}`
+    : item.category?.toLowerCase().includes("ui") || item.category?.toLowerCase().includes("design")
+    ? `Product Design & Frontend Engineering · ${ownershipLabel}`
+    : `Full-Stack Architecture, UI Implementation & QA · ${ownershipLabel}`;
 
-  return { stack, delivery, role };
+  return { stack, delivery, role, ownershipLabel, customPosition };
 }
 
 export default function Portfolio({
@@ -443,6 +448,22 @@ export default function Portfolio({
                       <h2 className="font-display text-[24px] sm:text-[26px] leading-[1.12] tracking-[-0.02em] text-[var(--fg)]">
                         {item.title}
                       </h2>
+                      <div className="flex flex-wrap items-center gap-2 mt-2">
+                        <span
+                          className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-[0.12em] border ${
+                            item.ownership === "collaborator"
+                              ? "border-[var(--fg)]/45 bg-[var(--bg)] text-[var(--fg)]"
+                              : "border-[var(--border)] bg-[var(--bg)] text-[var(--muted)]"
+                          }`}
+                        >
+                          {item.ownership === "collaborator" ? "Collaborator" : "Owner"}
+                        </span>
+                        {item.position && (
+                          <span className="font-mono text-[10px] uppercase tracking-[0.11em] text-[var(--fg)]/80">
+                            {item.position}
+                          </span>
+                        )}
+                      </div>
                       <p className="text-[14px] text-[var(--muted)] leading-[1.65] mt-2.5">
                         {item.subtitle}
                       </p>
@@ -521,6 +542,23 @@ export default function Portfolio({
       </div>
 
       <div key={activeItem.id} className="transition-opacity duration-200">
+        <div className="flex flex-wrap items-center gap-2 mb-2.5">
+          <span
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-[0.13em] border ${
+              activeItem.ownership === "collaborator"
+                ? "border-[var(--fg)]/50 bg-[var(--surface)] text-[var(--fg)]"
+                : "border-[var(--border-strong)] bg-[var(--surface)] text-[var(--muted)]"
+            }`}
+          >
+            {details.ownershipLabel}
+          </span>
+          {details.customPosition && (
+            <span className="font-mono text-[11px] uppercase tracking-[0.11em] text-[var(--fg)]/80">
+              · {details.customPosition}
+            </span>
+          )}
+        </div>
+
         <h3 className="font-display text-[clamp(1.65rem,2.5vw,2.35rem)] font-semibold leading-[1.06] tracking-[-0.025em] text-[var(--fg)]">
           {activeItem.title}
         </h3>

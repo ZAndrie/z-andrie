@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 
 const FALLBACK_PROJECTS: Pick<
   GitHubProject,
-  "id" | "title" | "category" | "subtitle" | "language" | "projectUrl" | "githubUrl"
+  "id" | "title" | "category" | "subtitle" | "language" | "projectUrl" | "githubUrl" | "ownership" | "position"
 >[] = [
   {
     id: "fallback-1",
@@ -278,7 +278,11 @@ export default async function ResumePage() {
                       )}
                     </h3>
                     <span className="text-[12px] text-[var(--muted)] print:text-[#555555]">
-                      {project.category || project.language || "Web Application"}
+                      {project.ownership === "collaborator" ? "Collaborator" : "Owner"}
+                      {project.position ? ` · ${project.position}` : ""}
+                      {project.category || project.language
+                        ? ` · ${project.category || project.language}`
+                        : ""}
                     </span>
                   </div>
                   {project.subtitle && (

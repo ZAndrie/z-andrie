@@ -220,6 +220,8 @@ export default function ProjectList({
       imageUrl: project.imageUrl,
       githubUrl: project.githubUrl,
       projectUrl: project.projectUrl,
+      ownership: project.ownership,
+      position: project.position,
     });
 
     setTogglingId(null);
@@ -499,10 +501,24 @@ export default function ProjectList({
                       </td>
 
                       <td className="py-3.5 px-4">
-                        <div className="font-display text-[19px] leading-snug text-[var(--fg)] line-clamp-1">
-                          {p.title}
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-display text-[19px] leading-snug text-[var(--fg)] line-clamp-1">
+                            {p.title}
+                          </span>
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] uppercase tracking-[0.1em] border ${
+                              p.ownership === "collaborator"
+                                ? "border-[var(--fg)]/45 text-[var(--fg)] bg-[var(--bg)]"
+                                : "border-[var(--border)] text-[var(--muted)] bg-[var(--bg)]"
+                            }`}
+                          >
+                            {p.ownership === "collaborator" ? "Collaborator" : "Owner"}
+                          </span>
                         </div>
-                        <div className="text-[12px] text-[var(--muted)]">{p.category}</div>
+                        <div className="text-[12px] text-[var(--muted)]">
+                          {p.category}
+                          {p.position ? ` · ${p.position}` : ""}
+                        </div>
                       </td>
 
                       <td className="py-3.5 px-4">
@@ -639,9 +655,23 @@ export default function ProjectList({
                 </div>
 
                 <div className="flex flex-col flex-1">
-                  <div className="flex items-center justify-between text-[11px] text-[var(--muted)] mb-1">
-                    <span>{p.category}</span>
-                    <span>{isHidden ? "Hidden" : "Visible"}</span>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-[var(--muted)] mb-1">
+                    <span className="truncate">{p.category}</span>
+                    <span className="shrink-0">{isHidden ? "Hidden" : "Visible"}</span>
+                  </div>
+                  <div className="flex flex-wrap items-center gap-1.5 mb-1">
+                    <span
+                      className={`inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[9.5px] uppercase tracking-[0.1em] border ${
+                        p.ownership === "collaborator"
+                          ? "border-[var(--fg)]/45 text-[var(--fg)] bg-[var(--bg)]"
+                          : "border-[var(--border)] text-[var(--muted)] bg-[var(--bg)]"
+                      }`}
+                    >
+                      {p.ownership === "collaborator" ? "Collaborator" : "Owner"}
+                    </span>
+                    {p.position && (
+                      <span className="text-[11px] text-[var(--fg)]/80 truncate">{p.position}</span>
+                    )}
                   </div>
                   <h4 className="font-display text-[22px] leading-snug text-[var(--fg)] line-clamp-1">
                     {p.title}

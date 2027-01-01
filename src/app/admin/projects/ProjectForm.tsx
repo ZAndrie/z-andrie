@@ -22,6 +22,7 @@ export default function ProjectForm({
   const [file, setFile] = useState<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>("");
   const [imageUrlInput, setImageUrlInput] = useState<string>("");
+  const [ownership, setOwnership] = useState<"owner" | "collaborator">("owner");
   const [hidden, setHidden] = useState<boolean>(false);
   const [loading, setLoading] = useState(false);
   const [statusMessage, setStatusMessage] = useState<{
@@ -57,6 +58,7 @@ export default function ProjectForm({
       const title = (formData.get("title") as string).trim();
       const category = (formData.get("category") as string).trim();
       const subtitle = (formData.get("subtitle") as string).trim();
+      const position = ((formData.get("position") as string) || "").trim();
       const projectUrl = (formData.get("projectUrl") as string).trim();
       const githubUrl = (formData.get("githubUrl") as string).trim();
 
@@ -80,6 +82,8 @@ export default function ProjectForm({
         title,
         category,
         subtitle,
+        ownership,
+        position: position || undefined,
         projectUrl: projectUrl || undefined,
         githubUrl: githubUrl || undefined,
         imageUrl: imageUrlInput || undefined,
@@ -97,6 +101,7 @@ export default function ProjectForm({
         setFile(null);
         setPreviewUrl("");
         setImageUrlInput("");
+        setOwnership("owner");
         form.reset();
         router.refresh();
         onSuccess?.();
@@ -249,6 +254,48 @@ export default function ProjectForm({
               placeholder="e.g. Next.js / TypeScript"
               className={INPUT_CLASS}
             />
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Role Type</label>
+              <div
+                role="radiogroup"
+                aria-label="Project role type"
+                className="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-[var(--bg)] border border-[var(--border)]"
+              >
+                {(
+                  [
+                    { id: "owner", label: "Owner" },
+                    { id: "collaborator", label: "Collaborator" },
+                  ] as const
+                ).map((opt) => (
+                  <button
+                    key={opt.id}
+                    type="button"
+                    role="radio"
+                    aria-checked={ownership === opt.id}
+                    onClick={() => setOwnership(opt.id)}
+                    className={`py-2 px-3 rounded-lg text-[12px] font-medium transition-colors cursor-pointer ${
+                      ownership === opt.id
+                        ? "bg-[var(--inverse-bg)] text-[var(--inverse-fg)]"
+                        : "text-[var(--muted)] hover:text-[var(--fg)]"
+                    }`}
+                  >
+                    {opt.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col gap-1.5">
+              <label className={LABEL_CLASS}>Position</label>
+              <input
+                name="position"
+                placeholder="e.g. Frontend Dev, QA, UI/UX"
+                className={INPUT_CLASS}
+              />
+            </div>
           </div>
 
           <div className="flex flex-col gap-1.5">
